@@ -5,6 +5,9 @@
 > **BETA.** It works and is in daily use, but on one computer so far (Arch Linux, an AMD card, a single screen). Expect rough edges, and please
 > [report them](#when-something-is-wrong). It can be removed at any time, and everything it replaced comes back.
 
+> **Testers wanted!** Feedback of any kind is welcome, in English or Hungarian: what broke, what was confusing, what you miss, and also that it
+> simply worked. [This is what helps most](#testers-wanted).
+
 A desktop shell for [Niri](https://github.com/YaLTeR/niri), written in [Quickshell](https://quickshell.org): a bar and a frame that the panels
 grow out of, with colours that follow the wallpaper, in GTK, Qt and terminal programs too.
 
@@ -85,6 +88,18 @@ The answer offered to all three is no. If the folder of the shell is already gon
 Run `milkyway report`. It collects versions, graphics card, screens, settings of the shell and its error messages into a file and shows it; names,
 networks, addresses and your place are left out, and nothing is sent anywhere. Read it through, then paste it into a
 [new issue](https://github.com/hu-nadam0607/milkyway-shell/issues/new/choose).
+
+## Testers wanted
+
+So far the shell has been tried on one computer. If you have any of these, you can tell us something we can't find out ourselves:
+
+- a freshly installed Arch Linux, or EndeavourOS, CachyOS or Manjaro
+- an NVIDIA or Intel graphics card
+- a laptop, or more than one screen
+- a Niri configuration of your own, or KDE Plasma, Hyprland, COSMIC or another desktop next to it
+
+Start with `install.sh --dry-run`, which changes nothing. Then tell us how it went, even if all went well: problems and ideas both go into a
+[new issue](https://github.com/hu-nadam0607/milkyway-shell/issues/new/choose). Please add the output of `milkyway report`, so that we know what it ran on.
 
 ## Your own changes: `~/.config/niri/user.kdl`
 

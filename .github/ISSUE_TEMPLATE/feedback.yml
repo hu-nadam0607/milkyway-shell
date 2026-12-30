@@ -1,0 +1,15 @@
+name: How it went
+description: You tried the beta. Tell us, even if everything worked
+body:
+  - type: textarea
+    id: went
+    attributes:
+      label: How did it go?
+      description: What worked, what was confusing, what you liked or didn't. English or Hungarian, as long or short as you like.
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Output of "milkyway report"
+      description: So that we know what it ran on. It leaves out names, networks, addresses and your place, but read it through before you post it.

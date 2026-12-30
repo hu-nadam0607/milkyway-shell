@@ -1,6 +1,6 @@
 name: An idea
 description: Something you miss, or that could be better
-labels: [idea]
+labels: [enhancement]
 body:
   - type: textarea
     id: idea
