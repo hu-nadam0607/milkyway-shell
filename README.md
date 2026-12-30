@@ -138,7 +138,7 @@ Settings (Mod+I). Only game mode comes after this file.
 
 ## Packages
 
-Needs `niri`, `quickshell` 0.3, `python`, `python-pillow`, `python-gobject`, `networkmanager`, `bluez-utils`, `pipewire` with `wireplumber` and `libpulse`, `awww`, `polkit`,
+Needs `niri`, `quickshell` 0.3, `python`, `python-pillow`, `python-gobject`, `networkmanager`, `bluez-utils`, `pipewire` with `wireplumber`, `pipewire-pulse` and `libpulse`, `awww`, `polkit`,
 `xdg-desktop-portal-gnome`, `grim`, `slurp`, `wl-clipboard`, `cliphist`, `ffmpeg`, `libnotify`, `curl`, `playerctl`, `inter-font` and JetBrainsMono Nerd Font. Optional: `mpvpaper` (live wallpapers), `sawari` (visualiser),
 `hyprlock` (stand-in should the lock screen fail), `fastfetch`, and what `themes/README.md` lists.
 

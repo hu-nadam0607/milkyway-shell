@@ -148,6 +148,11 @@ NEEDED = [
     ("awww", "awww"), ("polkit", "pkexec"), ("grim", "grim"), ("slurp", "slurp"), ("wl-clipboard", "wl-copy"),
     ("cliphist", "cliphist"), ("ffmpeg", "ffmpeg"), ("libnotify", "notify-send"), ("curl", "curl"), ("playerctl", "playerctl"),
     ("inter-font", font("Inter")), ("ttf-jetbrains-mono-nerd", font("JetBrainsMono Nerd Font")),
+    # What talks to PulseAudio, the sound page of the shell among it, needs one of the two servers
+    ("pipewire-pulse", lambda: os.path.exists("/usr/lib/systemd/user/pipewire-pulse.service") or shutil.which("pulseaudio") is not None),
+    # Niri wants a portal and ffmpeg a JACK, no matter which. Left to choose, pacman offers the portal of COSMIC and a second sound server first.
+    ("pipewire-jack", lambda: os.path.exists("/usr/lib/libjack.so.0")),
+    ("xdg-desktop-portal-gtk", lambda: bool(glob.glob("/usr/share/xdg-desktop-portal/portals/*.portal"))),
 ]
 # the same, is it in the AUR, and what it is good for
 NICE = [
