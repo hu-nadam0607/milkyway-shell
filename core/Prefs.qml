@@ -15,7 +15,7 @@ Singleton {
         style: { scheme: "auto", fontStep: 0, ownIcons: true, ownCursor: true },
         glass: { shadow: 100 },
         motion: { tempo: 100, bounce: 100, spinPace: 1, wsPulse: true, wpLive: true, wpMs: 1500 },
-        bar: { barWs: true, barMedia: true, barBt: true, barWifi: true, barVolume: true, trayCollapse: true, capLeft: true, capMedia: true, capTray: true, capSystem: true },
+        bar: { barWs: true, barMedia: true, barBt: true, barWifi: true, barVolume: true, trayCollapse: true, capLeft: true, capMedia: true, capTray: true, capSystem: true, capSunk: true },
         island: { barTitle: true, viz: true, islandHover: true, islandTab: -1, osd: true, osdMs: 1600, hintKeys: true, hintAudio: true },
         notif: { dnd: false, notifSecs: 5, lockContent: true, notifTab: true },
         edges: { edgeLauncher: true, edgePower: true, edgeNotifs: true, edgeQuick: true, edgeWallpaper: true, quickTab: true, hoverWait: 0 },
@@ -53,6 +53,7 @@ Singleton {
             property bool capMedia: true
             property bool capTray: true
             property bool capSystem: true
+            property bool capSunk: true         // sunk into the bar, or flat
             property bool notifTab: true
             property bool quickTab: true
             property bool barWs: true

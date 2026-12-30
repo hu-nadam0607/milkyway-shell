@@ -672,5 +672,7 @@
  "Frissítések": "Updates",
  "Szól, ha van új verzió a telepített programokból": "Tells when there are new versions of your programs",
  "Ellenőrzés": "Check",
- "Merül az akkumulátor: %1%": "Battery low: %1%"
+ "Merül az akkumulátor: %1%": "Battery low: %1%",
+ "Süllyesztett kapszulák": "Sunken capsules",
+ "Mélységet kapnak, a szigettel együtt; kikapcsolva laposak": "They get depth, the island included; flat when off"
 }

@@ -37,4 +37,5 @@ Column {
             SetSwitch { required property var modelData; width: pg.half; bar: pg.bar; key: modelData.k; icon: modelData.i; title: modelData.t; sub: modelData.d }
         }
     }
+    SetSwitch { bar: pg.bar; key: "capSunk"; icon: "󰆧"; title: Tr.t("Süllyesztett kapszulák"); sub: Tr.t("Mélységet kapnak, a szigettel együtt; kikapcsolva laposak") }
 }
