@@ -36,8 +36,9 @@ Item {
     function focusInput() { center.focusInput(); }
 
     // --- Background ---
-    GlassSlot { index: 0; screenW: view.width; screenH: view.height }
-    GlassSlot { index: 1; screenW: view.width; screenH: view.height }
+    GlassPics { id: glass }          // each screen has its own shape
+    GlassSlot { index: 0; pics: glass; screenW: view.width; screenH: view.height }
+    GlassSlot { index: 1; pics: glass; screenW: view.width; screenH: view.height }
     Rectangle { anchors.fill: parent; color: Theme.glass(1) }
     Image {
         id: wallImg
@@ -98,6 +99,7 @@ Item {
 
         GlassBackdrop {
             anchors.fill: parent
+            pics: glass
             sx: box.x; sy: box.y
             screenW: view.width; screenH: view.height
             tinted: true

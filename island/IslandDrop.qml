@@ -62,6 +62,7 @@ PanelWindow {
     Timer { id: closeTimer; onTriggered: if (!drop.hovered) drop.bar.expandRequested(false) }
 
     screen: bar.screen
+    visible: bar.alive
     anchors { top: true }
     margins { top: bar.barH - bar.dropTopOffset }
     implicitWidth: canvasW

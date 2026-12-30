@@ -10,6 +10,7 @@ PanelWindow {
     readonly property real inset: bar.frameW + bar.innerR
 
     screen: bar.screen
+    visible: bar.alive
     anchors { bottom: true; left: true; right: true }
     margins { left: fb.inset; right: fb.inset }
     implicitHeight: bar.frameW
@@ -21,6 +22,7 @@ PanelWindow {
     GlassBackdrop {
         width: parent.width; height: fb.bar.frameW
         sx: fb.inset; sy: fb.bar.scrH - fb.bar.frameW
+        pics: fb.bar.pics
         screenW: fb.bar.scrW; screenH: fb.bar.scrH
     }
     Rectangle {

@@ -11,6 +11,10 @@ if [ "$1" = region ]; then
     sleep 0.05      # the frame of the selection has to be off the screen
     args=(-g "$geom")
 fi
+if [ "$1" = full ]; then     # with several screens, the one in use
+    out=$(niri msg --json focused-output 2>/dev/null | python3 -c 'import json, sys; print(json.load(sys.stdin)["name"])' 2>/dev/null)
+    [ -z "$out" ] || args=(-o "$out")
+fi
 mkdir -p "$dir" || exit 2
 base="$dir/$2_$(date +%Y-%m-%d_%H-%M-%S)"
 file="$base.png"

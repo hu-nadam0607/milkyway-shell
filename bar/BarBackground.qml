@@ -10,6 +10,7 @@ Item {
 
     GlassBackdrop {
         width: parent.width; height: bg.bar.barH
+        pics: bg.bar.pics
         screenW: bg.bar.scrW
         screenH: bg.bar.scrH
     }

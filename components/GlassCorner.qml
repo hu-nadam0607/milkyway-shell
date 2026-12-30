@@ -5,6 +5,7 @@ import QtQuick.Effects
 Item {
     id: corner
 
+    property alias pics: backdrop.pics
     property alias sx: backdrop.sx
     property alias sy: backdrop.sy
     property alias screenW: backdrop.screenW

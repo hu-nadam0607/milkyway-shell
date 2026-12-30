@@ -11,8 +11,8 @@ PanelWindow {
 
     required property var bar
     property bool right: false
-    readonly property bool tabbed: right && Prefs.o.notifTab
-    readonly property bool quickTabbed: right && Prefs.o.quickTab
+    readonly property bool tabbed: right && !bar.plain && Prefs.o.notifTab
+    readonly property bool quickTabbed: right && !bar.plain && Prefs.o.quickTab
     readonly property bool quickHovered: cornerHover.hovered || (quickTabbed && Prefs.o.edgeQuick && quick.hovered)
     readonly property bool edgeHovered: edgeHover.hovered || (tabbed && Prefs.o.edgeNotifs && tab.hovered)
     readonly property real bw: bar.frameBorderW
@@ -21,6 +21,7 @@ PanelWindow {
     function repaint() { topCanvas.requestPaint(); bottomCanvas.requestPaint(); }
 
     screen: bar.screen
+    visible: bar.alive
     anchors { top: true; bottom: true; left: !side.right; right: side.right }
     margins { top: bar.barH - side.bw }
     implicitWidth: side.cw
@@ -61,6 +62,7 @@ PanelWindow {
             anchors.fill: parent
             sx: side.right ? side.bar.scrW - width : 0
             sy: side.bar.barH + side.bar.innerR
+            pics: side.bar.pics
             screenW: side.bar.scrW
             screenH: side.bar.scrH
         }
@@ -82,6 +84,7 @@ PanelWindow {
         width: side.cw; height: side.topH
         sx: side.right ? side.bar.scrW - width : 0
         sy: side.bar.barH - side.bw
+        pics: side.bar.pics
         screenW: side.bar.scrW
         screenH: side.bar.scrH
         cx: side.right ? 0 : width
@@ -123,6 +126,7 @@ PanelWindow {
         width: side.cw; height: side.cw
         sx: side.right ? side.bar.scrW - width : 0
         sy: side.bar.scrH - height
+        pics: side.bar.pics
         screenW: side.bar.scrW
         screenH: side.bar.scrH
         cx: side.right ? 0 : width

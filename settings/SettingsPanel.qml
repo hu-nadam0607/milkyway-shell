@@ -14,11 +14,12 @@ PanelWindow {
     readonly property string tab: bar.settingsTab === "" ? "wifi" : bar.settingsTab
 
     // To add a page: a line here, its file next to this one, and its defaults in core/Prefs.qml
-    readonly property var order: ["wifi", "bt", "audio", "style", "bar", "motion", "notif", "night", "idle", "clock", "about"]
+    readonly property var order: ["wifi", "bt", "audio", "screen", "style", "bar", "motion", "notif", "night", "idle", "clock", "about"]
     readonly property var pages: ({
         wifi: { file: "SettingsWifi.qml", icon: "󰤨", title: Tr.t("Wi-Fi és hálózat"), desc: Tr.t("Hálózatok, rejtett és céges csatlakozás, VPN") },
         bt: { file: "SettingsBt.qml", icon: "󰂯", title: "Bluetooth", desc: Tr.t("Párosítás, csatlakozás, fájlküldés és -fogadás") },
         audio: { file: "SettingsAudio.qml", icon: "󰕾", title: Tr.t("Hang és média"), desc: Tr.t("Kimenetek, bemenetek, alkalmazások hangereje") },
+        screen: { file: "SettingsScreen.qml", icon: "󰍹", title: "Monitor", desc: Tr.t("Felbontás, frissítés, elrendezés") },
         style: { file: "SettingsStyle.qml", icon: "󰏘", title: Tr.t("Megjelenés"), desc: Tr.t("Nyelv, téma, színek, üveghatás, betűméret") },
         bar: { file: "SettingsBar.qml", icon: "󱂩", title: Tr.t("Sáv és Island"), desc: Tr.t("Mi látszik, mi van kapszulában, mi nyílik egérre") },
         motion: { file: "SettingsMotion.qml", icon: "󰓅", title: Tr.t("Animációk"), desc: Tr.t("Tempó, rugalmasság, átmenetek") },

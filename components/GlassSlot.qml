@@ -7,6 +7,7 @@ import qs.core
 Item {
     id: slot
     property int index: 0
+    property var pics: Theme             // where the finished pictures go
     property real screenW: 2560
     property real screenH: 1080
     readonly property string path: index === 0 ? Theme.wpSlot0 : Theme.wpSlot1
@@ -25,7 +26,7 @@ Item {
     function refresh() {
         if (path === "") {
             dirty = false;
-            Theme.wpSetGlass(index, "", "");
+            slot.pics.wpSetGlass(index, "", "");
             result = null;
             work.active = false;
         } else {
@@ -76,7 +77,7 @@ Item {
     FrameAnimation {
         id: frames
         property int n: 0
-        running: slot.dirty && !slot.busy
+        running: slot.dirty && !slot.busy && !pause.running
         onTriggered: if (work.item && work.item.ready && ++n >= 3) slot.bake()
     }
     function bake() {
@@ -86,11 +87,12 @@ Item {
         const ok = work.item.output.grabToImage(r => {
             busy = false;
             if (p !== slot.path) return;
-            Theme.wpSetGlass(slot.index, r.url, p);
+            slot.pics.wpSetGlass(slot.index, r.url, p);
             slot.result = r;
             if (!slot.dirty) idle.restart();
         }, Qt.size(work.item.width, work.item.height));
-        if (!ok) { busy = false; dirty = true; frames.n = 0; }
+        if (!ok) { busy = false; dirty = true; frames.n = 0; pause.restart(); }      // no screen at the moment
     }
+    Timer { id: pause; interval: 1000 }
     Timer { id: idle; interval: 600; onTriggered: if (!slot.dirty && !slot.busy) work.active = false }
 }

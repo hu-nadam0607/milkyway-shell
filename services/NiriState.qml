@@ -2,26 +2,42 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Workspaces and the focused window, straight from Niri's event stream
+// Workspaces, the focused window and the title belonging to each screen, straight from Niri's event stream
 Scope {
     id: ns
     property var workspaces: []
-    property string title: ""
-    signal switched()
+    property string title: ""            // of the focused window
+    property var titles: ({})            // screen name -> title of the window in use there
+    signal switched(string output)
 
     property var _windows: ({})
     property int _focused: -1
     function _refreshTitle() {
-        const w = ns._windows[ns._focused];
-        ns.title = w ? (w.title || w.app_id || "") : "";
+        const name = w => w ? (w.title || w.app_id || "") : "";
+        ns.title = name(ns._windows[ns._focused]);
+        const t = {};
+        for (const w of ns.workspaces) if (w.is_active) t[w.output] = name(ns._windows[w.active_window_id]);
+        ns.titles = t;
     }
-    function focusWorkspace(idx) { Quickshell.execDetached(["niri", "msg", "action", "focus-workspace", String(idx)]); }
+    // Niri switches on the screen in use, so with several of them it has to go to the right one first
+    function focusWorkspace(idx, output) {
+        if (Quickshell.screens.length > 1 && output) Quickshell.execDetached(["sh", "-c", "niri msg action focus-monitor \"$1\" && niri msg action focus-workspace \"$2\"", "_", output, String(idx)]);
+        else Quickshell.execDetached(["niri", "msg", "action", "focus-workspace", String(idx)]);
+    }
 
     readonly property var handlers: ({
-        WorkspacesChanged: e => { ns.workspaces = e.workspaces.sort((a, b) => a.idx - b.idx); },
+        WorkspacesChanged: e => { ns.workspaces = e.workspaces.sort((a, b) => a.idx - b.idx); ns._refreshTitle(); },
         WorkspaceActivated: e => {
-            ns.switched();
-            ns.workspaces = ns.workspaces.map(w => ({ id: w.id, idx: w.idx, name: w.name, output: w.output, is_focused: w.id === e.id, is_active: w.id === e.id }));
+            const out = (ns.workspaces.find(w => w.id === e.id) || {}).output || "";
+            ns.switched(out);
+            ns.workspaces = ns.workspaces.map(w => Object.assign({}, w, {
+                is_active: w.output === out ? w.id === e.id : w.is_active,
+                is_focused: e.focused ? w.id === e.id : w.is_focused }));
+            ns._refreshTitle();
+        },
+        WorkspaceActiveWindowChanged: e => {
+            const w = ns.workspaces.find(w => w.id === e.workspace_id);
+            if (w) { w.active_window_id = e.active_window_id; ns._refreshTitle(); }
         },
         WindowsChanged: e => {
             const map = {};
@@ -37,11 +53,12 @@ Scope {
             const w = e.window;
             ns._windows[w.id] = { title: w.title, app_id: w.app_id };
             if (w.is_focused) ns._focused = w.id;
-            if (w.id === ns._focused) ns._refreshTitle();
+            ns._refreshTitle();
         },
         WindowClosed: e => {
             delete ns._windows[e.id];
-            if (e.id === ns._focused) { ns._focused = -1; ns.title = ""; }
+            if (e.id === ns._focused) ns._focused = -1;
+            ns._refreshTitle();
         },
         WindowFocusChanged: e => { ns._focused = e.id !== null ? e.id : -1; ns._refreshTitle(); }
     })

@@ -17,6 +17,27 @@ import qs.settings
 PanelWindow {
     id: bar
 
+    // --- The main screen: the one chosen in Settings, or else the first ---
+    readonly property var all: Quickshell.screens.filter(s => s.name !== "")      // Qt puts in a nameless one when there is none
+    screen: all.find(s => s.name === Prefs.o.mainScreen) || all[0] || null
+    readonly property var others: all.filter(s => bar.screen && s.name !== bar.screen.name)
+    readonly property string output: bar.screen ? bar.screen.name : ""
+    readonly property bool plain: false          // ExtraBar is the plain one
+    readonly property var pics: Theme
+    // When a screen goes, the compositor closes everything on it for good, so we have to come back by ourselves:
+    // on another screen, or on the same one once it returns. Some monitors unplug themselves just by going to sleep.
+    property bool alive: true
+    visible: alive
+    onAllChanged: comeBack.restart()
+    Timer {
+        id: comeBack
+        interval: 150
+        onTriggered: {
+            if (!bar.alive) bar.alive = true;
+            else if (bar.all.length > 0 && !bar.backingWindowVisible) { bar.alive = false; restart(); }
+        }
+    }
+
     // --- Fed by shell.qml ---
     property var workspaces: []
     property string activeWindowTitle: ""
@@ -36,6 +57,7 @@ PanelWindow {
     property var hint: ({ icon: "", title: "", text: "", on: false })
     property bool gameMode: false
     property var usb: null               // UsbWatch
+    property var screenSetup: null       // ScreenSetup
     property var sink: null
     property var activePlayer: null
 

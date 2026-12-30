@@ -9,6 +9,7 @@ Singleton {
     id: root
     readonly property alias o: a
     readonly property var def: ({
+        screen: { mainScreen: "" },
         style: { scheme: "auto", shadow: 100, fontStep: 0 },
         bar: { capLeft: true, capMedia: true, capTray: true, capSystem: true, notifTab: true, quickTab: true, barWs: true, barTitle: true, barMedia: true, barBt: true, barWifi: true, barVolume: true, trayCollapse: true, viz: true,
             islandHover: true, islandTab: -1, edgeLauncher: true, edgePower: true, edgeNotifs: true, edgeQuick: true, edgeWallpaper: true, hoverWait: 0 },
@@ -38,6 +39,7 @@ Singleton {
             property string lang: "hu"          // "hu" or "en"
             property string scheme: "auto"      // "auto", "light" or "dark"
             property bool wpLight: false        // is the wallpaper mostly light? (measured by wallpapers.py)
+            property string mainScreen: ""      // name of the screen with the panels; empty: the first
             property int shadow: 100
             property int fontStep: 0
             property bool capLeft: true

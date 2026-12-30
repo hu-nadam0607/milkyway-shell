@@ -79,6 +79,9 @@ Scope {
             onStreamFinished: {
                 try { wl.job = JSON.parse(this.text); } catch (e) { wl.abort(); return; }
                 if (wl.job.path !== wl.target) { wl.prepareAgain.restart(); return; }
+                const same = wl.resizing && wl.job.full === (Theme.wpFront === 0 ? Theme.wpSlot0 : Theme.wpSlot1);
+                wl.resizing = false;
+                if (same) { wl.done(); return; }
                 if (wl.current === "") {
                     if (wl.rescued) { wl.lastRequest = Date.now(); Quickshell.execDetached(["sh", "-c", "printf '%s' \"$1\" > \"$2\"; exec python3 \"$3\" sync \"$1\"", "_", wl.job.path, wl.stateFile, Quickshell.shellPath("scripts/style.py")]); }
                     Prefs.o.wpLight = wl.job.light === true;
@@ -98,10 +101,9 @@ Scope {
         interval: 25
         repeat: true
         onTriggered: {
-            const img = Theme.wpFront === 0 ? layer1 : layer0;
             tries++;
-            if (img.status === Image.Error || tries > 200) { stop(); wl.abort(); }
-            else if (img.status === Image.Ready && Theme.wpBackReady) { stop(); wl.begin(); }
+            if (win.broken || tries > 200) { stop(); wl.abort(); }
+            else if (win.loaded && Theme.wpBackReady) { stop(); wl.begin(); }
         }
     }
 
@@ -152,7 +154,7 @@ Scope {
             videoProc.running = false;
             videoProc.command = ["sh", "-c",
                 "pgrep -x mpvpaper >/dev/null && { pkill -x mpvpaper; sleep 0.2; }; setsid -f mpvpaper -o 'no-audio loop hwdec=auto panscan=1.0 load-scripts=no' \"$1\" \"$2\" >/dev/null 2>&1; sleep 1.2; pgrep -x mpvpaper >/dev/null && echo ok",
-                "_", wl.screen ? wl.screen.name : "DP-1", wl.job.path];
+                "_", Quickshell.screens.length > 1 || !wl.screen ? "*" : wl.screen.name, wl.job.path];
             videoProc.running = true;
         }
     }
@@ -161,51 +163,19 @@ Scope {
         stdout: StdioCollector { onStreamFinished: if (this.text.indexOf("restack") !== -1) { wl.restack = true; Qt.callLater(() => wl.restack = false); } }
     }
     property bool restack: false
+    // A screen came or went: a running video has to be told, a still picture is taken care of by the windows
+    readonly property int screenCount: Quickshell.screens.length
+    onScreenCountChanged: if (wl.videoLive && screenCount > 0 && !wl.busy) wl.settle()
+    // The screen got more or fewer pixels: get the picture ready for that size
+    property bool resizing: false
+    function resized() { if (!wl.busy && wl.current !== "") { wl.resizing = true; wl.nextOrigin = Qt.point(wl.bar.scrW / 2, wl.bar.scrH / 2); wl.prepare(); } }
     Process {
         id: videoProc
         stdout: StdioCollector { onStreamFinished: if (this.text.trim() === "ok" && wl.job && wl.job.video && !wl.busy) wl.videoLive = true }
     }
 
-    PanelWindow {
-        id: win
-        screen: wl.screen
-        visible: !wl.videoLive && !wl.restack
-        anchors { left: true; right: true; top: true; bottom: true }
-        exclusionMode: ExclusionMode.Ignore
-        color: "transparent"
-        mask: Region {}
-        WlrLayershell.layer: WlrLayer.Background
-        WlrLayershell.namespace: "milkyway-wallpaper"
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-
-        Image { id: layer0; anchors.fill: parent; opacity: exact ? 0 : 1; readonly property bool exact: win.fits(this); source: Theme.fileUrl(Theme.wpSlot0); fillMode: Image.PreserveAspectCrop; asynchronous: true; cache: true }
-        Image { id: layer1; anchors.fill: parent; opacity: exact ? 0 : 1; readonly property bool exact: win.fits(this); source: Theme.fileUrl(Theme.wpSlot1); fillMode: Image.PreserveAspectCrop; asynchronous: true; cache: true }
-        // Pictures at screen size need no cropping; only other sizes get a cropped copy
-        function fits(i) { return i.status !== Image.Ready || (i.implicitWidth === win.width && i.implicitHeight === win.height); }
-        ShaderEffectSource { id: src0; sourceItem: layer0.exact ? null : layer0; hideSource: true; width: 1; height: 1; opacity: 0 }
-        ShaderEffectSource { id: src1; sourceItem: layer1.exact ? null : layer1; hideSource: true; width: 1; height: 1; opacity: 0 }
-        readonly property var tex0: layer0.exact ? layer0 : src0
-        readonly property var tex1: layer1.exact ? layer1 : src1
-
-        ShaderEffect {
-            anchors.fill: parent
-            visible: (Theme.wpFront === 0 ? layer0 : layer1).status === Image.Ready
-            property var fromTex: Theme.wpFront === 0 ? win.tex0 : win.tex1
-            property var toTex: Theme.wpFront === 0 ? win.tex1 : win.tex0
-            property real prog: Theme.wpProg
-            property real glassy: 0.0
-            property real seed: Theme.wpSeed
-            property size screen: Qt.size(width, height)
-            property point offset: Qt.point(0, 0)
-            property size area: Qt.size(width, height)
-            property point origin: Theme.wpOrigin
-            property color accent: Theme.wpAccent
-            property color accent2: Theme.wpAccent2
-            fragmentShader: Qt.resolvedUrl("../shaders/wave.frag.qsb")
-        }
-        // The frame's shadow falls on the wallpaper only, never on a window
-        FrameShadow { anchors.fill: parent; bar: wl.bar }
-    }
+    readonly property bool hidden: videoLive || restack
+    WallpaperWindow { id: win; screen: wl.screen; visible: !wl.hidden && wl.bar.alive; bar: wl.bar }
     // A video covers our layer, so there the shadow gets four narrow windows of its own
     LazyLoader { active: wl.videoLive && Prefs.o.shadow > 0; VideoShadow { bar: wl.bar } }
 }

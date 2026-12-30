@@ -11,6 +11,7 @@ import qs.notifications
 import qs.quick
 import qs.screenshot
 import qs.services
+import qs.settings
 import qs.welcome
 import qs.wallpaper
 
@@ -176,7 +177,7 @@ ShellRoot {
     // --- Services ---
     IdleWatch { gameMode: root.gaming }
     Component.onCompleted: Night.check()      // the timer and the saved state apply from the start
-    NiriState { id: niri; onSwitched: topBar.triggerWsPulse() }
+    NiriState { id: niri; onSwitched: output => { if (output === topBar.output) topBar.triggerWsPulse(); } }
     NotifStore {
         id: notifs
         onWithdrawn: root.notifVisible = false
@@ -205,6 +206,22 @@ ShellRoot {
     Timer { id: noticeGap; interval: 1900; onTriggered: root.nextNotice() }
     AppThemes { accent: topBar.accentRaw; accent2: topBar.accent2Raw }
     LinkWatch { onEvent: (app, summary, body, icon) => root.notice(app, summary, body, icon) }
+    ScreenSetup {
+        id: screenSetup
+        onAskingChanged: if (asking) { root.closeOthers(""); root.expanded = false; topBar.activePopup = ""; keepCard.activeAsync = true; }
+        onFinished: (kept, error) => {
+            if (kept) wpLayer.resized();
+            if (error !== "") notifs.post("Monitor", Tr.t("Nem sikerült"), error, "󰍹");
+        }
+    }
+    LazyLoader {
+        id: keepCard
+        ScreenKeep {
+            bar: topBar
+            setup: screenSetup
+            onGone: Qt.callLater(() => { if (!screenSetup.asking) keepCard.active = false; })
+        }
+    }
     UsbWatch { id: usbWatch; onEvent: (summary, body, icon) => root.notice("USB", summary, body, icon) }
     Screenshots {
         id: shots
@@ -231,8 +248,8 @@ ShellRoot {
     // --- Bar, frame, island and the panels hanging off them ---
     TopBar {
         id: topBar
-        workspaces: niri.workspaces
-        activeWindowTitle: niri.title
+        workspaces: niri.workspaces.filter(w => topBar.output === "" || w.output === topBar.output)
+        activeWindowTitle: others.length > 0 ? (niri.titles[output] || "") : niri.title
         expanded: root.expanded
         launcherOpen: root.launcherOpen
         powerMenuOpen: root.powerMenuOpen
@@ -249,6 +266,7 @@ ShellRoot {
         hint: root.hint
         gameMode: gameMode.active
         usb: usbWatch
+        screenSetup: screenSetup
         sink: root.sink
         activePlayer: Mpris.players.values.find(p => p.isPlaying) || Mpris.players.values[0] || null
 
@@ -264,7 +282,7 @@ ShellRoot {
         onOpenSettingsTabRequested: tab => root.openSettings(tab)
         onSettingsTabSelected: tab => root.settingsTab = tab
         onExternalWallpaper: path => wpLayer.external(path)
-        onWorkspaceClicked: idx => niri.focusWorkspace(idx)
+        onWorkspaceClicked: idx => niri.focusWorkspace(idx, topBar.output)
         onExpandRequested: open => {
             root.volumeOsdVisible = false;
             root.notifVisible = false;
@@ -272,6 +290,8 @@ ShellRoot {
         }
         onDismissNotifRequested: { root.notifVisible = false; notifs.activate(notifs.activeKey); }   // it stays in the list
     }
+
+    Variants { model: topBar.others; ExtraScreen { main: topBar; niriState: niri; wallpaper: wpLayer } }
 
     NotifPanel {
         bar: topBar
