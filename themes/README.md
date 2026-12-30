@@ -13,7 +13,7 @@ All of them follow the shell while running: light or dark, and the colour of the
   dark  = "milkyway-a"
   light = "milkyway-a"
   ```
-- **Ghostty:** `theme = milkyway` in `~/.config/ghostty/config`, then restart the shell: it writes the theme file.
+- **Ghostty:** `theme = milkyway` in `~/.config/ghostty/config` (in `config.ghostty` if you have that one), then restart the shell: it writes the theme file.
   `app-notifications = no-config-reload` keeps Ghostty from announcing every change of colour.
 - **Starship:** copy `starship.toml` to `~/.config/starship.toml`. It takes its colours from the terminal, so it wants the Ghostty theme too.
 

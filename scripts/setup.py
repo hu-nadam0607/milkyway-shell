@@ -512,6 +512,8 @@ def themes():
         return lambda _: kdl.read(os.path.join(ROOT, "themes", name))
 
     def ghostty(old):
+        if re.findall(r"(?m)^\s*theme\s*=\s*(.*?)\s*$", old)[-1:] == ["milkyway"]:
+            return old
         lines = [x for x in old.splitlines() if not re.match(r"\s*theme\s*=", x)]
         return "\n".join(lines + ["theme = milkyway"]) + "\n"
 
@@ -530,7 +532,8 @@ def themes():
     if has("qtengine") and has("darkly-bin"):
         found.append(("Qt", [(c("qtengine/config.json"), ours("qt/qtengine.json")), (c("kdeglobals"), kdeglobals)]))
     if shutil.which("ghostty"):
-        found.append(("Ghostty", [(c("ghostty/config"), ghostty)]))
+        # It reads both files, and config.ghostty has the last word
+        found.append(("Ghostty", [(c("ghostty/config.ghostty" if os.path.exists(c("ghostty/config.ghostty")) else "ghostty/config"), ghostty)]))
     if shutil.which("yazi"):
         found.append(("Yazi", [(c("yazi/theme.toml"), lambda _: '[flavor]\ndark  = "milkyway-a"\nlight = "milkyway-a"\n')]))
     if shutil.which("starship") and shutil.which("ghostty"):
@@ -609,6 +612,9 @@ def put_themes(j, chosen):
             if new != text:
                 place(j, path, new)
         if name == "GTK":
+            # gtk.css includes the shades. The shell writes them when it starts, but at the first login some programs are faster.
+            import app_themes
+            write(os.path.join(CONFIG, "gtk-4.0/milkyway.css"), app_themes.gtk4_shades())
             subprocess.run(["gsettings", "set", INTERFACE, "gtk-theme", "milkyway-a"], check=False)
 
 
@@ -620,7 +626,7 @@ MADE = [
     ".cache/milkyway_wp_*", ".cache/milkyway-updates", ".cache/milkyway-fetch", ".cache/milkyway-shell",
     ".local/state/milkyway-shell/icons.json", ".local/state/milkyway-shell/palette.json*", ".local/state/milkyway-shell/look-before.json",
     ".local/state/milkyway-shell/notifs.json", ".config/systemd/user/*.service.d/milkyway-shell.conf",
-    "Pictures/Wallpapers/milkyway-*.jpg",
+    "Pictures/Wallpapers/milkyway-*.jpg", ".config/ghostty/config.sync.bak", ".local/bin/__pycache__/milkyway-*.pyc",
 ]
 LOOK = {"gtk-theme": "Adwaita", "icon-theme": "Adwaita", "cursor-theme": "default", "color-scheme": "default", "accent-color": "blue"}
 # One line in the settings of programs with a light and a dark look of their own
@@ -641,7 +647,8 @@ def remember(j):
 
 
 # Lines the shell has in files that belong to somebody else, for a removal without a journal
-STRIP = {".config/ghostty/config": r"^theme\s*=\s*milkyway\s*\n?", ".config/kdeglobals": r"^ColorScheme=milkyway\n?",
+GHOSTTY = dict.fromkeys((".config/ghostty/config", ".config/ghostty/config.ghostty"), r"^[ \t]*theme[ \t]*=[ \t]*milkyway[ \t]*(?:\n|\Z)")
+STRIP = {**GHOSTTY, ".config/kdeglobals": r"^ColorScheme=milkyway\n?",
          ".config/qutebrowser/config.py": r"^config\.source\([\"']milkyway\.py[\"']\)\n?", ".config/yazi/theme.toml": r"^(?:dark|light)\s*=\s*\"milkyway-[ab]\"\n?"}
 
 
@@ -943,7 +950,7 @@ def kde_parts(text):
 
 def take_out(rel, now, then, original):
     """A file that was changed since it was put there, without what came from the shell. None if that can't be told apart."""
-    if rel == ".config/ghostty/config":
+    if rel in GHOSTTY:
         line = re.search(r"(?m)^\s*theme\s*=.*$", original)
         return re.sub(r"(?m)^theme = milkyway\n?", lambda _: line[0] + "\n" if line else "", now)
     if rel == ".config/kdeglobals":
@@ -1025,12 +1032,18 @@ def undo(j):
     for pattern in MADE:
         for path in glob.glob(os.path.join(HOME, pattern)):
             shutil.rmtree(path, ignore_errors=True) if os.path.isdir(path) and not os.path.islink(path) else os.unlink(path)
+            if os.path.basename(os.path.dirname(path)) == "__pycache__" and not os.listdir(os.path.dirname(path)):
+                os.rmdir(os.path.dirname(path))
     for path in glob.glob(os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/nowhere", "milkyway-*")):
         if os.path.isfile(path):
             os.unlink(path)
-    for rel in j.get("strip", []):
+    # Ghostty complains about a theme that is gone, so that line goes even where it was written by hand
+    for rel in {*j.get("strip", []), *GHOSTTY}:
         path = os.path.join(HOME, rel)
-        rewrite(path, re.sub(STRIP[rel], "", kdl.read(path), flags=re.M))
+        text = kdl.read(path)
+        new = re.sub(STRIP[rel], "", text, flags=re.M)
+        if new != text:
+            rewrite(path, new)
     for rel, line in j.get("lines", {}).items():
         path, rule = os.path.join(HOME, rel), LINES.get(rel)
         text = kdl.read(path)

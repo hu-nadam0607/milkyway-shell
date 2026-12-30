@@ -77,6 +77,12 @@ def css_vars(p):
     return ":root {\n  " + "\n  ".join(out) + "\n}\n"
 
 
+def gtk4_shades(both):
+    """gtk-4.0/milkyway.css; the system's light/dark setting picks the half that counts"""
+    return "/* Written by milkyway-shell (scripts/backend/toolkits.py) */\n" + "\n".join(
+        f"@media (prefers-color-scheme: {n}) {{\n{css_vars(q)}}}" for n, q in both.items())
+
+
 def gsettings(*args):
     return subprocess.run(["gsettings", *args], capture_output=True, text=True, check=False, timeout=5).stdout.strip().strip("'")
 
@@ -86,9 +92,7 @@ def gtk(p, both, write):
     now = re.fullmatch(r"milkyway-([ab])", theme)
     if not now:
         return
-    write(os.path.join(CONFIG, "gtk-4.0/milkyway.css"),
-          ("/* Written by milkyway-shell (scripts/backend/toolkits.py) */\n" + "\n".join(
-              f"@media (prefers-color-scheme: {n}) {{\n{css_vars(q)}}}" for n, q in both.items())).encode())
+    write(os.path.join(CONFIG, "gtk-4.0/milkyway.css"), gtk4_shades(both).encode())
 
     def files(side):
         base = os.path.join(DATA, "themes", "milkyway-" + side)

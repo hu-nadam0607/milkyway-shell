@@ -193,6 +193,15 @@ def yazi(p):
         subprocess.run(["ya", "emit-to", "0", "app:theme"], check=False, timeout=5)
 
 
+def both_palettes(accent, accent2):
+    return {n: palette(n == "light", accent, accent2) for n in ("light", "dark")}
+
+
+def gtk4_shades():
+    """For the installer: the accents don't matter, there are none in that file"""
+    return toolkits.gtk4_shades(both_palettes("#C07BFF", "#7BA8FF"))
+
+
 def main():
     # One at a time, so that the last change is also the last to be written
     os.makedirs(os.path.dirname(STATE), exist_ok=True)
@@ -202,8 +211,7 @@ def main():
     changed = write(STATE, json.dumps(p, indent=1).encode())
     ghostty(p)
     yazi(p)
-    both = {n: palette(n == "light", sys.argv[2].upper(), sys.argv[3].upper()) for n in ("light", "dark")}
-    toolkits.apply(p, both, write, changed, sys.argv[4:])
+    toolkits.apply(p, both_palettes(sys.argv[2].upper(), sys.argv[3].upper()), write, changed, sys.argv[4:])
 
 
 if __name__ == "__main__":
