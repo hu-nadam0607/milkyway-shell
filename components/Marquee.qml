@@ -34,7 +34,7 @@ Item {
     ShaderEffect {
         anchors.fill: parent
         property var src: tex
-        property real offset: mq.offset
+        property real offset: Theme.lean ? 0 : mq.offset
         property real textW: strip.width
         property real boxW: width
         property real fade: 12

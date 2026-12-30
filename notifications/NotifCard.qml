@@ -37,8 +37,8 @@ Item {
         opacity: 1 - 0.75 * Math.max(0, Math.min(1, (x - 16) / width))
         rotation: Math.max(0, x - 16) * 0.012
         transformOrigin: Item.BottomLeft
-        Behavior on color { ColorAnimation { duration: 130 } }
-        Behavior on border.color { ColorAnimation { duration: 130 } }
+        Behavior on color { ColorAnimation { duration: Theme.ms(130) } }
+        Behavior on border.color { ColorAnimation { duration: Theme.ms(130) } }
 
         Item {
             id: iconBox
@@ -61,11 +61,11 @@ Item {
             Text { font.family: Theme.fontText; width: parent.width; visible: text !== ""; wrapMode: Text.Wrap; maximumLineCount: 4; elide: Text.ElideRight; text: row.body; textFormat: Text.PlainText; color: Theme.c("#C2D0E0"); font.pixelSize: Theme.fsText}
         }
 
-        NumberAnimation { id: back; target: card; property: "x"; to: 16; duration: 300; easing.type: Easing.OutBack; easing.overshoot: 1.1 }
+        NumberAnimation { id: back; target: card; property: "x"; to: 16; duration: Theme.ms(300); easing.type: Easing.OutBack; easing.overshoot: 1.1 }
         NumberAnimation {
             id: fly
             property bool drop: true
-            target: card; property: "x"; to: row.width + 60; duration: 210; easing.type: Easing.InQuad
+            target: card; property: "x"; to: row.width + 60; duration: Theme.ms(210); easing.type: Easing.InQuad
             onFinished: if (drop) row.win.removeRequested(row.key)
         }
         Timer { id: flyDelay; interval: Math.min(10, Math.max(0, row.index - Math.max(0, ListView.view ? ListView.view.indexAt(30, ListView.view.contentY + 5) : 0))) * 38 + 1; onTriggered: { fly.drop = false; fly.start(); } }

@@ -52,13 +52,13 @@ PanelWindow {
     onWorkspacesChanged: {
         const cur = workspaces.find(w => w.is_active);
         if (!cur || cur.id === lastWs) return;
-        if (lastWs !== -1 && Prefs.o.wsPulse) pulse.restart();
+        if (lastWs !== -1 && Prefs.o.wsPulse && !Theme.lean) pulse.restart();
         lastWs = cur.id;
     }
     SequentialAnimation {
         id: pulse
-        NumberAnimation { target: xb; property: "wsPulse"; from: 0; to: 1; duration: 90; easing.type: Easing.OutQuad }
-        NumberAnimation { target: xb; property: "wsPulse"; from: 1; to: 0; duration: 420; easing.type: Easing.OutCubic }
+        NumberAnimation { target: xb; property: "wsPulse"; from: 0; to: 1; duration: Theme.ms(90); easing.type: Easing.OutQuad }
+        NumberAnimation { target: xb; property: "wsPulse"; from: 1; to: 0; duration: Theme.ms(420); easing.type: Easing.OutCubic }
     }
 
     onFrameColorChanged: repaintFrame()
@@ -92,7 +92,7 @@ PanelWindow {
         bar: xb.self
         pulse: xb.wsPulse
         height: 28; width: Math.max(108, row.implicitWidth + 32)
-        Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+        Behavior on width { NumberAnimation { duration: Theme.ms(300); easing.type: Easing.OutCubic } }
         Row {
             id: row
             anchors.centerIn: parent

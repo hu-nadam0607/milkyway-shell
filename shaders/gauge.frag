@@ -26,6 +26,7 @@ void orbit(inout vec4 col, vec2 p, float r, float turn, float ro, float v, float
     over(col, ink.rgb, 0.13 * smoothstep(w + 0.6, w - 0.6, ring));
     float k = tail > 0.0 ? 1.0 - fract(v - turn + 1.0) / tail : turn / max(v, 0.001);
     float done = tail > 0.0 ? smoothstep(0.0, 0.35, k) : step(turn, v);
+    if (tail <= 0.0) done *= smoothstep(0.0, max(0.001, min(0.3, v * 0.7)), turn);      // rises out of nothing at the top
     k = clamp(k, 0.0, 1.0);
     over(col, mix(c1.rgb, c2.rgb, k), done * ((0.25 + 0.7 * k) * smoothstep(w + 0.6, w - 0.6, ring) + 0.18 * exp(-ring * ring / 14.0)));
     vec2 pl = ro * vec2(sin(v * TAU), -cos(v * TAU));

@@ -16,7 +16,7 @@ Rectangle {
     signal picked(var v)
     width: parent ? parent.width : 0
     height: 52 + (unfolded ? choices.height + 14 : 0)
-    Behavior on height { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+    Behavior on height { NumberAnimation { duration: Theme.ms(220); easing.type: Easing.OutCubic } }
     radius: 14; clip: true
     color: Theme.c("#10FFFFFF"); border.width: 1; border.color: unfolded ? bar.alphaColor(bar.accentColor, 0.5) : Theme.c("#16FFFFFF")
     SetRow {
@@ -24,7 +24,7 @@ Rectangle {
         color: "transparent"; border.width: 0
         clickable: true
         onClicked: pk.toggled()
-        Text { anchors.verticalCenter: parent.verticalCenter; font.family: Theme.fontMono; font.pixelSize: Theme.fsIcon; text: "󰅀"; color: Theme.c("#9FB2C6"); rotation: pk.unfolded ? 180 : 0; Behavior on rotation { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } } }
+        Text { anchors.verticalCenter: parent.verticalCenter; font.family: Theme.fontMono; font.pixelSize: Theme.fsIcon; text: "󰅀"; color: Theme.c("#9FB2C6"); rotation: pk.unfolded ? 180 : 0; Behavior on rotation { NumberAnimation { duration: Theme.ms(220); easing.type: Easing.OutCubic } } }
     }
     Flow {
         id: choices

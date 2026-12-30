@@ -19,7 +19,7 @@ Rectangle {
     color: Theme.c("#26000000")
     border.width: 1
     border.color: bad ? Theme.c("#FF6B7A") : (input.activeFocus ? bar.accentColor : Theme.c("#33FFFFFF"))
-    Behavior on border.color { ColorAnimation { duration: 140 } }
+    Behavior on border.color { ColorAnimation { duration: Theme.ms(140) } }
     transform: Translate { id: shake }
 
     TextInput {
@@ -46,8 +46,8 @@ Rectangle {
     SequentialAnimation {
         id: shakeAnim
         loops: 2
-        NumberAnimation { target: shake; property: "x"; to: 9; duration: 45 }
-        NumberAnimation { target: shake; property: "x"; to: -9; duration: 90 }
-        NumberAnimation { target: shake; property: "x"; to: 0; duration: 45 }
+        NumberAnimation { target: shake; property: "x"; to: 9; duration: Theme.ms(45) }
+        NumberAnimation { target: shake; property: "x"; to: -9; duration: Theme.ms(90) }
+        NumberAnimation { target: shake; property: "x"; to: 0; duration: Theme.ms(45) }
     }
 }

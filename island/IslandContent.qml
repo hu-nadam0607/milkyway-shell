@@ -23,7 +23,7 @@ Item {
     FrameAnimation {
         property int n: 0
         property real acc: 0
-        running: ic.ticking
+        running: ic.ticking && !Theme.lean
         onRunningChanged: { n = 0; acc = 0; }
         onTriggered: {
             acc += Math.min(0.05, frameTime);
@@ -34,6 +34,9 @@ Item {
             ic.panel.step(dt);
         }
     }
+
+    // In game mode the figures still follow, once a second and without any movement
+    Timer { interval: 1000; repeat: true; triggeredOnStart: true; running: ic.ticking && Theme.lean; onTriggered: ic.panel.step(10) }
 
     Process {
         command: ["python3", ic.scripts + "island_stats.py", "stream"]

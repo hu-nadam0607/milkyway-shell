@@ -142,9 +142,9 @@ PanelWindow {
                         : Theme.c("#1EFFFFFF")
                     scale: btnMouse.pressed ? 0.96 : 1.0
 
-                    Behavior on color { ColorAnimation { duration: 120 } }
-                    Behavior on border.color { ColorAnimation { duration: 120 } }
-                    Behavior on scale { NumberAnimation { duration: 80 } }
+                    Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
+                    Behavior on border.color { ColorAnimation { duration: Theme.ms(120) } }
+                    Behavior on scale { NumberAnimation { duration: Theme.ms(80) } }
 
                     Text {
                         anchors.centerIn: parent
@@ -152,7 +152,7 @@ PanelWindow {
                         font.family: Theme.fontMono
                         font.pixelSize: 30
                         color: btnMouse.containsMouse ? Theme.c(btnRect.modelData.hoverColor) : Theme.c("#E6F4FF")
-                        Behavior on color { ColorAnimation { duration: 120 } }
+                        Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
                     }
 
                     MouseArea {

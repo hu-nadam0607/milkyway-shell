@@ -17,6 +17,10 @@ Scope {
     property bool busy: false
     property bool videoStarted: false
     property bool videoLive: false   // mpvpaper is running and our own layer is hidden
+    property bool film: false        // the wallpaper is a live one, whether it moves or not
+    readonly property bool filmWanted: Prefs.o.wpLive && !Theme.lean
+    onFilmWantedChanged: if (!wl.busy) wl.followFilm()
+    function followFilm() { if (!wl.filmWanted) wl.stopFilm(); else if (wl.film && !wl.videoStarted) wl.play(); }
     property real lastRequest: 0
     property point nextOrigin: Qt.point(1280, 540)
     property var job: null
@@ -58,7 +62,7 @@ Scope {
     }
     function done() {
         wl.busy = false;
-        if (wl.target !== wl.current) wl.prepare();
+        if (wl.target !== wl.current) wl.prepare(); else wl.followFilm();
     }
     function abort() {
         console.warn("Could not load wallpaper:", wl.target);
@@ -117,12 +121,7 @@ Scope {
         Theme.wpSeed = Math.random() * 40;
         Theme.wpAccent = wl.rgb(wl.job.c1);
         Theme.wpAccent2 = wl.rgb(wl.job.c2);
-        if (wl.videoStarted) {
-            wl.videoStarted = false;
-            videoProc.running = false;
-            wl.videoLive = false;
-            Quickshell.execDetached(["sh", "-c", "sleep 0.1; pkill -x mpvpaper"]);
-        }
+        wl.stopFilm();
         Prefs.o.wpLight = wl.job.light === true;       // the theme follows, if it is on auto
         wl.accentsChanged(Theme.wpAccent, Theme.wpAccent2);
         Quickshell.execDetached(["python3", wl.helper, "sweep", wl.job.path, String(Theme.wpColorMs)]);
@@ -151,14 +150,25 @@ Scope {
         settleProc.command = ["sh", "-c",
             "pgrep -x awww-daemon >/dev/null || { setsid -f awww-daemon >/dev/null 2>&1; sleep 0.35; echo restack; }; awww img \"$1\" --transition-type none >/dev/null 2>&1", "_", wl.job.full];
         settleProc.running = true;
-        if (wl.job.video) {
-            wl.videoStarted = true;
-            videoProc.running = false;
-            videoProc.command = ["sh", "-c",
-                "pgrep -x mpvpaper >/dev/null && { pkill -x mpvpaper; sleep 0.2; }; setsid -f mpvpaper -o 'no-audio loop hwdec=auto panscan=1.0 load-scripts=no' \"$1\" \"$2\" >/dev/null 2>&1; sleep 1.2; pgrep -x mpvpaper >/dev/null && echo ok",
-                "_", Quickshell.screens.length > 1 || !wl.screen ? "*" : wl.screen.name, wl.job.path];
-            videoProc.running = true;
-        }
+        wl.film = wl.job.video === true;
+        if (wl.film && wl.filmWanted) wl.play();
+        else if (wl.film) Quickshell.execDetached(["sh", "-c", "pkill -x mpvpaper"]);      // left behind by a shell that ran before
+    }
+    // Our own layer holds the still picture of the video, so that is what stays when it stops
+    function stopFilm() {
+        if (!wl.videoStarted) return;
+        wl.videoStarted = false;
+        videoProc.running = false;
+        wl.videoLive = false;
+        Quickshell.execDetached(["sh", "-c", "sleep 0.1; pkill -x mpvpaper"]);
+    }
+    function play() {
+        wl.videoStarted = true;
+        videoProc.running = false;
+        videoProc.command = ["sh", "-c",
+            "pgrep -x mpvpaper >/dev/null && { pkill -x mpvpaper; sleep 0.2; }; setsid -f mpvpaper -o 'no-audio loop hwdec=auto panscan=1.0 load-scripts=no' \"$1\" \"$2\" >/dev/null 2>&1; sleep 1.2; pgrep -x mpvpaper >/dev/null && echo ok",
+            "_", Quickshell.screens.length > 1 || !wl.screen ? "*" : wl.screen.name, wl.job.path];
+        videoProc.running = true;
     }
     Process {
         id: settleProc
@@ -173,7 +183,7 @@ Scope {
     function resized() { if (!wl.busy && wl.current !== "") { wl.resizing = true; wl.nextOrigin = Qt.point(wl.bar.scrW / 2, wl.bar.scrH / 2); wl.prepare(); } }
     Process {
         id: videoProc
-        stdout: StdioCollector { onStreamFinished: if (this.text.trim() === "ok" && wl.job && wl.job.video && !wl.busy) wl.videoLive = true }
+        stdout: StdioCollector { onStreamFinished: if (this.text.trim() === "ok" && wl.job && wl.job.video && wl.videoStarted && !wl.busy) wl.videoLive = true }
     }
 
     readonly property bool hidden: videoLive || restack

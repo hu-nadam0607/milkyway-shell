@@ -16,8 +16,15 @@ start)
     exec quickshell -p "$DIR/shell.qml"
     ;;
 restart)
-    quickshell kill -p "$DIR/shell.qml" 2>/dev/null
-    sleep 1
+    # By signal: "quickshell kill" tears the windows down first, crashes over it (0.3.2), and its crash handler
+    # then brings the old shell back next to the new one.
+    pids=$(quickshell list --all 2>/dev/null | awk -v f="$DIR/shell.qml" '/Process ID:/ { p = $3 } /Config path:/ { sub(/^ *Config path: /, ""); if ($0 == f) print p }')
+    [ -z "$pids" ] || kill $pids 2>/dev/null
+    for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+        left=; for p in $pids; do kill -0 "$p" 2>/dev/null && left=1; done
+        [ -n "$left" ] || break
+        sleep 0.2
+    done
     exec niri msg action spawn -- "$DIR/bin/milkyway" start
     ;;
 update | check | remove) exec python3 "$DIR/scripts/setup.py" "$@" ;;

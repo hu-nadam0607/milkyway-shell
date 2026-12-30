@@ -38,7 +38,28 @@ Column {
             Timer { id: back; interval: 1600; onTriggered: copy.done = false }
         }
     }
-    SetSwitch { bar: pg.bar; key: "welcome"; icon: "󰋗"; title: Tr.t("Üdvözlőképernyő bejelentkezéskor"); sub: Tr.t("Bármikor megnyitható a launcherből: > Welcome") }
+    // Only asks when told to, and only tells: updating is left to "milkyway update"
+    SetRow {
+        id: up
+        property var news: ({ state: "" })
+        readonly property bool fresh: news.state === "new"
+        bar: pg.bar; icon: fresh ? "󰚰" : "󰑓"; on: fresh
+        title: ask.running ? Tr.t("Keresem az új változatot…") : ({
+            "same": Tr.t("Ez a legújabb változat"), "new": Tr.f("Frissítés érhető el: %1 új változás", news.count),
+            "offline": Tr.t("Most nem érhető el a GitHub"), "none": Tr.t("Ez a példány nem a GitHubról való")
+        })[news.state] || Tr.t("Új változat")
+        sub: fresh ? Tr.t("Terminálban: milkyway update") : (news.state === "offline" ? Tr.t("Ellenőrizd a netet, és próbáld újra") : (news.state === "none" ? Tr.t("Ezért nem tudom, van-e újabb") : Tr.t("Csak akkor kérdezi le, ha te kéred")))
+        PillButton { anchors.verticalCenter: parent.verticalCenter; bar: pg.bar; main: true; text: Tr.t("Frissítés ellenőrzése"); onClicked: ask.running = true }
+        Process {
+            id: ask
+            command: ["python3", Quickshell.shellPath("scripts/news.py")]
+            stdout: StdioCollector { onStreamFinished: { try { up.news = JSON.parse(this.text); } catch (e) { up.news = { state: "offline" }; } } }
+        }
+    }
+    Repeater {
+        model: up.fresh ? up.news.titles : []
+        Text { required property string modelData; width: pg.width; leftPadding: 56; elide: Text.ElideRight; textFormat: Text.PlainText; font.family: Theme.fontText; font.pixelSize: Theme.fsText; color: Theme.c("#C6D3E2"); text: "✦  " + modelData }
+    }
     Grid {
         columns: 2; spacing: 9
         Repeater {

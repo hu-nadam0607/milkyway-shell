@@ -176,8 +176,8 @@ PanelWindow {
                 boundsBehavior: Flickable.StopAtBounds
                 model: lm
                 cacheBuffer: 400
-                displaced: Transition { NumberAnimation { properties: "y"; duration: 280; easing.type: Easing.OutCubic } }
-                add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 260 } NumberAnimation { property: "x"; from: 70; to: 0; duration: 320; easing.type: Easing.OutCubic } }
+                displaced: Transition { NumberAnimation { properties: "y"; duration: Theme.ms(280); easing.type: Easing.OutCubic } }
+                add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.ms(260) } NumberAnimation { property: "x"; from: 70; to: 0; duration: Theme.ms(320); easing.type: Easing.OutCubic } }
 
                 readonly property var host: win
                 delegate: NotifCard { win: list.host }
@@ -189,7 +189,7 @@ PanelWindow {
                 spacing: 8
                 opacity: lm.count === 0 ? 1 : 0
                 visible: opacity > 0.01
-                Behavior on opacity { NumberAnimation { duration: 260 } }
+                Behavior on opacity { NumberAnimation { duration: Theme.ms(260) } }
                 Text { anchors.horizontalCenter: parent.horizontalCenter; text: "󰂛"; font.family: Theme.fontMono; font.pixelSize: 34; color: win.bar.alphaColor(win.bar.accentColor, 0.7) }
                 Text { font.family: Theme.fontText; anchors.horizontalCenter: parent.horizontalCenter; text: Tr.t("Nincs új értesítés"); color: Theme.c("#9FB2C6"); font.pixelSize: Theme.fsText}
             }
@@ -204,8 +204,8 @@ PanelWindow {
                 border.width: 1
                 border.color: clearMa.containsMouse && enabled ? Theme.c("#B0FF5D6C") : Theme.c("#1EFFFFFF")
                 scale: clearMa.pressed ? 0.98 : 1
-                Behavior on color { ColorAnimation { duration: 130 } }
-                Behavior on opacity { NumberAnimation { duration: 200 } }
+                Behavior on color { ColorAnimation { duration: Theme.ms(130) } }
+                Behavior on opacity { NumberAnimation { duration: Theme.ms(200) } }
                 Row {
                     anchors.centerIn: parent; spacing: 9
                     Text { text: "󰩹"; font.family: Theme.fontMono; font.pixelSize: Theme.fsIcon; color: Theme.c("#FF9AA4"); anchors.verticalCenter: parent.verticalCenter }

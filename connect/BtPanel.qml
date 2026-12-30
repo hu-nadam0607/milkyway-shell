@@ -36,7 +36,7 @@ Column {
             width: 34; height: 22; radius: 11
             color: bl.bar.bt.visibleOn ? bl.bar.alphaColor(bl.bar.accentColor, 0.45) : Theme.c("#22FFFFFF")
             border.width: 1; border.color: bl.bar.bt.visibleOn ? bl.bar.accentColor : Theme.c("#33FFFFFF")
-            Rectangle { width: 16; height: 16; radius: 8; y: 3; x: bl.bar.bt.visibleOn ? 15 : 3; color: "#FFFFFF"; Behavior on x { NumberAnimation { duration: 130 } } }
+            Rectangle { width: 16; height: 16; radius: 8; y: 3; x: bl.bar.bt.visibleOn ? 15 : 3; color: "#FFFFFF"; Behavior on x { NumberAnimation { duration: Theme.ms(130) } } }
         }
         MouseArea { id: visMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: bl.bar.bt.setVisible(!bl.bar.bt.visibleOn) }
     }

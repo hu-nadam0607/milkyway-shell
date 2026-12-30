@@ -34,7 +34,7 @@ Item {
         property color c1: mc.bar.accentColor
         property color c2: mc.bar.accent2Color
         fragmentShader: Qt.resolvedUrl("../shaders/cover.frag.qsb")
-        Behavior on hasArt { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+        Behavior on hasArt { NumberAnimation { duration: Theme.ms(260); easing.type: Easing.OutCubic } }
     }
 
     Column {
@@ -64,8 +64,8 @@ Item {
                     opacity: can ? 1 : 0.35
                     color: main ? mc.bar.alphaColor(mc.bar.accentColor, ma.containsMouse ? 0.46 : 0.28) : (ma.containsMouse ? Theme.c("#22FFFFFF") : Theme.c("#00FFFFFF"))
                     scale: ma.pressed ? 0.92 : 1
-                    Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
-                    Behavior on color { ColorAnimation { duration: 130 } }
+                    Behavior on scale { NumberAnimation { duration: Theme.ms(110); easing.type: Easing.OutCubic } }
+                    Behavior on color { ColorAnimation { duration: Theme.ms(130) } }
                     Text {
                         anchors.centerIn: parent
                         text: btn.modelData === "prev" ? "󰒮" : (btn.modelData === "next" ? "󰒭" : (mc.playing ? "󰏤" : "󰐊"))

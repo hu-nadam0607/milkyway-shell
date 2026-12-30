@@ -54,7 +54,7 @@ void main() {
     float ring = abs(r - ro);
     over(col, ink.rgb, 0.16 * smoothstep(1.2, 0.4, ring));
     if (progress > 0.0) {
-        float done = step(turn, progress);
+        float done = step(turn, progress) * smoothstep(0.0, max(0.001, min(0.3, progress * 0.7)), turn);
         over(col, mix(c1.rgb, c2.rgb, turn / max(progress, 0.001)), done * (0.95 * smoothstep(1.9, 0.9, ring) + 0.22 * exp(-ring * ring / 12.0)));
         vec2 pl = ro * vec2(sin(progress * TAU), -cos(progress * TAU));
         float dp = length(p - pl);

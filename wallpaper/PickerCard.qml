@@ -43,11 +43,11 @@ Item {
                 property real radius: 13
                 property real lift: card.focusAmt
                 property real loaded: thumb.status === Image.Ready ? 1 : 0
-                Behavior on loaded { NumberAnimation { duration: 180 } }
+                Behavior on loaded { NumberAnimation { duration: Theme.ms(180) } }
                 property real shift: Math.max(-1, Math.min(1, card.d / 5))
                 property real imgAspect: 1024 / 432
                 property real hover: cardMa.containsMouse ? 1 : 0
-                Behavior on hover { NumberAnimation { duration: 140 } }
+                Behavior on hover { NumberAnimation { duration: Theme.ms(140) } }
                 property size size: Qt.size(width, height)
                 property color accent: card.modelData.c1 ? picker.rgb(card.modelData.c1) : Theme.accent
                 property color accent2: card.modelData.c2 ? picker.rgb(card.modelData.c2) : Theme.accent

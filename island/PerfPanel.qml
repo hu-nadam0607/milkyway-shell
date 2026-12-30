@@ -34,6 +34,7 @@ Column {
         const want = [(s.cpu || 0) / 100, g ? g.busy / 100 : 0, (s.memPct || 0) / 100, g && g.vramTotal ? g.vramUsed / g.vramTotal : 0];
         pp.gliding = want.some((w, i) => Math.abs(w - pp.vals[i]) > 0.012);
         pp.vals = pp.vals.map((v, i) => v + (want[i] - v) * k);
+        if (Theme.lean) return;
         pp.spins = pp.spins.map((a, i) => (a + dt * (0.09 + pp.vals[i] * 0.9)) % 6.2831853);
         pp.fanAngles = pp.fanAngles.map((a, i) => (a + dt * (f[i] ? f[i].rpm : 0) * 0.14) % 360);
     }

@@ -20,7 +20,7 @@ Item {
             height: parent.height
             spacing: 6
             opacity: ml.bar.playing ? 1 : 0.55
-            Behavior on opacity { NumberAnimation { duration: 200 } }
+            Behavior on opacity { NumberAnimation { duration: Theme.ms(200) } }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: ml.bar.playing ? "󰎆" : "󰏤"

@@ -9,8 +9,6 @@ Column {
     readonly property var bar: win.bar
     readonly property var names: { const m = {}; for (const l of setup.all) m[l.v] = l.t; return m; }
     readonly property var layouts: setup.o.layouts || []
-    readonly property var times: v => (v / 100).toFixed(1).replace(".", Tr.comma) + "×"
-    readonly property var signed: v => (v > 0 ? "+" : "") + v
     visible: setup.ready
     spacing: 9
 
@@ -55,22 +53,4 @@ Column {
     SetSwitch { bar: pg.bar; store: setup; key: "numlock"; icon: "󰎠"; title: "Num Lock"; sub: Tr.t("Bejelentkezéskor kapcsoljon be") }
     SetSlider { bar: pg.bar; store: setup; key: "delay"; min: 150; max: 1000; step: 50; fmt: v => v + " ms"; icon: "󰔛"; title: Tr.t("Ismétlés kezdete"); sub: Tr.t("Ennyi ideig kell nyomva tartani") }
     SetSlider { bar: pg.bar; store: setup; key: "rate"; min: 5; max: 80; step: 1; fmt: v => v + "/s"; icon: "󰓅"; title: Tr.t("Ismétlés sebessége"); sub: Tr.t("Betű másodpercenként") }
-
-    SetHead { bar: pg.bar; text: Tr.t("Egér") }
-    SetSlider { bar: pg.bar; store: setup; key: "speed"; min: -100; max: 100; step: 5; fmt: pg.signed; icon: "󰍽"; title: Tr.t("Mutató sebessége"); sub: Tr.t("0 a gyári érték") }
-    SetSwitch { bar: pg.bar; store: setup; key: "flat"; invert: true; icon: "󰓅"; title: Tr.t("Gyorsítás"); sub: Tr.t("Gyors mozdulatra messzebb megy a mutató; játékhoz sokan kikapcsolják") }
-    SetSlider { bar: pg.bar; store: setup; key: "scroll"; min: 25; max: 400; step: 25; fmt: pg.times; icon: "󰹹"; title: Tr.t("Görgetés sebessége") }
-    SetSwitch { bar: pg.bar; store: setup; key: "natural"; icon: "󰹹"; title: Tr.t("Fordított görgetés"); sub: Tr.t("A tartalom mozog a görgővel, mint a telefonon") }
-    SetSwitch { bar: pg.bar; store: setup; key: "left"; icon: "󰩂"; title: Tr.t("Balkezes egér"); sub: Tr.t("Felcseréli a két gombot") }
-
-    SetHead { visible: pg.pad; bar: pg.bar; text: "Touchpad" }
-    readonly property bool pad: Boolean(setup.o.touchpad)
-    SetSlider { visible: pg.pad; bar: pg.bar; store: setup; key: "padSpeed"; min: -100; max: 100; step: 5; fmt: pg.signed; icon: "󰍽"; title: Tr.t("Mutató sebessége"); sub: Tr.t("0 a gyári érték") }
-    SetSwitch { visible: pg.pad; bar: pg.bar; store: setup; key: "tap"; icon: "󰩂"; title: Tr.t("Koppintás kattintásként") }
-    SetSwitch { visible: pg.pad; bar: pg.bar; store: setup; key: "padNatural"; icon: "󰹹"; title: Tr.t("Fordított görgetés"); sub: Tr.t("A tartalom mozog az ujjaddal, mint a telefonon") }
-    SetSwitch { visible: pg.pad; bar: pg.bar; store: setup; key: "padTyping"; icon: "󰌌"; title: Tr.t("Szünet gépelés közben"); sub: Tr.t("A tenyered nem mozdítja el a mutatót") }
-
-    SetHead { bar: pg.bar; text: Tr.t("Egér és ablakok") }
-    SetSwitch { bar: pg.bar; store: setup; key: "follow"; icon: "󰖲"; title: Tr.t("Az az ablak aktív, amelyik fölött a mutató van"); sub: Tr.t("Kattintás nélkül vált") }
-    SetSwitch { bar: pg.bar; store: setup; key: "warp"; icon: "󰓾"; title: Tr.t("A mutató az aktív ablakhoz ugrik"); sub: Tr.t("Billentyűs váltáskor") }
 }

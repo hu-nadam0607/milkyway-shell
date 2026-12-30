@@ -36,24 +36,24 @@ Item {
                     width: viz.live ? viz.implicitWidth : star.implicitWidth
                     height: 18
                     anchors.verticalCenter: parent.verticalCenter
-                    Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+                    Behavior on width { NumberAnimation { duration: Theme.ms(300); easing.type: Easing.OutCubic } }
                     Text {
                         font.family: Theme.fontText
                         id: star
                         anchors.centerIn: parent
                         text: "✦"; color: ip.bar.accentColor; font.pixelSize: Theme.fsText
                         opacity: viz.live ? 0 : 1
-                        Behavior on opacity { NumberAnimation { duration: 200 } }
+                        Behavior on opacity { NumberAnimation { duration: Theme.ms(200) } }
                     }
                     SawariBars {
                         id: viz
                         anchors.centerIn: parent
                         width: implicitWidth; height: implicitHeight
-                        active: ip.bar.playing && Prefs.o.viz && !ip.bar.covered
+                        active: ip.bar.playing && Prefs.o.viz && !ip.bar.covered && !Theme.lean
                         c1: ip.bar.accentColor
                         c2: ip.bar.accent2Color
                         opacity: live ? 1 : 0
-                        Behavior on opacity { NumberAnimation { duration: 200 } }
+                        Behavior on opacity { NumberAnimation { duration: Theme.ms(200) } }
                     }
                 }
                 Text {
@@ -75,7 +75,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 clip: true
                 opacity: Math.max(0, Math.min(1, width / Math.max(1, fullW) * 1.25 - 0.25))
-                Behavior on width { NumberAnimation { duration: 420 * Prefs.timeK; easing.type: Easing.InOutQuad } }
+                Behavior on width { NumberAnimation { duration: Theme.ms(420 * Prefs.timeK); easing.type: Easing.InOutQuad } }
                 Row {
                     id: titleRow
                     x: 8; spacing: 8

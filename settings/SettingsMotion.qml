@@ -31,5 +31,6 @@ Column {
     SetSwitch { bar: pg.bar; key: "wsPulse"; icon: "󰐰"; title: Tr.t("Felvillanás munkaterület-váltáskor"); sub: Tr.t("A sáv alsó éle és az Island kerete") }
 
     SetHead { bar: pg.bar; text: Tr.t("Háttérkép") }
+    SetSwitch { bar: pg.bar; key: "wpLive"; icon: "󰕧"; title: Tr.t("Élő háttér mozgása"); sub: Tr.t("Kikapcsolva a videó állóképe látszik; a gyorskapcsolók közt is ott van") }
     SetSlider { bar: pg.bar; key: "wpMs"; min: 500; max: 4000; step: 100; fmt: v => (v / 1000).toFixed(1).replace(".", Tr.comma) + Tr.t(" mp"); icon: "󰸉"; title: Tr.t("Váltás hossza"); sub: Tr.t("A hullám és a keretszínek együtt") }
 }

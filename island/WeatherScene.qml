@@ -1,4 +1,5 @@
 import QtQuick
+import qs.core
 
 // Animated weather.
 // fx: sun | partly | cloudy | fog | drizzle | rain | thunder | wind | snow
@@ -67,7 +68,7 @@ Item {
     Timer {
         interval: 33
         repeat: true
-        running: scene.running && scene.visible
+        running: scene.running && scene.visible && !Theme.lean
         onTriggered: { scene.step(0.033); if (scene.canvasLive) canvas.requestPaint(); }
     }
 

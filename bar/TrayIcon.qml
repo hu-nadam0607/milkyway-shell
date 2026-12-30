@@ -20,7 +20,7 @@ Item {
         color: ti.shown ? ti.bar.alphaColor(ti.bar.accentColor, 0.24) : (zone.containsMouse ? Theme.c("#18FFFFFF") : "transparent")
         border.width: 1
         border.color: ti.shown ? ti.bar.alphaColor(ti.bar.accentColor, 0.65) : "transparent"
-        Behavior on color { ColorAnimation { duration: 130 } }
+        Behavior on color { ColorAnimation { duration: Theme.ms(130) } }
     }
     Image {
         id: img

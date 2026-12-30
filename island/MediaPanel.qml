@@ -20,7 +20,7 @@ Rectangle {
     function where() { return len > 0 ? Math.max(0, Math.min(1, seek.pressed ? seek.want : player.position / len)) : 0; }
     function step(dt) {
         speed += ((playing ? 1 : 0) - speed) * (1 - Math.exp(-dt * 3));
-        spin = (spin + dt * 0.16 * speed) % 6.2831853;
+        if (!Theme.lean) spin = (spin + dt * 0.16 * speed) % 6.2831853;
         // The planet moves steadily during playback and glides over after a jump (new track, seeking)
         const w = where(), d = w - ratio;
         gliding = Math.abs(d) > 0.004;
@@ -163,8 +163,8 @@ Rectangle {
                     border.width: side ? 0 : 1
                     border.color: main ? mp.bar.accentColor : Theme.c("#22FFFFFF")
                     scale: ma.pressed ? 0.92 : 1
-                    Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
-                    Behavior on color { ColorAnimation { duration: 130 } }
+                    Behavior on scale { NumberAnimation { duration: Theme.ms(110); easing.type: Easing.OutCubic } }
+                    Behavior on color { ColorAnimation { duration: Theme.ms(130) } }
                     Text {
                         anchors.centerIn: parent
                         text: btn.modelData === "shuffle" ? "󰒝" : btn.modelData === "prev" ? "󰒮" : btn.modelData === "next" ? "󰒭"

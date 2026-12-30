@@ -8,5 +8,5 @@ Text {
     text: bar.gameMode ? "󰊗" : "󰒓"
     font.family: Theme.fontMono; font.pixelSize: 13
     color: lit ? bar.accentColor : Theme.c("#8FA0B4")
-    Behavior on color { ColorAnimation { duration: 200 } }
+    Behavior on color { ColorAnimation { duration: Theme.ms(200) } }
 }

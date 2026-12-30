@@ -10,7 +10,7 @@ Item {
     implicitWidth: Math.max(420, Math.min(640, Math.ceil(Math.max(bodyT.implicitWidth, starT.implicitWidth + appT.implicitWidth + sumT.implicitWidth + 12)) + 88))
     opacity: shown ? 1 : 0
     visible: opacity > 0.01
-    Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+    Behavior on opacity { NumberAnimation { duration: Theme.ms(150); easing.type: Easing.OutCubic } }
 
     Item {
         x: 18; y: 15; width: 38; height: 38

@@ -78,7 +78,7 @@ PanelWindow {
 
     function focusLauncher() { launcherDrawer.focusLauncher(); }
     function showWeather(fx) { island.showWeather(fx); }
-    function triggerWsPulse() { if (Prefs.o.wsPulse) wsPulseAnim.restart(); }
+    function triggerWsPulse() { if (Prefs.o.wsPulse && !Theme.lean) wsPulseAnim.restart(); }
     function cssRgba(c, a) { return "rgba(" + Math.round(c.r * 255) + "," + Math.round(c.g * 255) + "," + Math.round(c.b * 255) + "," + a + ")"; }
     function alphaColor(c, a) { return Qt.rgba(c.r, c.g, c.b, a); }
 
@@ -94,8 +94,8 @@ PanelWindow {
 
     // --- Colours ---
     readonly property real frameA: easedOpacity
-    property real easedOpacity: Theme.glassOpacity
-    Behavior on easedOpacity { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+    property real easedOpacity: Theme.glassNow
+    Behavior on easedOpacity { NumberAnimation { duration: Theme.ms(240); easing.type: Easing.OutCubic } }
     readonly property color frameColor: Theme.glass(bar.frameA)
     readonly property string frameFillCss: bar.cssRgba(bar.frameColor, bar.frameA.toFixed(3))
     readonly property real frameBorderW: 1
@@ -185,7 +185,7 @@ PanelWindow {
         id: ticker
         window: bar.contentItem
         playing: bar.playing
-        running: bar.playing && !island.ticking && (Prefs.o.barMedia || Prefs.o.viz)    // the open island keeps time for us
+        running: bar.playing && !Theme.lean && !island.ticking && (Prefs.o.barMedia || Prefs.o.viz)    // the open island keeps time for us
         onTick: dt => bar.tick(dt)
     }
 
@@ -204,8 +204,8 @@ PanelWindow {
     }
     SequentialAnimation {
         id: wsPulseAnim
-        NumberAnimation { target: bar; property: "wsPulse"; from: 0; to: 1; duration: 90; easing.type: Easing.OutQuad }
-        NumberAnimation { target: bar; property: "wsPulse"; from: 1; to: 0; duration: 420; easing.type: Easing.OutCubic }
+        NumberAnimation { target: bar; property: "wsPulse"; from: 0; to: 1; duration: Theme.ms(90); easing.type: Easing.OutQuad }
+        NumberAnimation { target: bar; property: "wsPulse"; from: 1; to: 0; duration: Theme.ms(420); easing.type: Easing.OutCubic }
     }
 
     // --- The window itself ---

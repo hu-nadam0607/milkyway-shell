@@ -16,7 +16,7 @@ CONF = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.
 SHELL = {
     "toggleLauncher": "Alkalmazások", "togglePower": "Kikapcsoló menü", "toggleSettings": "Beállítások", "toggleNotifs": "Értesítések",
     "toggleQuick": "Gyorskapcsolók", "toggleWallpapers": "Háttérképek", "toggleClipboard": "Vágólap-előzmények", "toggleShortcuts": "Gyorsbillentyűk",
-    "lock": "Zárolás", "screenshotFull": "Képernyőkép", "screenshotRegion": "Képkivágás", "toggleGameMode": "Játékmód", "toggleDnd": "Ne zavarjanak",
+    "lock": "Zárolás", "screenshotFull": "Képernyőkép", "screenshotRegion": "Képkivágás", "toggleGameMode": "Játékmód", "toggleLiveWallpaper": "Élő háttér", "toggleDnd": "Ne zavarjanak",
     "toggleNightShift": "Night Shift", "randomWallpaper": "Véletlen háttérkép", "openWelcome": "Üdvözlőképernyő",
 }
 WINDOWS = {

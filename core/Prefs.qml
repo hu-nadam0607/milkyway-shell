@@ -10,15 +10,17 @@ Singleton {
     readonly property alias o: a
     readonly property var def: ({
         screen: { mainScreen: "" },
-        style: { scheme: "auto", shadow: 100, fontStep: 0 },
-        bar: { capLeft: true, capMedia: true, capTray: true, capSystem: true, notifTab: true, quickTab: true, barWs: true, barTitle: true, barMedia: true, barBt: true, barWifi: true, barVolume: true, trayCollapse: true, viz: true,
-            islandHover: true, islandTab: -1, edgeLauncher: true, edgePower: true, edgeNotifs: true, edgeQuick: true, edgeWallpaper: true, hoverWait: 0 },
-        motion: { tempo: 100, bounce: 100, spinPace: 1, wsPulse: true, wpMs: 1500 },
-        notif: { dnd: false, notifSecs: 5, osd: true, osdMs: 1600, hintKeys: true, hintAudio: true, lockContent: true },
         night: { nightK: 4500, nightAuto: false, nightFrom: 1260, nightTo: 420 },
         idle: { idleOn: false, idleDim: 5, idleLock: 10, idleOff: 15, idleMedia: true, idleFull: true },
+        style: { scheme: "auto", fontStep: 0 },
+        glass: { shadow: 100 },
+        motion: { tempo: 100, bounce: 100, spinPace: 1, wsPulse: true, wpLive: true, wpMs: 1500 },
+        bar: { barWs: true, barMedia: true, barBt: true, barWifi: true, barVolume: true, trayCollapse: true, capLeft: true, capMedia: true, capTray: true, capSystem: true },
+        island: { clockDate: false, barTitle: true, viz: true, islandHover: true, islandTab: -1, osd: true, osdMs: 1600, hintKeys: true, hintAudio: true },
+        notif: { dnd: false, notifSecs: 5, lockContent: true, notifTab: true },
+        edges: { edgeLauncher: true, edgePower: true, edgeNotifs: true, edgeQuick: true, edgeWallpaper: true, quickTab: true, hoverWait: 0 },
         clip: { clipOn: true, clipMax: 100 },
-        clock: { clockDate: false, city: "Budapest", lat: 47.4979, lon: 19.0402 }
+        general: { welcome: true, city: "Budapest", lat: 47.4979, lon: 19.0402 }
     })
     // Scales every spring: 1 at 100% tempo
     readonly property real timeK: 100 / Math.max(25, a.tempo)
@@ -69,6 +71,7 @@ Singleton {
             property int bounce: 100
             property int spinPace: 1
             property bool wsPulse: true
+            property bool wpLive: true          // a live wallpaper moves
             property int wpMs: 1500
             property bool dnd: false
             property int notifSecs: 5

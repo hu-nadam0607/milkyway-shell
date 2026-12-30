@@ -11,8 +11,8 @@ Column {
     property string note: ""
     spacing: 9
 
-    SetHead { bar: pg.bar; text: Tr.t("Óra") }
-    SetSwitch { bar: pg.bar; key: "clockDate"; icon: "󰃭"; title: Tr.t("Dátum az óra mellett"); sub: Tr.t("Az Island kapszulájában") }
+    SetChoice { bar: pg.bar; key: "lang"; icon: "󰗊"; title: Tr.t("Nyelv"); sub: Tr.t("Az egész shell nyelve"); options: [{ v: "hu", t: "Magyar" }, { v: "en", t: "English" }] }
+    SetSwitch { bar: pg.bar; key: "welcome"; icon: "󰋗"; title: Tr.t("Üdvözlőképernyő bejelentkezéskor"); sub: Tr.t("Bármikor megnyitható a launcherből: > Welcome") }
 
     SetHead { bar: pg.bar; text: Tr.t("Időjárás helye") }
     SetRow { bar: pg.bar; on: true; icon: "󰍎"; title: Prefs.o.city; sub: Tr.t("Az Island és a képernyőzár is ezt mutatja") }

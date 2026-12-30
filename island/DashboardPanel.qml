@@ -31,7 +31,7 @@ Column {
     function step(dt) {
         const d = new Date(), s = d.getSeconds() + d.getMilliseconds() / 1000, m = d.getMinutes() + s / 60;
         hands = [s / 60, m / 60, (d.getHours() % 12 + m / 60) / 12];
-        spin = (spin + dt * 0.12) % 6.2831853;
+        if (!Theme.lean) spin = (spin + dt * 0.12) % 6.2831853;
         if (d.getSeconds() !== now.getSeconds() || d.getMinutes() !== now.getMinutes()) now = d;
     }
 
@@ -153,7 +153,7 @@ Column {
                     readonly property bool lit: modelData.id === "night" && Night.on
                     width: 81; height: 118
                     color: qaMa.containsMouse ? Theme.c("#1EFFFFFF") : Theme.c("#12FFFFFF")
-                    Behavior on color { ColorAnimation { duration: 130 } }
+                    Behavior on color { ColorAnimation { duration: Theme.ms(130) } }
                     Column {
                         anchors.centerIn: parent
                         spacing: 10
@@ -164,7 +164,7 @@ Column {
                             border.width: 1
                             border.color: dp.bar.alphaColor(qaMa.containsMouse || qa.lit ? dp.bar.accent2Color : dp.bar.accentColor, qaMa.containsMouse || qa.lit ? 0.95 : 0.5)
                             scale: qaMa.pressed ? 0.93 : 1
-                            Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
+                            Behavior on scale { NumberAnimation { duration: Theme.ms(110); easing.type: Easing.OutCubic } }
                             Text { anchors.centerIn: parent; text: qa.modelData.icon; font.family: Theme.fontMono; font.pixelSize: 22; color: qa.lit || qaMa.containsMouse ? Theme.c("#FFFFFF") : dp.bar.accentColor }
                         }
                         Text { font.family: Theme.fontText; anchors.horizontalCenter: parent.horizontalCenter; text: qa.modelData.label; color: Theme.c("#E2ECF7"); font.pixelSize: Theme.fsText }

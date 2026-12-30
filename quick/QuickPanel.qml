@@ -7,12 +7,13 @@ import qs.components
 import qs.core
 import qs.frame
 
-// Quick switches, growing out of the bottom right corner: Bluetooth, Wi-Fi and game mode. Icons only.
+// Quick switches, growing out of the bottom right corner: Bluetooth, Wi-Fi, game mode and the live wallpaper. Icons only.
 PanelWindow {
     id: win
 
     required property var bar
     required property var game            // GameMode
+    required property var wallpaper       // WallpaperLayer
     property bool open: false
     property bool byHover: false
     property bool hoverAllowed: true
@@ -22,12 +23,15 @@ PanelWindow {
     readonly property var actions: [
         { key: "bt", icon: win.adapter && win.adapter.enabled ? "󰂯" : "󰂲", on: win.adapter !== null && win.adapter.enabled, able: win.adapter !== null },
         { key: "wifi", icon: Networking.wifiEnabled ? "󰤨" : "󰤭", on: Networking.wifiEnabled, able: Networking.wifiHardwareEnabled },
-        { key: "game", icon: "󰊗", on: win.game.active, able: true }
+        { key: "game", icon: "󰊗", on: win.game.active, able: true },
+        { key: "live", icon: win.liveOn ? "󰕧" : "󰕨", on: win.liveOn, able: win.wallpaper.film && !win.game.active }
     ]
+    readonly property bool liveOn: win.wallpaper.film && win.wallpaper.filmWanted
     readonly property var adapter: Bluetooth.defaultAdapter
     function press(key) {
         if (key === "bt") win.adapter.enabled = !win.adapter.enabled;
         else if (key === "wifi") Networking.wifiEnabled = !Networking.wifiEnabled;
+        else if (key === "live") Prefs.o.wpLive = !Prefs.o.wpLive;
         else win.game.toggle();
     }
 
@@ -43,7 +47,7 @@ PanelWindow {
     WlrLayershell.keyboardFocus: win.open && !win.byHover ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     readonly property real targetW: 84
-    readonly property real targetH: 216
+    readonly property real targetH: 18 + 66 * win.actions.length
     readonly property bool tabbed: Prefs.o.quickTab
     Binding { target: win.bar; property: "quickPanelShown"; value: win.tabbed && win.p > 0.003 }
     Morph { id: openM; to: win.open && win.backingWindowVisible ? 1.0 : 0.0; response: to > 0 ? 0.46 : 0.36; damping: to > 0 ? 0.84 : 1.0 }
@@ -111,7 +115,7 @@ PanelWindow {
             spacing: 6
             opacity: Math.max(0, Math.min(1, (win.p - 0.45) / 0.5))
             Repeater {
-                model: 3
+                model: win.actions.length
                 QuickButton {
                     required property int index
                     readonly property var act: win.actions[index]

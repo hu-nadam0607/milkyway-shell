@@ -20,7 +20,7 @@ PanelWindow {
     property QtObject trayItem: null
     property real contentFade: 1               // new content fades in when the panel moves to another icon
     readonly property real contentOpacity: Math.max(0, Math.min(1, (dh / targetH - 0.14) / 0.68)) * contentFade
-    NumberAnimation { id: swap; target: pop; property: "contentFade"; from: 0; to: 1; duration: 220; easing.type: Easing.OutCubic }
+    NumberAnimation { id: swap; target: pop; property: "contentFade"; from: 0; to: 1; duration: Theme.ms(220); easing.type: Easing.OutCubic }
 
     // Typing, dragging a slider or a pending pairing question all keep it open
     readonly property bool typing: isOpen && (sys.form !== null || (mode === "bt" && bar.bt.needsText))

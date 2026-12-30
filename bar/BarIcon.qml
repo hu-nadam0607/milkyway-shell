@@ -20,7 +20,7 @@ Item {
         color: bi.open ? bi.bar.alphaColor(bi.bar.accentColor, 0.24) : (zone.containsMouse ? Theme.c("#18FFFFFF") : "transparent")
         border.width: 1
         border.color: bi.open ? bi.bar.alphaColor(bi.bar.accentColor, 0.65) : "transparent"
-        Behavior on color { ColorAnimation { duration: 130 } }
+        Behavior on color { ColorAnimation { duration: Theme.ms(130) } }
     }
     Row {
         id: row
@@ -31,7 +31,7 @@ Item {
             text: bi.icon
             font.family: Theme.fontMono; font.pixelSize: Theme.fsIconL
             color: bi.open || bi.lit ? bi.bar.accentColor : (zone.containsMouse ? Theme.c("#FFFFFF") : Theme.c("#A0AAB5"))
-            Behavior on color { ColorAnimation { duration: 120 } }
+            Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
         }
         Text {
             font.family: Theme.fontText

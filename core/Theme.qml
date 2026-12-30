@@ -4,6 +4,10 @@ import "palette.js" as Palette
 
 QtObject {
     id: theme
+    // --- Game mode: nothing moves, nothing shines through. The settings themselves stay as they are ---
+    property bool lean: false
+    function ms(t) { return lean ? 0 : t; }          // the length of every animation
+
     // --- Light or dark ---
     // "auto" goes by the wallpaper: Prefs.o.wpLight says what its picture is like
     readonly property bool wantLight: Prefs.o.scheme === "light" || (Prefs.o.scheme !== "dark" && Prefs.o.wpLight)
@@ -14,7 +18,7 @@ QtObject {
     Component.onCompleted: { light = wantLight; day = wantLight ? 1 : 0; start.start(); }
     property Timer start: Timer { interval: 1500; onTriggered: theme.settled = true }
     property Timer flip: Timer { interval: 230; onTriggered: theme.light = theme.wantLight }
-    property NumberAnimation dayAnim: NumberAnimation { target: theme; property: "day"; duration: 460; easing.type: Easing.InOutSine }
+    property NumberAnimation dayAnim: NumberAnimation { target: theme; property: "day"; duration: theme.ms(460); easing.type: Easing.InOutSine }
 
     // Every colour in the code is written as it looks in the dark theme; this gives the one to paint with
     function c(hex) { return light ? Palette.light(hex) : hex; }
@@ -70,20 +74,21 @@ QtObject {
     function wpSetGlass(i, url, path) {
         if (i === 0) { wpGlass0 = url; wpGlassFor0 = path; } else { wpGlass1 = url; wpGlassFor1 = path; }
     }
-    readonly property bool wpBackReady: wpFront === 0 ? (wpSlot1 !== "" && wpGlassFor1 === wpSlot1) : (wpSlot0 !== "" && wpGlassFor0 === wpSlot0)
+    readonly property bool wpBackReady: lean || (wpFront === 0 ? (wpSlot1 !== "" && wpGlassFor1 === wpSlot1) : (wpSlot0 !== "" && wpGlassFor0 === wpSlot0))
     property real wpProg: 0.0
     property real wpSeed: 0.0
     property point wpOrigin: Qt.point(1280, 540)
     property color wpAccent: accent
     property color wpAccent2: accent
-    readonly property int wpDuration: Prefs.o.wpMs    // length of the wave in ms
+    readonly property int wpDuration: ms(Prefs.o.wpMs)    // length of the wave in ms
     readonly property int wpColorMs: Math.round(wpDuration * 0.833)     // colour fade of the borders in ms, here and in Niri
     function wpSetFront(p) { if (wpFront === 0) wpSlot0 = p; else wpSlot1 = p; }
     function wpSetBack(p) { if (wpFront === 0) wpSlot1 = p; else wpSlot0 = p; }
     function wpFlip() { wpFront = 1 - wpFront; wpProg = 0.0; wpSetBack(""); }
     function fileUrl(p) { return !p ? "" : "file://" + p.replace("file://", "").split("/").map(encodeURIComponent).join("/"); }
     property bool glassEditing: false   // don't let style.json overwrite the slider while it's being dragged
-    readonly property color glassColor: glass(glassOpacity)
+    readonly property color glassColor: glass(glassNow)
+    readonly property real glassNow: lean ? 1 : glassOpacity
     function glass(a) { a = 1 - (1 - a) * (1 - 0.3 * day);      // dark spots shining through disturb more on a pale surface
         return Qt.rgba((8 + 236 * day) / 255, (10 + 237 * day) / 255, (18 + 233 * day) / 255, a); }
 

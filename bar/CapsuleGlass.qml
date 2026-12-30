@@ -11,5 +11,5 @@ Rectangle {
     border.width: 1
     border.color: bar.alphaColor(bar.accentColor, Math.max(lit, 0.4 * Math.min(1, pulse * 100) + pulse * 0.6))
     property real lit: hot ? 0.55 : 0.20
-    Behavior on lit { NumberAnimation { duration: 180 } }
+    Behavior on lit { NumberAnimation { duration: Theme.ms(180) } }
 }

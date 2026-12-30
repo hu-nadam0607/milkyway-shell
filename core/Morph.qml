@@ -16,7 +16,7 @@ QtObject {
 
     Component.onCompleted: { value = to; ready = true; }
     onToChanged: {
-        if (!ready || instant) { value = to; velocity = 0; clock.running = false; }
+        if (!ready || instant || Theme.lean) { value = to; velocity = 0; clock.running = false; }
         else clock.running = true;
     }
 

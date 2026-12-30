@@ -38,7 +38,7 @@ PanelWindow {
             property: "flashOpacity"
             from: 0.45
             to: 0.0
-            duration: 380
+            duration: Theme.ms(380)
             easing.type: Easing.OutCubic
         }
         NumberAnimation {
@@ -46,7 +46,7 @@ PanelWindow {
             property: "borderScale"
             from: 1.04
             to: 1.0
-            duration: 320
+            duration: Theme.ms(320)
             easing.type: Easing.OutQuart
         }
         onFinished: {

@@ -104,6 +104,7 @@ ShellRoot {
         function toggleNotifs(): void { root.toggleNotifPanel(); }
         function toggleQuick(): void { root.toggleQuick(); }
         function toggleGameMode(): void { gameMode.toggle(); }
+        function toggleLiveWallpaper(): void { Prefs.o.wpLive = !Prefs.o.wpLive; }
         function toggleDnd(): void { Prefs.o.dnd = !Prefs.o.dnd; }
         function toggleNightShift(): void { Night.toggle(); }
         function toggleWallpapers(): void { wpPicker.toggle(); }
@@ -187,6 +188,7 @@ ShellRoot {
     }
     AudioWatch { onSwitched: (kind, name, icon) => { if (Prefs.o.hintAudio) root.showHint(kind, icon, kind === "out" ? Tr.t("Kimenet") : Tr.t("Bemenet"), name, true); } }
     readonly property bool gaming: gameMode.active
+    Binding { target: Theme; property: "lean"; value: root.gaming }
     GameMode { id: gameMode; onSwitched: on => root.showHint("game", "󰊗", Tr.t("Játékmód"), on ? Tr.t("Be") : Tr.t("Ki"), on) }
 
     // --- Services ---
@@ -333,6 +335,7 @@ ShellRoot {
     QuickPanel {
         bar: topBar
         game: gameMode
+        wallpaper: wpLayer
         open: root.quickOpen
         hoverAllowed: !root.launcherOpen && !root.powerMenuOpen && !root.settingsOpen && !root.notifPanelOpen && !wpPicker.open
         onHoverOpenRequested: if (!root.quickOpen) root.toggleQuick()

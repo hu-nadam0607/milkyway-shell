@@ -58,8 +58,8 @@ Rectangle {
                 GradientStop { position: 0; color: map.bar.alphaColor(map.bar.accentColor, tile.sel ? 0.42 : 0.16) }
                 GradientStop { position: 1; color: map.bar.alphaColor(map.bar.accentColor, tile.sel ? 0.16 : 0.06) }
             }
-            Behavior on x { enabled: !map.dragging && map.on.length > 1; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-            Behavior on y { enabled: !map.dragging && map.on.length > 1; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+            Behavior on x { enabled: !map.dragging && map.on.length > 1; NumberAnimation { duration: Theme.ms(220); easing.type: Easing.OutCubic } }
+            Behavior on y { enabled: !map.dragging && map.on.length > 1; NumberAnimation { duration: Theme.ms(220); easing.type: Easing.OutCubic } }
             Column {
                 anchors.centerIn: parent
                 width: parent.width - 8

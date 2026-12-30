@@ -10,13 +10,13 @@ Item {
     property real spin: 0
     property real glow: lively ? 1 : 0
     // Eases in and out of the rotation
-    property real speed: lively ? 1.5 : 0
-    Behavior on glow { NumberAnimation { duration: 220 } }
-    Behavior on speed { NumberAnimation { duration: 700; easing.type: Easing.OutCubic } }
+    property real speed: lively && !Theme.lean ? 1.5 : 0
+    Behavior on glow { NumberAnimation { duration: Theme.ms(220) } }
+    Behavior on speed { NumberAnimation { duration: Theme.ms(700); easing.type: Easing.OutCubic } }
     FrameAnimation { running: g.speed > 0.001; onTriggered: g.spin = (g.spin + g.speed * Math.min(0.034, frameTime)) % (2 * Math.PI) }
 
     scale: lively ? 1.12 : 1
-    Behavior on scale { NumberAnimation { duration: 260; easing.type: Easing.OutBack } }
+    Behavior on scale { NumberAnimation { duration: Theme.ms(260); easing.type: Easing.OutBack } }
 
     ShaderEffect {
         anchors.fill: parent

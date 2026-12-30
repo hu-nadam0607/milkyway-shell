@@ -45,7 +45,7 @@ Item {
         rl.selected = i;
         if (i < rl.firstRow) rl.scrollTo(i); else if (i >= rl.firstRow + rl.shown) rl.scrollTo(i - rl.shown + 1);
     }
-    NumberAnimation { id: glide; target: rl; property: "pos"; to: rl.firstRow * rl.step; duration: 230; easing.type: Easing.OutQuint }
+    NumberAnimation { id: glide; target: rl; property: "pos"; to: rl.firstRow * rl.step; duration: Theme.ms(230); easing.type: Easing.OutQuint }
 
     // One notch is two rows; touchpads send smaller bits that add up
     WheelHandler {
@@ -77,13 +77,13 @@ Item {
         // A single marker that glides to the next row
         Rectangle {
             property real at: rl.selected * rl.step
-            Behavior on at { enabled: rl.live; NumberAnimation { duration: 210; easing.type: Easing.OutQuint } }
+            Behavior on at { enabled: rl.live; NumberAnimation { duration: Theme.ms(210); easing.type: Easing.OutQuint } }
             width: parent.width; height: rl.rowH
             y: at - rl.pos
             radius: 10
             color: Qt.rgba(rl.accent.r, rl.accent.g, rl.accent.b, 0.22)
             visible: rl.count > 0
-            Behavior on height { enabled: rl.live; NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+            Behavior on height { enabled: rl.live; NumberAnimation { duration: Theme.ms(160); easing.type: Easing.OutCubic } }
             Rectangle {
                 width: 3; height: parent.height - 18; radius: 1.5
                 x: 3; anchors.verticalCenter: parent.verticalCenter

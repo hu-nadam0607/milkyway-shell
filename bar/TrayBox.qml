@@ -30,8 +30,8 @@ Item {
     SequentialAnimation {
         id: hello
         PropertyAction { target: tb; property: "greeting"; value: true }
-        PauseAnimation { duration: 160 }
-        NumberAnimation { target: tb; property: "turn"; from: 0; to: 360; duration: 950 * Prefs.timeK; easing.type: Easing.InOutCubic }
+        PauseAnimation { duration: Theme.ms(160) }
+        NumberAnimation { target: tb; property: "turn"; from: 0; to: 360; duration: Theme.ms(950 * Prefs.timeK); easing.type: Easing.InOutCubic }
         onStopped: { tb.turn = 0; tb.greeting = false; }
     }
 
@@ -73,7 +73,7 @@ Item {
             font.family: Theme.fontMono; font.pixelSize: Theme.fsIconL
             color: tb.greeting ? tb.bar.accentColor : tb.attention ? tb.bar.accent2Color : (tb.open ? tb.bar.accentColor : Theme.c("#A0AAB5"))
             rotation: tb.p * 180 + tb.turn
-            Behavior on color { ColorAnimation { duration: 260 } }
+            Behavior on color { ColorAnimation { duration: Theme.ms(260) } }
         }
         Rectangle { visible: tb.attention && !tb.open; x: 20; y: 4; width: 6; height: 6; radius: 3; color: tb.bar.accent2Color }
     }

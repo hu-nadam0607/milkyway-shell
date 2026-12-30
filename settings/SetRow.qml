@@ -19,7 +19,7 @@ Rectangle {
     color: on ? bar.alphaColor(tone, ma.containsMouse && clickable ? 0.22 : 0.14) : (ma.containsMouse && clickable ? Theme.c("#1EFFFFFF") : Theme.c("#10FFFFFF"))
     border.width: 1
     border.color: on ? bar.alphaColor(tone, 0.5) : Theme.c("#16FFFFFF")
-    Behavior on color { ColorAnimation { duration: 130 } }
+    Behavior on color { ColorAnimation { duration: Theme.ms(130) } }
 
     MouseArea { id: ma; anchors.fill: parent; hoverEnabled: sr.clickable; enabled: sr.clickable; cursorShape: Qt.PointingHandCursor; onClicked: sr.clicked() }
     Rectangle {

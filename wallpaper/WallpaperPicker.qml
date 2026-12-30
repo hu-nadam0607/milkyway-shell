@@ -32,8 +32,8 @@ Scope {
     // The border already takes on the colours of the selected picture while browsing
     property color c1: item && item.c1 ? rgb(item.c1) : (bar ? bar.accentColor : Theme.accent)
     property color c2: item && item.c2 ? rgb(item.c2) : (bar ? bar.accent2Color : Theme.accent)
-    Behavior on c1 { ColorAnimation { duration: 320; easing.type: Easing.OutCubic } }
-    Behavior on c2 { ColorAnimation { duration: 320; easing.type: Easing.OutCubic } }
+    Behavior on c1 { ColorAnimation { duration: Theme.ms(320); easing.type: Easing.OutCubic } }
+    Behavior on c2 { ColorAnimation { duration: Theme.ms(320); easing.type: Easing.OutCubic } }
     function rgb(c) { return Qt.rgba(c[0] / 255, c[1] / 255, c[2] / 255, 1); }
     function alpha(c, a) { return Qt.rgba(c.r, c.g, c.b, a); }
 

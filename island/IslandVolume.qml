@@ -10,7 +10,7 @@ Row {
     spacing: 10
     opacity: shown ? 1 : 0
     visible: opacity > 0.01
-    Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+    Behavior on opacity { NumberAnimation { duration: Theme.ms(140); easing.type: Easing.OutCubic } }
 
     Text {
         anchors.verticalCenter: parent.verticalCenter
@@ -29,7 +29,7 @@ Row {
                 GradientStop { position: 0; color: iv.muted ? Theme.textMuted : iv.bar.accentColor }
                 GradientStop { position: 1; color: iv.muted ? Theme.textMuted : iv.bar.accent2Color }
             }
-            Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+            Behavior on width { NumberAnimation { duration: Theme.ms(160); easing.type: Easing.OutCubic } }
         }
     }
     Text {

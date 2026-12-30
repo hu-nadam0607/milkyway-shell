@@ -110,7 +110,7 @@ PanelWindow {
             // Unfolds together with the panel
             readonly property real grow: Math.max(0, Math.min(1, drop.dropH / Math.max(1, implicitHeight)))
             property real shown: drop.bar.expanded ? 1 : 0
-            Behavior on shown { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
+            Behavior on shown { NumberAnimation { duration: Theme.ms(170); easing.type: Easing.OutCubic } }
             opacity: shown * Math.max(0, Math.min(1, (grow - 0.25) / 0.6))
             visible: shown > 0.01
             scale: 0.95 + 0.05 * grow

@@ -18,7 +18,7 @@ DropCard {
         Rectangle {
             height: 4; radius: 2; color: win.bar.accentColor
             width: parent.width * win.setup.left / 15
-            Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+            Behavior on width { NumberAnimation { duration: Theme.ms(300); easing.type: Easing.OutCubic } }
         }
     }
     Row {

@@ -14,7 +14,7 @@ Item {
 
     width: slot.childrenRect.width + 2 * inset
     height: 28
-    Behavior on inset { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+    Behavior on inset { NumberAnimation { duration: Theme.ms(260); easing.type: Easing.OutCubic } }
 
     CapsuleGlass {
         anchors.fill: parent
@@ -22,7 +22,7 @@ Item {
         hot: hover.hovered || cap.hot
         opacity: cap.shown ? 1 : 0
         visible: opacity > 0
-        Behavior on opacity { NumberAnimation { duration: 260 } }
+        Behavior on opacity { NumberAnimation { duration: Theme.ms(260) } }
     }
     HoverHandler { id: hover }
     Item { id: slot; x: cap.inset; width: childrenRect.width; height: parent.height }

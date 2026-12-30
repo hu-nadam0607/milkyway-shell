@@ -26,7 +26,7 @@ Item {
 
     ShaderEffect {
         anchors.fill: parent
-        visible: glass.ready
+        visible: glass.ready && !Theme.lean
         property var fromTex: glass.front
         property var toTex: glass.back.status === Image.Ready ? glass.back : glass.front
         property real prog: Theme.wpProg

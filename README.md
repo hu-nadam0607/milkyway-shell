@@ -53,11 +53,14 @@ Worth knowing:
 - With several screens each gets wallpaper, frame and a bar with its own workspaces; the panels open on the main one, chosen in Settings.
   Tested with simulated screens only.
 - The Monitor page of Settings writes `~/.config/niri/modules/outputs.kdl`, and only the lines that were changed.
-- The Keyboard and mouse page does the same with `modules/input.kdl`. Default programs go to `~/.config/mimeapps.list`, startup programs to
+- The Keyboard and Mouse pages do the same with `modules/input.kdl`. Default programs go to `~/.config/mimeapps.list`, startup programs to
   `~/.config/autostart`; entries of the system are switched off by one of your own on top, never changed.
 - The list of shortcuts (Mod+F1) is read from your Niri configuration; `hotkey-overlay-title="..."` on a bind gives it a text of your own.
 - Clipboard history (Mod+C) is on by default and lives in `~/.cache/milkyway-shell/clipboard`. Copies marked as secret by
-  password managers aren't kept. It can be turned off on the Programs page.
+  password managers aren't kept. It can be turned off under Programs, Clipboard.
+- Game mode (quick switches, bottom right corner) stops every animation, transparency, blur and a live wallpaper, in Niri and in the shell,
+  until it is switched off or you log out. No setting is changed by it.
+- "Check for updates" on the About page only looks (`git fetch`), and only when you press it; `milkyway update` does the updating.
 - Screen sharing goes through Niri's own portal setting (`niri-portals.conf`, with `xdg-desktop-portal-gnome`). A `portals.conf` of yours in
   `~/.config/xdg-desktop-portal` overrides it, so check that it doesn't name another desktop.
 - The shell answers polkit's password requests itself. If another agent is already running, that one stays in charge.

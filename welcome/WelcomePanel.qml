@@ -145,11 +145,11 @@ PanelWindow {
                                 anchors.verticalCenter: parent.verticalCenter
                                 color: Prefs.o.welcome ? win.bar.alphaColor(win.bar.accentColor, 0.55) : (tick.containsMouse ? Theme.c("#2AFFFFFF") : Theme.c("#16FFFFFF"))
                                 border.width: 1; border.color: Prefs.o.welcome ? win.bar.accentColor : Theme.c("#44FFFFFF")
-                                Behavior on color { ColorAnimation { duration: 140 } }
+                                Behavior on color { ColorAnimation { duration: Theme.ms(140) } }
                                 Text {
                                     anchors.centerIn: parent; text: "󰄬"; color: Theme.c("#FFFFFF"); font.family: Theme.fontMono; font.pixelSize: 15
                                     scale: Prefs.o.welcome ? 1 : 0
-                                    Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutBack } }
+                                    Behavior on scale { NumberAnimation { duration: Theme.ms(180); easing.type: Easing.OutBack } }
                                 }
                             }
                             Text { font.family: Theme.fontText; anchors.verticalCenter: parent.verticalCenter; text: win.txt.always; color: tick.containsMouse ? Theme.c("#FFFFFF") : Theme.c("#DCE6F2"); font.pixelSize: Theme.fsText }

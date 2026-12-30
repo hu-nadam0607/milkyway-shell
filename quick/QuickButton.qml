@@ -16,16 +16,16 @@ Rectangle {
     border.width: 1
     border.color: on ? bar.alphaColor(bar.accentColor, 0.8) : (ma.containsMouse ? bar.alphaColor(bar.accentColor, 0.5) : Theme.c("#1EFFFFFF"))
     scale: ma.pressed ? 0.94 : 1
-    Behavior on color { ColorAnimation { duration: 160 } }
-    Behavior on border.color { ColorAnimation { duration: 160 } }
-    Behavior on scale { NumberAnimation { duration: 80 } }
+    Behavior on color { ColorAnimation { duration: Theme.ms(160) } }
+    Behavior on border.color { ColorAnimation { duration: Theme.ms(160) } }
+    Behavior on scale { NumberAnimation { duration: Theme.ms(80) } }
 
     Text {
         anchors.centerIn: parent
         text: qb.icon
         font.family: Theme.fontMono; font.pixelSize: 28
         color: qb.on ? Theme.c("#FFFFFF") : Theme.c("#9FB2C6")
-        Behavior on color { ColorAnimation { duration: 160 } }
+        Behavior on color { ColorAnimation { duration: Theme.ms(160) } }
     }
     MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: qb.clicked() }
 }

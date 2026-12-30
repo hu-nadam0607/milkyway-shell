@@ -43,7 +43,7 @@ Column {
                     color: on ? uv.bar.alphaColor(uv.bar.accentColor, ma.containsMouse ? 0.26 : 0.18) : Theme.c("#10FFFFFF")
                     border.width: 1
                     border.color: on ? uv.bar.alphaColor(uv.bar.accentColor, 0.5) : Theme.c("#14FFFFFF")
-                    Behavior on color { ColorAnimation { duration: 130 } }
+                    Behavior on color { ColorAnimation { duration: Theme.ms(130) } }
 
                     // A mounted partition opens in the file manager
                     MouseArea { id: ma; anchors.fill: parent; enabled: part.on; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { uv.usb.open(part.modelData); uv.bar.activePopup = ""; } }

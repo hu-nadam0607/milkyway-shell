@@ -53,7 +53,7 @@ DropCard {
 
     DropCardHead {
         bar: win.bar; icon: "󰆒"; title: Tr.t("Vágólap")
-        text: !Prefs.o.clipOn ? Tr.t("Most nem jegyzi meg, amit másolsz (Beállítások, Programok).") : Tr.t("Enter: vissza a vágólapra, utána Ctrl+V. Delete: elfelejti.")
+        text: !Prefs.o.clipOn ? Tr.t("Most nem jegyzi meg, amit másolsz (Beállítások, Programok, Vágólap).") : Tr.t("Enter: vissza a vágólapra, utána Ctrl+V. Delete: elfelejti.")
     }
     SearchField {
         id: field

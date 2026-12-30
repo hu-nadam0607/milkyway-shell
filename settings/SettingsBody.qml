@@ -2,7 +2,7 @@ import QtQuick
 import qs.components
 import qs.core
 
-// Heading, buttons and the current page
+// Heading, buttons, the pages of the section, and the current one of them
 Item {
     id: body
     property var win
@@ -11,7 +11,7 @@ Item {
 
     Column {
         width: parent.width - buttons.width - 12
-        Text { font.family: Theme.fontText; text: body.win.pages[body.tab].title; color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.Bold }
+        Text { font.family: Theme.fontText; text: body.win.sections[body.win.section].title; color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.Bold }
         Text {
             font.family: Theme.fontText
             readonly property bool news: body.sys.message !== ""
@@ -31,9 +31,11 @@ Item {
         PillButton { anchors.verticalCenter: parent.verticalCenter; bar: body.win.bar; text: "✕"; onClicked: body.win.bar.closeSettingsRequested() }
     }
 
+    SetTabs { y: 48; width: parent.width; win: body.win }
+
     Flickable {
         id: flick
-        y: 50; width: parent.width; height: parent.height - 50
+        y: 94; width: parent.width; height: parent.height - 94
         contentHeight: page.height
         clip: true
         boundsBehavior: Flickable.StopAtBounds
@@ -48,8 +50,8 @@ Item {
             transform: Translate { id: slide }
             ParallelAnimation {
                 id: enter
-                NumberAnimation { target: page; property: "opacity"; from: 0; to: 1; duration: 260; easing.type: Easing.OutCubic }
-                NumberAnimation { target: slide; property: "y"; from: 18; to: 0; duration: 380; easing.type: Easing.OutCubic }
+                NumberAnimation { target: page; property: "opacity"; from: 0; to: 1; duration: Theme.ms(260); easing.type: Easing.OutCubic }
+                NumberAnimation { target: slide; property: "y"; from: 18; to: 0; duration: Theme.ms(380); easing.type: Easing.OutCubic }
             }
         }
     }

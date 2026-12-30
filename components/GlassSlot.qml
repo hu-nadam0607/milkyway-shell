@@ -10,7 +10,7 @@ Item {
     property var pics: Theme             // where the finished pictures go
     property real screenW: 2560
     property real screenH: 1080
-    readonly property string path: index === 0 ? Theme.wpSlot0 : Theme.wpSlot1
+    readonly property string path: Theme.lean ? "" : (index === 0 ? Theme.wpSlot0 : Theme.wpSlot1)      // game mode needs no glass
     readonly property real blur: Theme.glassBlur
     // Half resolution is plenty once it's blurred; without blur we need all of it
     readonly property real res: blur > 0 ? 0.5 : 1.0

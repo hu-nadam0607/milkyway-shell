@@ -43,7 +43,7 @@ Item {
             height: parent.height
             radius: 3
             color: root.muted ? Theme.c("#55FFFFFF") : root.accentColor
-            Behavior on color { ColorAnimation { duration: 120 } }
+            Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
         }
     }
 
@@ -58,7 +58,7 @@ Item {
         border.width: 1.5
         border.color: root.muted ? Theme.c("#55FFFFFF") : root.accentColor
         scale: sliderMouse.pressed ? 1.18 : (sliderMouse.containsMouse ? 1.08 : 1.0)
-        Behavior on scale { NumberAnimation { duration: 100 } }
+        Behavior on scale { NumberAnimation { duration: Theme.ms(100) } }
     }
 
     MouseArea {
