@@ -557,18 +557,19 @@ def themes():
 
 
 def wallpaper():
-    """Something to look at for the first login: a picture there is, or one of ours"""
+    """Our pictures go beside the user's own. For the first login: a picture there was, or one of ours"""
     folder, chosen = os.path.join(HOME, "Pictures/Wallpapers"), os.path.join(CONFIG, "milkyway-shell/last_wallpaper")
-    if os.path.exists(chosen):
-        return
     def pictures():
         return sorted(p for p in glob.glob(glob.escape(folder) + "/*") if p.lower().endswith((".jpg", ".jpeg", ".png", ".webp")))
-    if not pictures():
-        os.makedirs(folder, exist_ok=True)
-        for path in glob.glob(os.path.join(ROOT, "wallpapers/*.jpg")):
+    before = pictures()
+    os.makedirs(folder, exist_ok=True)
+    for path in glob.glob(os.path.join(ROOT, "wallpapers/*.jpg")):       # beside the user's own, never over them
+        if not os.path.lexists(os.path.join(folder, os.path.basename(path))):
             shutil.copy(path, folder)
+    if os.path.exists(chosen):
+        return
     nice = os.path.join(folder, "milkyway-galaxy.jpg")
-    if found := pictures():
+    if found := before or pictures():
         write(chosen, nice if nice in found else found[0])
 
 
