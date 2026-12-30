@@ -30,11 +30,15 @@ network, Bluetooth, sound, screens, keyboard, mouse, colours and default program
 
 ## Wallpapers
 
-Three come with the shell, in 2560x1080. **They are AI-generated:** Claude, an AI model by Anthropic, wrote the code that draws them.
+Six come with the shell, in 2560x1080: three dark ones, and three light ones that turn the shell light too (when the theme is on automatic). **They are AI-generated:** Claude, an AI model by Anthropic, wrote the code that draws them.
 
 | Galaxy | Rings | Lake |
 |---|---|---|
 | ![Galaxy](wallpapers/milkyway-galaxy.jpg) | ![Rings](wallpapers/milkyway-rings.jpg) | ![Lake](wallpapers/milkyway-lake.jpg) |
+
+| Dunes | Clouds | Mist |
+|---|---|---|
+| ![Dunes](wallpapers/milkyway-dunes.jpg) | ![Clouds](wallpapers/milkyway-clouds.jpg) | ![Mist](wallpapers/milkyway-mist.jpg) |
 
 ## What it runs on
 
@@ -167,7 +171,7 @@ Needs `niri`, `quickshell` 0.3, `python`, `python-pillow`, `python-gobject`, `ne
 | `niri-beside/` | the same for next to a configuration of your own |
 | `install.sh`, `uninstall.sh`, `scripts/setup.py` | installer, update and removal |
 | `lang/` | Hungarian translation |
-| `wallpapers/`, `assets/readme/` | three AI-generated wallpapers to start with; pictures and video for this page |
+| `wallpapers/`, `assets/readme/` | six AI-generated wallpapers to start with; pictures and video for this page |
 | `bin/milkyway` | starts the shell and calls its functions |
 | `dev/check.sh` | checks to run before a commit |
 
