@@ -24,15 +24,16 @@ QtObject {
         if (Tr.en) return order === "ymd" ? (year ? "yyyy " : "") + m + " d" : order === "dmy" ? "d " + m + (year ? " yyyy" : "") : m + " d" + (year ? ", yyyy" : "");
         return order === "ymd" ? (year ? "yyyy. " : "") + m + " d." : order === "dmy" ? "d. " + m + (year ? " yyyy" : "") : m + " d." + (year ? ", yyyy" : "");
     }
-    function compose(d, year, small) {
+    function compose(d, year, small, smallWeek) {
         const day = Tr.locale.toString(d, dayFormat(Prefs.o.dateNames, year, small));
         if (!Prefs.o.dateDay) return day;
-        const week = Tr.locale.toString(d, small ? "ddd" : "dddd");
+        const week = Tr.locale.toString(d, smallWeek ? "ddd" : "dddd");
         return order === "ymd" ? day + ", " + week : week + ", " + day;      // where the year leads, the weekday closes
     }
-    function date(d) { return compose(d, true, false); }           // 2026. december 30., szerda
-    function dayOnly(d) { return compose(d, false, false); }       // december 30., szerda
-    function brief(d) { return compose(d, false, true); }          // dec. 30., Sze
+    function date(d) { return compose(d, true, false, false); }    // 2026. december 30., szerda
+    function dayOnly(d) { return compose(d, false, false, false); } // december 30., szerda
+    function brief(d) { return compose(d, false, true, true); }    // dec. 30., Sze
+    function compact(d) { return compose(d, true, true, false); }  // 2026. dec. 30., szerda
     function plain(d) { return Tr.locale.toString(d, numbers); }  // 2026. 12. 30.
     function month(d) { return Tr.locale.toString(d, order === "ymd" && !Tr.en ? "yyyy. MMMM" : order === "ymd" ? "yyyy MMMM" : "MMMM yyyy"); }
 }

@@ -646,7 +646,7 @@
  "A hét napja": "Day of the week",
  "A dátum mellett": "Next to the date",
  "Dátum a csukott Islandben": "Date in the closed island",
- "Az óra mellett; a rövid az évet elhagyja": "Next to the clock; the short one leaves out the year",
  "Rövid": "Short",
- "Teljes": "Full"
+ "Teljes": "Full",
+ "Az óra mellett, rövidített hónappal; a rövid az évet is elhagyja": "Next to the clock, with the month cut short; the short one also leaves out the year"
 }

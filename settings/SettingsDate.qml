@@ -51,7 +51,7 @@ Column {
     SetChoice { bar: pg.bar; key: "dateNames"; icon: "󰸗"; title: Tr.t("Hónap"); sub: Tr.t("Kiírva vagy számmal"); options: [{ v: true, t: Tr.t("Névvel") }, { v: false, t: Tr.t("Számmal") }] }
     SetSwitch { bar: pg.bar; key: "dateDay"; icon: "󰃶"; title: Tr.t("A hét napja"); sub: Tr.t("A dátum mellett") }
     Wide {
-        icon: "󱂩"; title: Tr.t("Dátum a csukott Islandben"); sub: Tr.t("Az óra mellett; a rövid az évet elhagyja")
+        icon: "󱂩"; title: Tr.t("Dátum a csukott Islandben"); sub: Tr.t("Az óra mellett, rövidített hónappal; a rövid az évet is elhagyja")
         options: [{ v: 0, t: Tr.t("Nincs") }, { v: 1, t: Tr.t("Rövid") }, { v: 2, t: Tr.t("Teljes") }]
         isLit: v => (!Prefs.o.clockDate ? 0 : Prefs.o.clockLong ? 2 : 1) === v
         onPicked: v => { if (v > 0) Prefs.o.clockLong = v === 2; Prefs.o.clockDate = v > 0; }

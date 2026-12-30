@@ -190,7 +190,7 @@ PanelWindow {
     }
 
     readonly property bool btConnected: Bluetooth.devices.values.some(d => d.connected)
-    readonly property string currentTime: (Prefs.o.clockDate ? (Prefs.o.clockLong ? When.date(clock.date) : When.brief(clock.date)) + "  " : "") + When.time(clock.date)
+    readonly property string currentTime: (Prefs.o.clockDate ? (Prefs.o.clockLong ? When.compact(clock.date) : When.brief(clock.date)) + "  " : "") + When.time(clock.date)
     SystemClock { id: clock; precision: SystemClock.Minutes }
 
     // --- Workspace switch: a short glow under the bar ---
