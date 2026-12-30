@@ -93,6 +93,7 @@ NICE = [
     ("bluez-obex", "obexctl", False, "fájlküldés Bluetoothon", "sending files over Bluetooth"),
     ("hyprlock", "hyprlock", False, "tartalék képernyőzár", "stand-in for the lock screen"),
     ("git", "git", False, "frissítés", "updates"),
+    ("pacman-contrib", "checkupdates", False, "frissítések figyelése", "looking for updates"),
     ("fastfetch", "fastfetch", False, "milkyway-fetch", "milkyway-fetch"),
     ("adw-gtk-theme", lambda: os.path.isdir("/usr/share/themes/adw-gtk3"), False, "GTK-programok színei", "colours of GTK programs"),
     ("qtengine", plugin("platformthemes", "engine"), True, "Qt-programok színei", "colours of Qt programs"),

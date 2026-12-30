@@ -25,7 +25,7 @@ Row {
     }
 
     Capsule {
-        visible: tray.items.length > 0 || rs.bar.usbShown
+        visible: tray.count > 0 || rs.bar.usbShown
         anchors.verticalCenter: parent.verticalCenter
         bar: rs.bar
         shown: Prefs.o.capTray

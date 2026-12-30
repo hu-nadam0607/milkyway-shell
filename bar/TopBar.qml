@@ -57,6 +57,7 @@ PanelWindow {
     property var hint: ({ icon: "", title: "", text: "", on: false })
     property bool gameMode: false
     property var usb: null               // UsbWatch
+    property var updates: null           // Updates
     property var screenSetup: null       // ScreenSetup
     property var sink: null
     property var activePlayer: null
@@ -169,6 +170,8 @@ PanelWindow {
     // The USB panel goes when the last drive does
     readonly property bool usbShown: usb !== null && usb.present
     onUsbShownChanged: if (!usbShown && activePopup === "usb") activePopup = ""
+    readonly property bool updatesShown: updates !== null && updates.shown
+    onUpdatesShownChanged: if (!updatesShown && activePopup === "updates") activePopup = ""
 
     // --- Media: the label stays around for a moment after pausing, so playback can be resumed from it ---
     readonly property bool playing: activePlayer !== null && activePlayer.isPlaying

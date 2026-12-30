@@ -58,6 +58,8 @@ Worth knowing:
 - The list of shortcuts (Mod+F1) is read from your Niri configuration; `hotkey-overlay-title="..."` on a bind gives it a text of your own.
 - Clipboard history (Mod+C) is on by default and lives in `~/.cache/milkyway-shell/clipboard`. Copies marked as secret by
   password managers aren't kept. It can be turned off under Programs, Clipboard.
+- The tray icon for updates only looks (pacman, AUR, APT, DNF, Zypper, XBPS, Flatpak, Snap: whatever is installed), half a minute after login and then every
+  few hours; nothing is ever installed by it. On Arch it needs `pacman-contrib`. The page is under Programs, Updates.
 - Game mode (quick switches, bottom right corner) stops every animation, transparency, blur and a live wallpaper, in Niri and in the shell,
   until it is switched off or you log out. No setting is changed by it.
 - "Check for updates" on the About page only looks (`git fetch`), and only when you press it; `milkyway update` does the updating.

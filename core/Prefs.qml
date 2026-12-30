@@ -20,6 +20,7 @@ Singleton {
         notif: { dnd: false, notifSecs: 5, lockContent: true, notifTab: true },
         edges: { edgeLauncher: true, edgePower: true, edgeNotifs: true, edgeQuick: true, edgeWallpaper: true, quickTab: true, hoverWait: 0 },
         clip: { clipOn: true, clipMax: 100 },
+        updates: { updOn: true, updHours: 3, updSkip: "" },
         date: { hour12: false, dateOrder: "auto", dateNames: true, dateDay: true, clockDate: false, clockLong: true },
         general: { welcome: true, city: "Budapest", lat: 47.4979, lon: 19.0402 }
     })
@@ -97,6 +98,9 @@ Singleton {
             property bool idleFull: true
             property bool clipOn: true          // remember what was copied
             property int clipMax: 100
+            property bool updOn: true           // look for updates of the installed programs
+            property int updHours: 3
+            property string updSkip: ""         // package managers left out, by their id in updates.py
             property bool welcome: true         // greet at every login
             property bool hour12: false
             property string dateOrder: "auto"   // "ymd", "dmy", "mdy", or by the language

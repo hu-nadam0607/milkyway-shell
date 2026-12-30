@@ -9,13 +9,15 @@ Item {
     id: tb
     property var bar
     readonly property var items: SystemTray.items.values
+    readonly property int count: items.length + (bar.updatesShown ? 1 : 0)
     readonly property bool attention: items.some(i => i.status === Status.NeedsAttention)
-    readonly property bool menuOpen: bar.activePopup.startsWith("tray:")
+    readonly property bool updatable: bar.updatesShown && bar.updates.total > 0
+    readonly property bool menuOpen: bar.activePopup.startsWith("tray:") || bar.activePopup === "updates"
     readonly property bool wanted: hover.hovered || menuOpen || !Prefs.o.trayCollapse
     property bool open: false
     readonly property real p: Math.max(0, m.value)
     readonly property real pad: (bar.barH - height) / 2      // listen over the full height of the bar
-    visible: items.length > 0
+    visible: count > 0
     width: 28 + p * (icons.implicitWidth + 4)
     height: 28
 
@@ -27,6 +29,7 @@ Item {
     function arrived(appId) {
         if (!settling.running && Date.now() - (lastSeen[appId] || 0) > 3000) hello.restart();
     }
+    Connections { target: tb.bar.updates; function onFresh() { hello.restart(); } }
     Timer { id: settling; interval: 6000; running: true }
     SequentialAnimation {
         id: hello
@@ -55,6 +58,8 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 4
             opacity: Math.min(1, tb.p * 1.2)
+            // In colour when there is something to update
+            BarIcon { visible: tb.bar.updatesShown; bar: icons.owner; kind: "updates"; icon: "󰚰"; lit: tb.updatable }
             Repeater {
                 model: SystemTray.items
                 TrayIcon { property string appId: modelData.id; bar: icons.owner }
@@ -75,6 +80,7 @@ Item {
             turn: tb.p * 180 + tb.turn
             Behavior on color { ColorAnimation { duration: Theme.ms(260) } }
         }
-        Rectangle { visible: tb.attention && !tb.open; x: 20; y: 4; width: 6; height: 6; radius: 3; color: tb.bar.accent2Color }
+        // Closed, a dot tells that an app wants something or that there are updates
+        Rectangle { visible: (tb.attention || tb.updatable) && !tb.open; x: 20; y: 4; width: 6; height: 6; radius: 3; color: tb.attention ? tb.bar.accent2Color : tb.bar.accentColor }
     }
 }

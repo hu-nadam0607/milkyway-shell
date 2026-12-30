@@ -18,7 +18,7 @@ Column {
             anchors.left: parent.left; anchors.right: buttons.left; anchors.rightMargin: 8
             anchors.verticalCenter: parent.verticalCenter
             elide: Text.ElideRight
-            text: ph.kind === "bt" ? "Bluetooth" : (ph.kind === "wifi" ? Tr.t("Wi-Fi & Hálózat") : (ph.kind === "usb" ? Tr.t("USB-meghajtók") : Tr.t("Hang & Eszközök")))
+            text: ph.kind === "bt" ? "Bluetooth" : (ph.kind === "wifi" ? Tr.t("Wi-Fi & Hálózat") : (ph.kind === "usb" ? Tr.t("USB-meghajtók") : ph.kind === "updates" ? Tr.t("Frissítések") : Tr.t("Hang & Eszközök")))
             color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold
         }
         Row {
@@ -27,6 +27,7 @@ Column {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 6
             PillButton { visible: ph.radio; height: 24; bar: ph.bar; text: ph.sys.scanning ? Tr.t("Keres…") : Tr.t("Keresés"); onClicked: ph.sys.scan() }
+            PillButton { visible: ph.kind === "updates"; height: 24; bar: ph.bar; text: ph.bar.updates && ph.bar.updates.checking ? Tr.t("Keres…") : Tr.t("Ellenőrzés"); onClicked: ph.bar.updates.check(false) }
             Toggle {
                 visible: ph.radio
                 bar: ph.bar

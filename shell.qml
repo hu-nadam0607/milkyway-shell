@@ -222,6 +222,7 @@ ShellRoot {
         noticeGap.restart();
     }
     Timer { id: noticeGap; interval: 1900; onTriggered: root.nextNotice() }
+    Updates { id: updates; gaming: root.gaming }
     AppThemes { accent: topBar.accentRaw; accent2: topBar.accent2Raw }
     LinkWatch { onEvent: (app, summary, body, icon) => root.notice(app, summary, body, icon) }
     ScreenSetup {
@@ -293,6 +294,7 @@ ShellRoot {
         hint: root.hint
         gameMode: gameMode.active
         usb: usbWatch
+        updates: updates
         screenSetup: screenSetup
         sink: root.sink
         activePlayer: Mpris.players.values.find(p => p.isPlaying) || Mpris.players.values[0] || null
