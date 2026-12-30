@@ -12,11 +12,13 @@ Scope {
     readonly property string city: Prefs.o.city
     readonly property string url: "https://api.open-meteo.com/v1/forecast?latitude=" + Prefs.o.lat.toFixed(4) + "&longitude=" + Prefs.o.lon.toFixed(4)
         + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_gusts_10m"
-        + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max"
+        + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset"
         + "&timezone=auto&forecast_days=5"
 
     property var cur: null
     property var days: []
+    property var sun: null                // { rise, down }: today's daylight as parts of the day, in the time of the place
+    property real utcOffset: 0
     property string error: ""
     property real fetchedAt: 0
 
@@ -35,6 +37,10 @@ Scope {
         if (code === 2) return "partly";
         return "sun";
     }
+
+    // Time of day at the place, 0..1
+    function dayPart() { return ((Date.now() / 1000 + utcOffset) % 86400) / 86400; }
+    function partOf(iso) { const m = /T(\d+):(\d+)/.exec(iso || ""); return m ? (Number(m[1]) * 60 + Number(m[2])) / 1440 : -1; }
 
     function label(code) {
         var m = { 0: Tr.t("Derült"), 1: Tr.t("Többnyire derült"), 2: Tr.t("Közepesen felhős"), 3: Tr.t("Borult"), 45: Tr.t("Köd"), 48: Tr.t("Zúzmarás köd"),
@@ -66,7 +72,7 @@ Scope {
         proc.running = true;
     }
     // New place: drop the old data, and fetch right away if someone is looking
-    onUrlChanged: { proc.running = false; cur = null; days = []; fetchedAt = 0; moved.restart(); }
+    onUrlChanged: { proc.running = false; cur = null; days = []; sun = null; fetchedAt = 0; moved.restart(); }
     Timer { id: moved; interval: 150; onTriggered: if (wt.active) wt.refresh(true) }
 
     onActiveChanged: if (active) refresh(false)
@@ -87,6 +93,9 @@ Scope {
                         hi: Math.round(d.daily.temperature_2m_max[i]), lo: Math.round(d.daily.temperature_2m_min[i]),
                         rain: d.daily.precipitation_probability_max[i]
                     });
+                    const up = wt.partOf(d.daily.sunrise[0]), down = wt.partOf(d.daily.sunset[0]);
+                    wt.sun = up >= 0 && down > up ? { rise: up, down: down } : null;       // none in polar day and night
+                    wt.utcOffset = d.utc_offset_seconds || 0;
                     wt.cur = d.current;
                     wt.days = out;
                     wt.fetchedAt = Date.now();

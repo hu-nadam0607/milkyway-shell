@@ -18,7 +18,7 @@ Item {
 
     // One clock, tied to the display, moves whichever panel is visible. It draws only as many frames as the
     // movement needs (pace), and also carries the bar's title along so that there aren't two clocks running.
-    readonly property var panel: currentTab === 0 ? dashPanel : (currentTab === 1 ? mediaPanel : (currentTab === 2 ? perfPanel : null))
+    readonly property var panel: currentTab === 0 ? dashPanel : (currentTab === 1 ? mediaPanel : (currentTab === 2 ? perfPanel : weatherTab))
     readonly property bool ticking: visible && panel !== null && (currentTab !== 1 || mediaPanel.moving)
     FrameAnimation {
         property int n: 0

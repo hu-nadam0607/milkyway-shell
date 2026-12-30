@@ -628,5 +628,7 @@
  "Billentyűzet, egér": "Keyboard, mouse",
  "Megnyitás, indulás": "Defaults, startup",
  "Nyelv, frissítés": "Language, updates",
- "Ablak nagyítása": "Maximize window"
+ "Ablak nagyítása": "Maximize window",
+ "Napkelte": "Sunrise",
+ "Napnyugta": "Sunset"
 }
