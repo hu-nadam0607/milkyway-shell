@@ -16,10 +16,11 @@ Singleton {
         glass: { shadow: 100 },
         motion: { tempo: 100, bounce: 100, spinPace: 1, wsPulse: true, wpLive: true, wpMs: 1500 },
         bar: { barWs: true, barMedia: true, barBt: true, barWifi: true, barVolume: true, trayCollapse: true, capLeft: true, capMedia: true, capTray: true, capSystem: true },
-        island: { clockDate: false, barTitle: true, viz: true, islandHover: true, islandTab: -1, osd: true, osdMs: 1600, hintKeys: true, hintAudio: true },
+        island: { barTitle: true, viz: true, islandHover: true, islandTab: -1, osd: true, osdMs: 1600, hintKeys: true, hintAudio: true },
         notif: { dnd: false, notifSecs: 5, lockContent: true, notifTab: true },
         edges: { edgeLauncher: true, edgePower: true, edgeNotifs: true, edgeQuick: true, edgeWallpaper: true, quickTab: true, hoverWait: 0 },
         clip: { clipOn: true, clipMax: 100 },
+        date: { hour12: false, dateOrder: "auto", dateNames: true, dateDay: true, clockDate: false, clockLong: true },
         general: { welcome: true, city: "Budapest", lat: 47.4979, lon: 19.0402 }
     })
     // Scales every spring: 1 at 100% tempo
@@ -95,7 +96,12 @@ Singleton {
             property bool clipOn: true          // remember what was copied
             property int clipMax: 100
             property bool welcome: true         // greet at every login
-            property bool clockDate: false
+            property bool hour12: false
+            property string dateOrder: "auto"   // "ymd", "dmy", "mdy", or by the language
+            property bool dateNames: true       // months by name
+            property bool dateDay: true         // with the day of the week
+            property bool clockDate: false      // next to the clock on the bar
+            property bool clockLong: true       // written out in full there
             property string city: "Budapest"
             property real lat: 47.4979
             property real lon: 19.0402

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """What the About page shows, asked once."""
-import glob, json, os, re, subprocess, sys, time
+import glob, json, os, re, subprocess, sys
 sys.dont_write_bytecode = True
 import island_stats as st
 from lang import t as tr
@@ -47,5 +47,5 @@ rows = [(0xF08C7, tr("Operációs rendszer"), st.get_os()), (0xF033D, "Kernel", 
         (0xF0328, "Quickshell", quickshell()), (0xF0169, "Qt", qt()),
         (0xF0EE0, tr("Processzor"), cpu), (0xF08AE, tr("Videokártya"), gpu),
         (0xF035B, " • ".join(x for x in (tr("Memória"), ram[1]) if x), ram[0] or tr("Ismeretlen")), (0xF029A, tr("A shell memóriája most"), rss())]
-print(json.dumps({"built": tr("Utolsó módosítás: ") + time.strftime(tr("%Y. %m. %d."), time.localtime(last)),
+print(json.dumps({"last": last,
                   "rows": [dict(icon=i, label=l, value=v) for i, l, v in rows]}, ensure_ascii=False))

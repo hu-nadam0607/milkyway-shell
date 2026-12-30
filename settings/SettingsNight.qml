@@ -71,7 +71,7 @@ Column {
                 onMoved: p => tr.put(p * 15)
             }
             PillButton { anchors.verticalCenter: parent.verticalCenter; bar: pg.bar; text: "+"; onClicked: tr.put(tr.val + 15) }
-            Text { font.family: Theme.fontText; width: 48; anchors.verticalCenter: parent.verticalCenter; horizontalAlignment: Text.AlignRight; text: Night.hhmm(tr.val); color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
+            Text { font.family: Theme.fontText; width: When.half ? 72 : 48; anchors.verticalCenter: parent.verticalCenter; horizontalAlignment: Text.AlignRight; text: Night.hhmm(tr.val); color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
         }
     }
     Text { font.family: Theme.fontText; visible: Prefs.o.nightAuto && Prefs.o.nightFrom === Prefs.o.nightTo; text: Tr.t("A két időpont azonos, ezért az időzítő most nem kapcsol."); color: Theme.c("#FFD166"); font.pixelSize: Theme.fsText }

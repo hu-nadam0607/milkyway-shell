@@ -16,7 +16,7 @@ Column {
     Process {
         running: true
         command: ["python3", Quickshell.shellPath("scripts/about.py")]
-        stdout: StdioCollector { onStreamFinished: { try { const d = JSON.parse(this.text); pg.info = d.rows; pg.built = d.built; } catch (e) {} } }
+        stdout: StdioCollector { onStreamFinished: { try { const d = JSON.parse(this.text); pg.info = d.rows; pg.built = Tr.t("Utolsó módosítás: ") + When.plain(new Date(d.last * 1000)); } catch (e) {} } }
     }
 
     Item {

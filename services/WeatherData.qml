@@ -42,7 +42,7 @@ Scope {
     function dayPart() { return ((Date.now() / 1000 + utcOffset) % 86400) / 86400; }
     function partOf(iso) { const m = /T(\d+):(\d+)/.exec(iso || ""); return m ? (Number(m[1]) * 60 + Number(m[2])) / 1440 : -1; }
 
-    function clock(part) { const m = Math.round(part * 1440); return Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0"); }
+    function clock(part) { return When.minutes(part * 1440); }
 
     // Temperatures of the five days share one scale, 0..1
     readonly property real coldest: Math.min(...days.map(d => d.lo))

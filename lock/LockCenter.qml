@@ -13,16 +13,26 @@ Column {
     Text {
         font.family: Theme.fontText
         anchors.horizontalCenter: parent.horizontalCenter
-        text: Qt.formatTime(lc.view.now, "HH:mm")
+        id: clock
+        text: When.digits(lc.view.now.getHours(), lc.view.now.getMinutes())
         color: Theme.c("#FFFFFF")
-        font.pixelSize: Math.min(128, lc.view.midW * 0.32)
+        font.pixelSize: Math.min(128, lc.view.midW * (When.half ? 0.29 : 0.32))
         font.weight: Font.Bold
         style: Text.Raised; styleColor: Theme.c("#55000000")
+        // Morning or afternoon: before the figures in Hungarian, after them in English
+        Text {
+            font.family: Theme.fontText
+            visible: When.half
+            anchors.baseline: parent.baseline
+            x: Tr.en ? parent.width + 4 : -width - 4
+            text: When.sign(lc.view.now.getHours())
+            color: lc.view.accent; font.pixelSize: Theme.fsDisplay; font.weight: Font.DemiBold
+        }
     }
     Text {
         font.family: Theme.fontText
         anchors.horizontalCenter: parent.horizontalCenter
-        text: Tr.locale.toString(lc.view.now, Tr.t("yyyy. MMMM d., dddd"))
+        text: When.date(lc.view.now)
         color: Theme.c("#E2ECF7")
         font.pixelSize: Theme.fsDisplay
         font.weight: Font.Medium

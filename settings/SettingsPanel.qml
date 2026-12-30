@@ -21,7 +21,7 @@ PanelWindow {
         { icon: "󰏘", title: Tr.t("Megjelenés"), pages: ["style", "glass", "motion"] },
         { icon: "󱂩", title: Tr.t("Sáv és Island"), pages: ["bar", "island", "notif", "edges"] },
         { icon: "󰀻", title: Tr.t("Programok"), pages: ["apps", "auto", "clip"] },
-        { icon: "󰒓", title: Tr.t("Rendszer"), pages: ["general", "about"] }
+        { icon: "󰒓", title: Tr.t("Rendszer"), pages: ["general", "date", "about"] }
     ]
     // To add a page: a line here, its name in a section above, its file next to this one, and its defaults in core/Prefs.qml
     readonly property var pages: ({
@@ -44,6 +44,7 @@ PanelWindow {
         auto: { file: "SettingsAuto.qml", title: Tr.t("Automatikus indítás"), desc: Tr.t("Mi induljon el bejelentkezéskor") },
         clip: { file: "SettingsClip.qml", title: Tr.t("Vágólap"), desc: Tr.t("Előzmények, megnyitás: Mod+C") },
         general: { file: "SettingsGeneral.qml", title: Tr.t("Általános"), desc: Tr.t("Nyelv, üdvözlőképernyő, időjárás helye") },
+        date: { file: "SettingsDate.qml", title: Tr.t("Dátum és idő"), desc: Tr.t("12 vagy 24 órás kijelzés, a dátum sorrendje") },
         about: { file: "SettingsAbout.qml", title: "About", desc: Tr.t("Rendszer, verziók, frissítés") }
     })
     readonly property int section: sections.findIndex(s => s.pages.includes(tab))

@@ -14,7 +14,6 @@ Column {
         columns: 2; spacing: 9
         Repeater {
             model: [
-                { k: "clockDate", i: "󰃭", t: Tr.t("Dátum"), d: Tr.t("Az óra mellett") },
                 { k: "barTitle", i: "󰖯", t: Tr.t("Ablak címe"), d: Tr.t("Az Island kapszulájában") },
                 { k: "viz", i: "󰺢", t: Tr.t("Hangjelző"), d: Tr.t("Mozgó sávok zene közben") }
             ]

@@ -21,7 +21,7 @@ Singleton {
     }
     Timer { id: peekT; interval: 2200; onTriggered: { root.fade = 900; root.peek = false; } }
 
-    function hhmm(m) { return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); }
+    function hhmm(m) { return When.minutes(m); }
 
     // --- Schedule ---
     // The last time we passed: { on, key }. The key is saved, so it fires exactly once even after sleep or a restart.

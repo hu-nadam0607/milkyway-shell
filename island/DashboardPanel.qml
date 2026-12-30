@@ -60,14 +60,14 @@ Column {
             }
             Column {
                 anchors.centerIn: clockRing
-                Text { font.family: Theme.fontText; anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatTime(dp.now, "HH:mm"); color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsDisplay; font.weight: Font.Bold }
-                Text { font.family: Theme.fontText; anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatTime(dp.now, "ss"); color: dp.bar.accent2Color; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
+                Text { font.family: Theme.fontText; anchors.horizontalCenter: parent.horizontalCenter; text: When.digits(dp.now.getHours(), dp.now.getMinutes()); color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsDisplay; font.weight: Font.Bold }
+                Text { font.family: Theme.fontText; anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatTime(dp.now, "ss") + (When.half ? " " + When.sign(dp.now.getHours()) : ""); color: dp.bar.accent2Color; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
             }
             Text {
                 font.family: Theme.fontText
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom; anchors.bottomMargin: 12
-                text: Tr.locale.toString(new Date(dp.minute * 60000), Tr.t("MMMM d., dddd"))
+                text: When.dayOnly(new Date(dp.minute * 60000))
                 color: Theme.c("#C6D3E2"); font.pixelSize: Theme.fsText
             }
         }
@@ -95,7 +95,7 @@ Column {
                     Text {
                         font.family: Theme.fontText
                         anchors.centerIn: parent
-                        text: Tr.locale.toString(dp.shownMonth, Tr.t("yyyy. MMMM"))
+                        text: When.month(dp.shownMonth)
                         color: dp.bar.accentColor; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold
                         MouseArea { anchors.fill: parent; enabled: dp.monthOffset !== 0; cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor; onClicked: dp.monthOffset = 0 }
                     }
