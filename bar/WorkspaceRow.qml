@@ -12,7 +12,7 @@ Item {
     readonly property real cell: 28
     readonly property real step: cell + 4
     width: Math.max(0, list.length * step - 4)
-    height: Prefs.o.capLeft ? 20 : 24
+    height: Prefs.o.capLeft && Prefs.capAny ? 20 : 24
 
     Morph { id: head; to: wr.at; response: 0.30; damping: 0.92 }
     Morph { id: tail; to: wr.at; response: 0.50; damping: 1.0 }

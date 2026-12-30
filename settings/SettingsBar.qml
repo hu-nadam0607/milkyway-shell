@@ -24,8 +24,17 @@ Column {
         }
     }
 
+    // Free to combine: neither, one or both
+    SetHead { bar: pg.bar; text: Tr.t("Kapszulák kinézete") }
+    Grid {
+        columns: 2; spacing: 9
+        SetSwitch { width: pg.half; bar: pg.bar; key: "capFill"; icon: "󰄰"; title: Tr.t("Kapszulák"); sub: Tr.t("Színes perem és saját alap") }
+        SetSwitch { width: pg.half; bar: pg.bar; key: "capSunk"; icon: "󰆧"; title: Tr.t("Süllyesztés"); sub: Tr.t("Fény és árnyék, mélység") }
+    }
+
     SetHead { bar: pg.bar; text: Tr.t("Mi legyen kapszulában") }
     Grid {
+        enabled: Prefs.capAny; opacity: enabled ? 1 : 0.4
         columns: 2; spacing: 9
         Repeater {
             model: [
@@ -37,5 +46,4 @@ Column {
             SetSwitch { required property var modelData; width: pg.half; bar: pg.bar; key: modelData.k; icon: modelData.i; title: modelData.t; sub: modelData.d }
         }
     }
-    SetSwitch { bar: pg.bar; key: "capSunk"; icon: "󰆧"; title: Tr.t("Süllyesztett kapszulák"); sub: Tr.t("Mélység a sávon, a szigeten és az indító keresőjében") }
 }

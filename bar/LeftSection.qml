@@ -23,7 +23,7 @@ Item {
             GalaxyIcon {
                 id: logo
                 width: 28; height: 28
-                scale: Prefs.o.capLeft ? 0.88 : 1
+                scale: Prefs.o.capLeft && Prefs.capAny ? 0.88 : 1
                 c1: ls.bar.accentColor
                 c2: ls.bar.accent2Color
                 // Holds still while the launcher is moving, so the two don't compete for frames

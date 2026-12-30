@@ -14,7 +14,8 @@ Item {
     property real stretched: 0       // how much wider than at rest it is right now
     property vector4d well: Qt.vector4d(0, 0, 0, 0)      // a drawer it runs on into
     readonly property alias glass: glass
-    property real inset: shown ? pad : 0
+    readonly property bool on: shown && Prefs.capAny
+    property real inset: on ? pad : 0
 
     width: slot.childrenRect.width + 2 * inset
     height: 28
@@ -27,7 +28,7 @@ Item {
         bar: cap.bar
         rest: width - cap.stretched
         hot: hover.hovered || cap.hot
-        opacity: cap.shown ? 1 : 0
+        opacity: cap.on ? 1 : 0
         visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: Theme.ms(260) } }
     }

@@ -15,7 +15,7 @@ Singleton {
         style: { scheme: "auto", fontStep: 0, ownIcons: true, ownCursor: true },
         glass: { shadow: 100 },
         motion: { tempo: 100, bounce: 100, spinPace: 1, wsPulse: true, wpLive: true, wpMs: 1500 },
-        bar: { barWs: true, barMedia: true, barBt: true, barWifi: true, barVolume: true, trayCollapse: true, capLeft: true, capMedia: true, capTray: true, capSystem: true, capSunk: true },
+        bar: { barWs: true, barMedia: true, barBt: true, barWifi: true, barVolume: true, trayCollapse: true, capLeft: true, capMedia: true, capTray: true, capSystem: true, capFill: true, capSunk: true },
         island: { barTitle: true, viz: true, islandHover: true, islandTab: -1, osd: true, osdMs: 1600, hintKeys: true, hintAudio: true },
         notif: { dnd: false, notifSecs: 5, lockContent: true, notifTab: true },
         edges: { edgeLauncher: true, edgePower: true, edgeNotifs: true, edgeQuick: true, edgeWallpaper: true, quickTab: true, hoverWait: 0 },
@@ -26,6 +26,8 @@ Singleton {
     })
     // Scales every spring: 1 at 100% tempo
     readonly property real timeK: 100 / Math.max(25, a.tempo)
+
+    readonly property bool capAny: a.capFill || a.capSunk
 
     function changed(page) {
         const d = root.def[page];
@@ -53,7 +55,8 @@ Singleton {
             property bool capMedia: true
             property bool capTray: true
             property bool capSystem: true
-            property bool capSunk: true         // sunk into the bar, or flat
+            property bool capFill: true         // capsules have a coloured edge and a ground of their own
+            property bool capSunk: true         // capsules are sunk into the glass; goes with or without the above
             property bool notifTab: true
             property bool quickTab: true
             property bool barWs: true

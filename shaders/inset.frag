@@ -8,7 +8,7 @@ layout(std140, binding = 0) uniform buf {
     float depth;      // 1 at rest; more when the capsule draws together, less when it stretches
     float power;      // strength of the whole effect
     float day;        // 0 dark, 1 light theme
-    float rim;        // strength of the coloured edge
+    float edge;       // strength of the coloured edge
     float radius;     // of its corners; half its height makes it a pill
     vec2 area;
     vec2 origin;      // where the picture starts, from the middle of the capsule
@@ -63,6 +63,6 @@ void main() {
     // The lower wall
     over(c, mix(tint.rgb, vec3(1.0), mix(0.15, 0.8, day)), in_ * exp(-e / (0.8 + 0.9 * k)) * pow(max(-up, 0.0), 1.4) * mix(0.10, 0.75, day) * k);
     // The coloured edge, stronger on the side in the light
-    over(c, tint.rgb, (1.0 - smoothstep(0.25, 1.1, abs(d + 0.5))) * rim * (0.72 - 0.42 * up));
+    over(c, tint.rgb, (1.0 - smoothstep(0.25, 1.1, abs(d + 0.5))) * edge * (0.72 - 0.42 * up));
     fragColor = c * qt_Opacity;
 }

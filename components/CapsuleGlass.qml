@@ -2,7 +2,8 @@ import QtQuick
 import qs.core
 
 // The look shared by every capsule on the bar, the closed island included. Change it here and all of them follow.
-// It is sunk into the bar, unless that is switched off in Settings. What it holds keeps its volume: drawn together it gets deeper, stretched it gets shallower.
+// Two switches in Settings make it: "capFill" gives it ground and edge, "capSunk" depth. With neither there is nothing to see.
+// Sunk, what it holds keeps its volume: drawn together it gets deeper, stretched it gets shallower.
 Item {
     id: cg
     property var bar
@@ -19,7 +20,7 @@ Item {
     readonly property real rim: Math.max(lit, 0.4 * Math.min(1, pulse * 100) + pulse * 0.6)
 
     Rectangle {
-        visible: !Prefs.o.capSunk
+        visible: Prefs.o.capFill && !Prefs.o.capSunk
         anchors.fill: parent
         radius: cg.radius
         color: Theme.c("#8005070E")

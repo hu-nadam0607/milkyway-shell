@@ -673,6 +673,9 @@
  "Szól, ha van új verzió a telepített programokból": "Tells when there are new versions of your programs",
  "Ellenőrzés": "Check",
  "Merül az akkumulátor: %1%": "Battery low: %1%",
- "Süllyesztett kapszulák": "Sunken capsules",
- "Mélység a sávon, a szigeten és az indító keresőjében": "Depth on the bar, the island and the launcher's search field"
+ "Kapszulák kinézete": "Look of the capsules",
+ "Kapszulák": "Capsules",
+ "Színes perem és saját alap": "Coloured edge, ground of their own",
+ "Süllyesztés": "Sunken",
+ "Fény és árnyék, mélység": "Light and shadow, depth"
 }

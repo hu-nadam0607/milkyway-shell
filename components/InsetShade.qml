@@ -13,7 +13,9 @@ ShaderEffect {
     property color tint: Theme.accent
     property real power: 1.5 - 0.5 * Theme.day          // pale surfaces need less of it
     property real day: Theme.day
-    property color ground: Theme.c("#8005070E")
+    property bool filled: Prefs.o.capFill               // off: only light and shadow
+    property color ground: filled ? Theme.c("#8005070E") : "transparent"
+    readonly property real edge: filled ? rim : 0
     readonly property size area: Qt.size(width, height)
     fragmentShader: Qt.resolvedUrl("../shaders/inset.frag.qsb")
 }

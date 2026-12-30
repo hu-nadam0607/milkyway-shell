@@ -50,7 +50,7 @@ Row {
         well: rs.bar.powerWell
         Row {
             height: parent.height
-            spacing: Prefs.o.capSystem ? 7 : 12
+            spacing: system.on ? 7 : 12
             BarIcon { id: btIcon; visible: Prefs.o.barBt; bar: rs.bar; kind: "bt"; icon: rs.bar.btConnected ? "󰂱" : "󰂯"; lit: rs.bar.btConnected }
             BarIcon { visible: Prefs.o.barWifi; bar: rs.bar; kind: "wifi"; icon: "󰤨" }
             BarIcon {
