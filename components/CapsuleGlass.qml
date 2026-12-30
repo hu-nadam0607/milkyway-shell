@@ -6,6 +6,9 @@ import qs.core
 Item {
     id: cg
     property var bar
+    property color tint: bar ? bar.accentColor : Theme.accent
+    property real radius: height / 2
+    property vector4d well: Qt.vector4d(0, 0, 0, 0)      // see InsetShade
     property bool hot: false         // pointer on it, or its panel is open
     property real pulse: 0           // 0-1, flash on a workspace switch
     property real rest: width        // its width when nothing is open
@@ -18,23 +21,21 @@ Item {
     Rectangle {
         visible: !Prefs.o.capSunk
         anchors.fill: parent
-        radius: height / 2
+        radius: cg.radius
         color: Theme.c("#8005070E")
         border.width: 1
-        border.color: cg.bar.alphaColor(cg.bar.accentColor, cg.rim)
+        border.color: Qt.rgba(cg.tint.r, cg.tint.g, cg.tint.b, cg.rim)
     }
-    ShaderEffect {
-        visible: Prefs.o.capSunk
+    InsetShade {
         readonly property real margin: 4
+        visible: Prefs.o.capSunk
         anchors.fill: parent
         anchors.margins: -margin
-        property real depth: cg.depth
-        property real power: 1.5 - 0.5 * Theme.day       // pale surfaces need less of it
-        property real day: Theme.day
-        property real rim: cg.rim
-        property size area: Qt.size(width, height)
-        property color ground: Theme.c("#8005070E")
-        property color tint: cg.bar.accentColor
-        fragmentShader: Qt.resolvedUrl("../shaders/inset.frag.qsb")
+        cap: Qt.size(cg.width, cg.height)
+        radius: cg.radius
+        well: cg.well
+        depth: cg.depth
+        rim: cg.rim
+        tint: cg.tint
     }
 }

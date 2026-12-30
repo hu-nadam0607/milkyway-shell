@@ -87,9 +87,17 @@ Column {
         width: parent.width
         height: 36
         radius: 12
-        color: Theme.bgInput
+        color: Prefs.o.capSunk ? "transparent" : Theme.bgInput
         border.color: root.tint(searchInput.activeFocus ? 0.95 : 0.55)
-        border.width: 1.5
+        border.width: Prefs.o.capSunk ? 0 : 1.5
+
+        CapsuleGlass {
+            visible: Prefs.o.capSunk
+            anchors.fill: parent
+            radius: 12
+            tint: root.accent
+            hot: searchInput.activeFocus
+        }
 
         Row {
             anchors.fill: parent

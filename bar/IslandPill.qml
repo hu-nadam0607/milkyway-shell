@@ -1,4 +1,5 @@
 import QtQuick
+import qs.components
 import qs.core
 
 // The closed island: visualiser or star, clock, title of the focused window

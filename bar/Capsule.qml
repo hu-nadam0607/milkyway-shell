@@ -1,4 +1,5 @@
 import QtQuick
+import qs.components
 import qs.core
 
 // The pill behind a group of bar items (its look is in CapsuleGlass).
@@ -11,6 +12,8 @@ Item {
     property real pad: 6
     default property alias content: slot.data
     property real stretched: 0       // how much wider than at rest it is right now
+    property vector4d well: Qt.vector4d(0, 0, 0, 0)      // a drawer it runs on into
+    readonly property alias glass: glass
     property real inset: shown ? pad : 0
 
     width: slot.childrenRect.width + 2 * inset
@@ -18,6 +21,8 @@ Item {
     Behavior on inset { NumberAnimation { duration: Theme.ms(260); easing.type: Easing.OutCubic } }
 
     CapsuleGlass {
+        id: glass
+        well: cap.well
         anchors.fill: parent
         bar: cap.bar
         rest: width - cap.stretched

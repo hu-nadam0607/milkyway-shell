@@ -57,7 +57,7 @@ Item {
         width: Math.round(ic.width * (ic.ring ? 0.6 : ic.tile ? 0.7 : 0.76)); height: width
         source: ic.source
         sourceSize: Qt.size(width * 2, width * 2)
-        asynchronous: true
+        asynchronous: !ic.source.startsWith("image://icon/")      // Qt's icon loader does not take two threads at once
         fillMode: Image.PreserveAspectFit
         mipmap: true
         visible: status === Image.Ready

@@ -154,6 +154,10 @@ PanelWindow {
         onCloseRequested: bar.closePowerRequested()
     }
     readonly property bool powerByHover: powerHover.byHover
+    // The power menu and the capsule its button sits in are one sunken shape
+    readonly property alias powerCapsule: rightSection.system
+    readonly property bool powerJoined: Prefs.o.capSunk && Prefs.o.capSystem && powerCapsule.width >= 100
+    readonly property vector4d powerWell: powerDrawer.well
     onLauncherOpenChanged: if (launcherOpen) activePopup = ""
     onPowerMenuOpenChanged: if (powerMenuOpen) activePopup = ""
 

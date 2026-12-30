@@ -13,7 +13,7 @@ Column {
     Row {
         spacing: 10
         width: parent.width
-        Image { id: ic; width: 18; height: 18; source: tm.item ? tm.item.icon : ""; sourceSize: Qt.size(18, 18); asynchronous: true; anchors.verticalCenter: parent.verticalCenter }
+        Image { id: ic; width: 18; height: 18; source: tm.item ? tm.item.icon : ""; sourceSize: Qt.size(18, 18); asynchronous: !String(source).startsWith("image://icon/"); anchors.verticalCenter: parent.verticalCenter }
         Text {
             font.family: Theme.fontText
             width: parent.width - 28

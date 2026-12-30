@@ -17,8 +17,8 @@ PanelWindow {
     margins {
         top: powerWin.bar.barH - powerWin.bar.dropTopOffset
     }
-    implicitWidth: 136
-    implicitHeight: 268
+    implicitWidth: 142
+    implicitHeight: 274
     visible: powerWin.bar.powerMenuOpen || powerWin.p > 0
     exclusiveZone: 0
     color: "transparent"
@@ -41,8 +41,8 @@ PanelWindow {
     Morph { id: openM; to: powerWin.bar.powerMenuOpen ? 1.0 : 0.0; response: to > 0 ? 0.44 : 0.34; damping: to > 0 ? 0.84 : 1.0 }
 
     readonly property real p: Math.max(0.0, powerWin.openProg)
-    readonly property real targetW: 84
-    readonly property real targetH: 216
+    readonly property real targetW: joined ? 90 : 84
+    readonly property real targetH: joined ? 222 : 216
     readonly property real dw: powerWin.bar.innerR + (powerWin.targetW - powerWin.bar.innerR) * powerWin.p
     readonly property real dh: powerWin.targetH * powerWin.p
     readonly property real srBot: powerWin.bar.innerR
@@ -51,6 +51,13 @@ PanelWindow {
     readonly property real rightEdge: powerWin.width - powerWin.bar.frameW
     readonly property real lx: powerWin.rightEdge - powerWin.dw
     readonly property real topY: powerWin.bar.dropTopOffset
+
+    // Sunk together with the capsule above: the well under the buttons, seen from the middle of that capsule
+    readonly property bool joined: powerWin.bar.powerJoined
+    readonly property var capsule: powerWin.bar.powerCapsule
+    readonly property real gap: 10
+    readonly property vector4d well: !joined || p <= 0 ? Qt.vector4d(0, 0, 0, 0)
+        : Qt.vector4d(capsule.width / 2 - Math.max(1, dw + 8 - 2 * gap), capsule.width / 2, 14 + (targetH - 5) * p, 12 * Math.min(1, 2 * p))
 
     readonly property var actions: [
         {
@@ -107,6 +114,21 @@ PanelWindow {
         amount: Math.min(1, Math.max(0, (powerWin.dh - 0.5) / 20))
     }
 
+    // From the last row of the bar down; the rest of the shape is drawn by the capsule itself
+    InsetShade {
+        visible: powerWin.joined && powerWin.p > 0
+        x: powerWin.lx - 24
+        y: powerWin.topY - 1
+        width: powerWin.dw + 24
+        height: powerWin.dh + 1
+        origin: Qt.point(x - (powerWin.width - powerWin.gap - cap.width / 2), y + powerWin.bar.barH - powerWin.bar.dropTopOffset - powerWin.bar.barH / 2)
+        cap: Qt.size(powerWin.capsule.width, powerWin.capsule.height)
+        well: powerWin.well
+        depth: powerWin.capsule.glass.depth
+        rim: powerWin.capsule.glass.rim
+        tint: powerWin.bar.accentColor
+    }
+
     Item {
         id: powerHit
         x: powerWin.lx
@@ -120,7 +142,7 @@ PanelWindow {
             anchors.top: parent.top
             anchors.topMargin: 12
             anchors.right: parent.right
-            anchors.rightMargin: 12
+            anchors.rightMargin: powerWin.joined ? 11 : 12
             spacing: 6
             opacity: Math.max(0.0, Math.min(1.0, (powerWin.openProg - 0.12) / 0.7))
 

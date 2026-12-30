@@ -29,7 +29,7 @@ Item {
         width: 18; height: 18
         source: ti.modelData.icon
         sourceSize: Qt.size(18, 18)
-        asynchronous: true
+        asynchronous: !String(source).startsWith("image://icon/")      // as in AppIcon
         visible: status === Image.Ready
     }
     Glyph { anchors.horizontalCenter: parent.horizontalCenter; visible: !img.visible; text: "󰀻"; color: Theme.c("#A0AAB5") }

@@ -6,6 +6,7 @@ import qs.core
 Row {
     id: rs
     property var bar
+    readonly property alias system: system
     readonly property alias powerHovered: power.hovered
     function step(dt) { media.step(dt); }
     function btCenter() { return btIcon.mapToItem(null, btIcon.width / 2, 0).x; }
@@ -45,6 +46,8 @@ Row {
         anchors.verticalCenter: parent.verticalCenter
         bar: rs.bar
         shown: Prefs.o.capSystem
+        hot: rs.bar.powerMenuOpen && rs.bar.powerJoined
+        well: rs.bar.powerWell
         Row {
             height: parent.height
             spacing: Prefs.o.capSystem ? 7 : 12
