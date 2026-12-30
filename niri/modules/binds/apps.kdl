@@ -1,10 +1,9 @@
-// Programs and the session
+// Programs and the session. Shortcuts for your own programs go to user.kdl
 binds {
     Mod+T { spawn "ghostty"; }
-    Mod+E { spawn "luciole"; }
-    Mod+B { spawn "blender"; }
-    Mod+W { spawn "qutebrowser"; }
-    Mod+D { spawn "discord"; }
+    // The ones picked in Settings, Programs
+    Mod+W { spawn "~/.local/bin/milkyway" "open" "web"; }
+    Mod+E { spawn "~/.local/bin/milkyway" "open" "files"; }
 
     Mod+Shift+E { quit; }
     Mod+Shift+P { power-off-monitors; }

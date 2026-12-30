@@ -202,8 +202,8 @@ def collect(path, words, seen=None):
     seen.add(path)
     text, found = kdl.read(path), []
     for n in kdl.nodes(text):
-        if n.word == "include" and n.arg:
-            found += collect(os.path.join(os.path.dirname(path), os.path.expanduser(n.arg)), words, seen)
+        if name := kdl.included(text, n):
+            found += collect(os.path.join(os.path.dirname(path), name), words, seen)
         elif n.word in words and n.a is not None:
             found.append((n.word, text[n.start:n.end]))
     return found
@@ -212,8 +212,6 @@ def collect(path, words, seen=None):
 # Which program a shortcut starts depends on what is installed; the first one found is taken
 CHOICES = {
     "ghostty": ["ghostty", "kitty", "alacritty", "foot", "wezterm", "konsole", "ptyxis", "gnome-terminal", "xfce4-terminal", "xterm"],
-    "luciole": ["luciole", "nautilus", "thunar", "dolphin", "nemo", "pcmanfm-qt", "pcmanfm"],
-    "qutebrowser": ["qutebrowser", "zen-browser", "firefox", "librewolf", "chromium", "brave", "vivaldi-stable", "google-chrome-stable", "epiphany"],
 }
 
 
@@ -221,7 +219,7 @@ def own_programs(text):
     span = kdl.follow(text, ["binds"])
     for n in reversed(list(kdl.nodes(text, *span))):
         action = next(kdl.nodes(text, n.a, n.b), None) if n.a is not None else None
-        if not action or action.word != "spawn" or shutil.which(action.arg):
+        if not action or action.word != "spawn" or os.path.basename(action.arg) == "milkyway" or shutil.which(action.arg):
             continue
         other = next((c for c in CHOICES.get(action.arg, []) if shutil.which(c)), None)
         if other:
@@ -241,6 +239,16 @@ def own_keyboard(text):
 def write(path, text):
     with open(path, "w", encoding="utf-8") as f:
         f.write(text)
+
+
+def give_user_file(folder):
+    """The file for the user's own changes. Written once; from then on it is theirs. It isn't among the files of niri/,
+    so that merging an update cannot get at it even by mistake."""
+    path = os.path.join(folder, "user.kdl")
+    if os.path.lexists(path):
+        return False
+    write(path, kdl.read(os.path.join(ROOT, "niri-user", "hu.kdl" if HU else "en.kdl")))
+    return True
 
 
 def build_niri(folder):
@@ -263,6 +271,7 @@ def build_niri(folder):
             kept.append(word)
     if "input" not in kept:
         write(inputs, own_keyboard(kdl.read(inputs)))
+    give_user_file(folder)
     return kept
 
 
@@ -390,6 +399,8 @@ def install():
     say("\nKész. Jelentkezz ki, és a belépésnél válaszd a Nirit.", "\nDone. Log out and choose Niri when logging in.")
     say("  Minden billentyű: Mod+F1, beállítások: Mod+I. A háttérképeidet a ~/Pictures/Wallpapers mappába tedd.",
         "  All shortcuts: Mod+F1, settings: Mod+I. Put your wallpapers in ~/Pictures/Wallpapers.")
+    say("  Saját billentyűk, induló programok, ablakszabályok: ~/.config/niri/user.kdl. Ezt a frissítés soha nem írja át.",
+        "  Shortcuts, startup programs and window rules of your own: ~/.config/niri/user.kdl. Updates never touch it.")
     others = [p for p in ("waybar", "mako", "dunst", "swaync", "fnott", "hyprpaper", "swww-daemon", "swayidle", "hypridle", "polkit-gnome-au", "gammastep", "wlsunset") if out("pgrep", "-x", p)]
     if others:
         say("  Ezek most futnak, és ütközhetnek a shellel, ha maguktól indulnak: " + ", ".join(others), "  These are running and may clash with the shell if they start by themselves: " + ", ".join(others))
@@ -423,11 +434,17 @@ def update():
             "The Niri configuration wasn't merged this time: with a manual setup there is no telling which version you started from. From the next update on it will be.")
         check()
         return
+    wrong = valid(NIRI)
+    if wrong:
+        stop("Hiba van a jelenlegi Niri-beállításaidban; javítsd ki, aztán frissíts újra. Nem írtam felül semmit.\n" + wrong,
+             "There is a mistake in your present Niri configuration; correct it, then update again. Nothing was overwritten.\n" + wrong)
     change, clash = {}, []
     for path in sorted(glob.glob(source + "/**", recursive=True)):
         if not os.path.isfile(path):
             continue
         rel = os.path.relpath(path, source)
+        if rel == "user.kdl":
+            continue             # never ours to touch
         new, base, mine = kdl.read(path), kdl.read(os.path.join(BASE, rel)), kdl.read(os.path.join(NIRI, rel))
         known, present = os.path.exists(os.path.join(BASE, rel)), os.path.exists(os.path.join(NIRI, rel))
         if new == base or new == mine or (known and not present):
@@ -459,6 +476,9 @@ def update():
                 shutil.copymode(os.path.join(source, rel), target + ".milkyway-tmp")
             os.replace(target + ".milkyway-tmp", target)
         say("Frissült a Niri beállításaiból: " + ", ".join(change) + f"\n  az előző változatuk: {short(kept)}", "Updated in the Niri configuration: " + ", ".join(change) + f"\n  what they were before: {short(kept)}")
+    if give_user_file(NIRI):
+        say("Új fájl a saját beállításaidnak: ~/.config/niri/user.kdl (a leírás benne van; ezt a frissítés soha nem írja át)",
+            "A new file for changes of your own: ~/.config/niri/user.kdl (it explains itself; updates never touch it)")
     for rel in clash:
         shutil.copy2(os.path.join(source, rel), os.path.join(NIRI, rel + ".new"))
         say(f"Ezt te is módosítottad ugyanott, ezért a tiéd maradt: {rel}; az új változat mellette van: {rel}.new",

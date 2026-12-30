@@ -12,11 +12,14 @@ include "modules/autostart.kdl"
 include "modules/rules.kdl"
 include "modules/rules-floating.kdl"
 include "modules/rules-true-colour.kdl"
-// Last of the rules, so that game mode has the final say
-include optional=true "modules/game.kdl"
 
 include "modules/binds/shell.kdl"
 include "modules/binds/apps.kdl"
 include "modules/binds/media.kdl"
 include "modules/binds/windows.kdl"
 include "modules/binds/workspaces.kdl"
+
+// Yours: what is in there counts over everything above, and no update touches it
+include optional=true "user.kdl"
+// Written by the shell: game mode, which has the final say while it is on
+include optional=true "modules/game.kdl"

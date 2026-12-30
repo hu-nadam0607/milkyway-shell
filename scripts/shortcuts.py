@@ -34,6 +34,8 @@ WORKSPACES = {
 }
 SYSTEM = {"quit": "Kijelentkezés", "power-off-monitors": "Kijelző kikapcsolása", "show-hotkey-overlay": "A Niri billentyűi", "screenshot": "Képkivágás",
           "screenshot-screen": "Képernyőkép", "screenshot-window": "Kép az ablakról"}
+OPEN = {"web": "Böngésző", "files": "Fájlkezelő", "mail": "Levelező", "text": "Szövegszerkesztő", "image": "Képnézegető", "video": "Videólejátszó",
+        "audio": "Zenelejátszó", "pdf": "PDF-olvasó"}
 PROGRAMS = {"maximize.sh": ("windows", "Ablak nagyítása")}
 MEDIA = {"XF86AudioRaiseVolume": "Hangosabb", "XF86AudioLowerVolume": "Halkabb", "XF86AudioMute": "Némítás", "XF86AudioMicMute": "Mikrofon némítása",
          "XF86AudioPlay": "Lejátszás, szünet", "XF86AudioNext": "Következő szám", "XF86AudioPrev": "Előző szám", "XF86AudioStop": "Leállítás",
@@ -51,16 +53,19 @@ def binds(path, seen, out):
     seen.add(path)
     text = kdl.read(path)
     for n in kdl.nodes(text):
-        if n.word == "include" and n.arg:
-            binds(os.path.join(os.path.dirname(path), os.path.expanduser(n.arg)), seen, out)
+        if name := kdl.included(text, n):
+            binds(os.path.join(os.path.dirname(path), name), seen, out)
         elif n.word == "binds" and n.a is not None:
             for b in kdl.nodes(text, n.a, n.b):
                 if b.a is None or b.word.startswith(("/-", "//")):
                     continue
                 action = next(kdl.nodes(text, b.a, b.b), None)
                 if action:
-                    out.pop(b.word, None)
-                    out[b.word] = (text[b.start:b.a - 1], action.word, re.findall(r'"((?:[^"\\]|\\.)*)"|(\S+)', text[action.start + len(action.word):action.end]))
+                    # "Super+Shift+W" and "Shift+Mod+W" are the same keys to Niri
+                    *mods, last = b.word.lower().split("+")
+                    same = tuple(sorted("mod" if m in ("super", "win") else m for m in mods)), last
+                    out.pop(same, None)
+                    out[same] = (b.word, text[b.start:b.a - 1], action.word, re.findall(r'"((?:[^"\\]|\\.)*)"|(\S+)', text[action.start + len(action.word):action.end]))
 
 
 def describe(key, head, action, args):
@@ -74,7 +79,9 @@ def describe(key, head, action, args):
         if action == "spawn-sh":
             args = args[0].split() if args else []
             name = os.path.basename(args[0]) if args else ""
-        if name == "milkyway" and len(args) > 1:
+        if name == "milkyway" and args[1:2] == ["open"]:
+            found = "apps", t(OPEN.get(args[-1], args[-1]))
+        elif name == "milkyway" and len(args) > 1:
             found = "shell", t(SHELL.get(args[1], args[1]))
         elif name in PROGRAMS:
             found = PROGRAMS[name][0], t(PROGRAMS[name][1])
@@ -96,7 +103,7 @@ def main():
     found = {}
     binds(CONF, set(), found)
     groups = {"shell": [], "windows": [], "workspaces": [], "apps": [], "media": []}
-    for key, (head, action, args) in found.items():
+    for key, head, action, args in found.values():
         what = describe(key, head, action, args)
         if not what:
             continue

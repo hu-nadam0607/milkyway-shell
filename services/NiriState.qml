@@ -11,6 +11,7 @@ Scope {
     signal switched(string output)
     property var layouts: []             // keyboard layouts
     signal layoutSwitched(string name)
+    signal configFailed()                // Niri could not read its configuration and keeps the old one
 
     property var _windows: ({})
     property int _focused: -1
@@ -28,6 +29,7 @@ Scope {
     }
 
     readonly property var handlers: ({
+        ConfigLoaded: e => { if (e.failed) ns.configFailed(); },
         KeyboardLayoutsChanged: e => ns.layouts = e.keyboard_layouts.names,
         KeyboardLayoutSwitched: e => ns.layoutSwitched(ns.layouts[e.idx] || ""),
         WorkspacesChanged: e => { ns.workspaces = e.workspaces.sort((a, b) => a.idx - b.idx); ns._refreshTitle(); },

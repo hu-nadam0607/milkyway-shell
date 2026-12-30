@@ -1,0 +1,77 @@
+// ┌──────────────────────────────────────────────────────────────────────────┐
+// │   THIS FILE IS YOURS.   milkyway-shell never changes it, no update does.  │
+// └──────────────────────────────────────────────────────────────────────────┘
+//
+// Everything you want different in Niri goes here: shortcuts, programs that start at login, window rules.
+// It is read after the files of the shell, so where both say something, yours counts.
+// The other files in this folder belong to the shell and change with it; better leave those alone.
+//
+// HOW TO USE IT
+//   The examples below are switched off by the two slashes in front. Take the slashes away from every line of
+//   an example, change it to your liking and save. It works at once, no restart needed.
+//
+// IF SOMETHING IS WRONG
+//   Niri then keeps the settings it had, and the shell tells you the line. Put it right before you log out:
+//   with a faulty file Niri starts without the shell at the next login. To check it in a terminal:  niri validate
+//
+// NOT HERE, BUT IN SETTINGS (Mod+I)
+//   Screens, keyboard layout, mouse, default programs, colours, transparency, animations of the shell.
+//   What you write here would win over Settings, and the switches there would seem to do nothing.
+//
+// Everything Niri knows:  https://github.com/YaLTeR/niri/wiki
+
+
+// ── SHORTCUTS ───────────────────────────────────────────────────────────────
+// Mod is the Windows key. Mod+F1 lists every shortcut in use, yours too.
+// All of them go between the two braces: Niri takes one "binds" per file. Use a key only once in it.
+// A key the shell uses already becomes yours.
+
+binds {
+    // A key for a program; the title is what Mod+F1 shows
+    //Mod+G hotkey-overlay-title="Drawing" { spawn "gimp"; }
+
+    // With arguments, each in quotes of its own
+    //Mod+Shift+B { spawn "firefox" "--private-window"; }
+
+    // The program picked in Settings, whichever that is: web, files, mail, text, image, video, audio or pdf
+    //Mod+M { spawn "~/.local/bin/milkyway" "open" "mail"; }
+
+    // Another terminal than the one of the shell
+    //Mod+T { spawn "kitty"; }
+
+    // Takes a shortcut of the shell away: it does nothing and isn't listed
+    //Mod+H hotkey-overlay-title=null { spawn "true"; }
+
+    // Anything the shell can do; "milkyway list" shows it all
+    //Mod+Shift+D { spawn "~/.local/bin/milkyway" "toggleDnd"; }
+}
+
+
+// ── PROGRAMS THAT START AT LOGIN ────────────────────────────────────────────
+// For programs with a menu entry it's easier in Settings, under Programs. This is for everything else.
+
+//spawn-at-startup "nextcloud" "--background"
+//spawn-sh-at-startup "sleep 5 && my-script"
+
+
+// ── WINDOWS ─────────────────────────────────────────────────────────────────
+// "niri msg pick-window" and a click tell the app-id of a window.
+
+//window-rule {
+//    match app-id="org.gnome.Calculator"
+//    open-floating true
+//}
+
+//window-rule {
+//    match app-id="mpv"
+//    opacity 1.0
+//    open-fullscreen true
+//}
+
+
+// ── VARIABLES FOR YOUR PROGRAMS ─────────────────────────────────────────────
+// Programs started from now on get them.
+
+//environment {
+//    EDITOR "nvim"
+//}

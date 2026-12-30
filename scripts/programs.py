@@ -2,12 +2,16 @@
 """Programs page of Settings: which program opens what, and what starts at login. Works in the user's own folders only.
   get                       both lists as JSON
   default <kind> <id>       id: name of the program's .desktop file
+  open <kind>               starts the default program; the shortcuts use this (milkyway open web)
   auto <id> on|off          switches an entry; those of the system are covered by one of our own
   add <id>                  starts a program at login
   remove <id>               takes out one that was added here
 """
 import json
 import os
+import shlex
+import shutil
+import subprocess
 import sys
 
 from gi.repository import Gio, GLib
@@ -18,6 +22,8 @@ except ImportError:
     DesktopAppInfo = Gio.DesktopAppInfo
 
 sys.dont_write_bytecode = True
+from lang import t
+
 CONFIG = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
 AUTO = os.path.join(CONFIG, "autostart")
 SYSTEM = [os.path.join(d, "autostart") for d in (os.environ.get("XDG_CONFIG_DIRS") or "/etc/xdg").split(":") if d]
@@ -32,6 +38,9 @@ KINDS = {
     "audio": ["audio/mpeg", "audio/flac", "audio/ogg", "audio/x-vorbis+ogg", "audio/x-opus+ogg", "audio/mp4", "audio/x-wav", "audio/aac"],
     "pdf": ["application/pdf"],
 }
+
+# and what comes before the command to run in it
+TERMINALS = {"ghostty": ["-e"], "kitty": [], "alacritty": ["-e"], "foot": [], "wezterm": ["start", "--"], "konsole": ["-e"], "ptyxis": ["--"], "gnome-terminal": ["--"], "xfce4-terminal": ["-x"], "xterm": ["-e"]}
 
 
 def defaults():
@@ -51,6 +60,21 @@ def set_default(kind, app_id):
     app = DesktopAppInfo.new(app_id)
     for m in KINDS[kind]:
         app.set_as_default_for_type(m)
+
+
+def start(kind):
+    """Becomes the default program of this kind, without a file to open"""
+    app = Gio.AppInfo.get_default_for_type(KINDS[kind][0], False)
+    if not app:
+        subprocess.run(["notify-send", "-a", "milkyway-shell", t("Nincs hozzá alapértelmezett program"), t("A Beállításokban, a Programok alatt választhatsz.")], check=False)
+        return
+    # %u and the like stand for the file, @@ is Flatpak's bracket around it
+    cmd = [w.replace("%%", "%") for w in shlex.split(app.get_commandline()) if not (len(w) == 2 and w[0] == "%" and w != "%%") and not w.startswith("@@")]
+    if app.get_boolean("Terminal"):
+        own = next((x for x in TERMINALS if shutil.which(x)), None)
+        if own:
+            cmd = [own, *TERMINALS[own], *cmd]
+    os.execvp(cmd[0], cmd)
 
 
 def load(path):
@@ -159,6 +183,8 @@ if __name__ == "__main__":
             print(json.dumps({"defaults": defaults(), "auto": autostart()}))
         elif a[:1] == ["default"] and len(a) == 3:
             set_default(a[1], a[2])
+        elif a[:1] == ["open"] and len(a) == 2:
+            start(a[1])
         elif a[:1] == ["auto"] and len(a) == 3:
             switch(a[1], a[2] == "on")
         elif a[:1] == ["add"] and len(a) == 2:

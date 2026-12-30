@@ -16,6 +16,7 @@ It speaks Hungarian and English. Private and unfinished: so far used on one Arch
 | `services/`, `scripts/` | what works in the background; Python and shell helpers |
 | `themes/` | colours for other programs, see its README |
 | `niri/` | the Niri configuration that goes with the shell |
+| `niri-user/` | what the user's own `user.kdl` starts out as, in both languages |
 | `install.sh`, `scripts/setup.py` | installer, update and removal |
 | `bin/milkyway` | starts the shell and calls its functions |
 | `dev/check.sh` | checks to run before a commit |
@@ -36,7 +37,8 @@ Then log out and choose Niri. The installer works in your home folder only. It n
 with the `pacman` command, and stops. Before anything changes it lists what it is going to do and asks.
 
 - Your `~/.config/niri` is put aside and replaced. Screen, keyboard and mouse settings are carried over; shortcuts and window rules aren't.
-- Shortcuts for programs you don't have are pointed at ones you do have (terminal, browser, file manager) or left out.
+- `~/.config/niri/user.kdl` is for you, see below.
+- Shortcuts for programs you don't have are pointed at ones you do have (the terminal) or left out; browser and file manager are the ones picked in Settings.
 - After another question GTK, Qt and terminal programs take the colours of the shell. What that means is in `themes/README.md`.
 
 | Command | What |
@@ -47,6 +49,22 @@ with the `pacman` command, and stops. Before anything changes it lists what it i
 | `milkyway remove` | puts everything back the way it was before installing |
 
 What was replaced is kept in `~/.local/state/milkyway-shell/setup/originals`.
+
+### Your own changes: `~/.config/niri/user.kdl`
+
+Shortcuts, startup programs, window rules: write them here instead of changing the files of the shell. It is read after those, so yours counts,
+and **no update ever touches it**. It comes with an explanation and examples to switch on, in Hungarian or English.
+
+```kdl
+binds {
+    Mod+G { spawn "gimp"; }                                  // a new shortcut
+    Mod+T { spawn "kitty"; }                                 // instead of the shell's
+    Mod+H hotkey-overlay-title=null { spawn "true"; }        // takes one away
+}
+```
+
+With a mistake in it Niri keeps the settings it had and the shell says which line is wrong. Screens, keyboard, mouse and default programs belong in
+Settings (Mod+I). Only game mode comes after this file.
 
 Worth knowing:
 

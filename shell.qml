@@ -195,7 +195,8 @@ ShellRoot {
     IdleWatch { gameMode: root.gaming }
     Component.onCompleted: Night.check()      // the timer and the saved state apply from the start
     NiriState { id: niri; onSwitched: output => { if (output === topBar.output) topBar.triggerWsPulse(); }
-                onLayoutSwitched: name => root.showHint("layout", "󰌌", Tr.t("Kiosztás"), name, true) }
+                onLayoutSwitched: name => root.showHint("layout", "󰌌", Tr.t("Kiosztás"), name, true)
+                onConfigFailed: Quickshell.execDetached(["python3", Quickshell.shellPath("scripts/niri_error.py")]) }
     NotifStore {
         id: notifs
         onWithdrawn: root.notifVisible = false

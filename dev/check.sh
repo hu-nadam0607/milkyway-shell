@@ -25,5 +25,14 @@ P
 [ -z "$hits" ] || fail "Python or translations" "$hits"
 for f in $(grep -rlE '^#!/bin/(ba)?sh' . --exclude-dir=.git); do bash -n "$f" || fail "$f"; done
 niri validate -c niri/config.kdl >/dev/null 2>&1 || fail "niri/config.kdl"
+# The user's file, as it is and with all of its examples switched on
+[ ! -e niri/user.kdl ] || fail "niri/user.kdl belongs in niri-user/, where updates don't look"
+try=$(mktemp -d)
+for f in niri-user/*.kdl; do
+    cp -r niri/. "$try"
+    cp "$f" "$try/user.kdl"; niri validate -c "$try/config.kdl" >/dev/null 2>&1 || fail "$f"
+    sed -E 's#^( *)//([^ /]|    |$)#\1\2#' "$f" > "$try/user.kdl"; hits=$(niri validate -c "$try/config.kdl" 2>&1) || fail "$f, examples" "$hits"
+done
+rm -r "$try"
 [ $bad = 0 ] && echo "All good."
 exit $bad

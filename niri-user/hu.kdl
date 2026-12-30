@@ -1,0 +1,77 @@
+// ┌──────────────────────────────────────────────────────────────────────────┐
+// │   EZ A FÁJL A TIÉD.   A milkyway-shell soha nem írja át, frissítéskor sem. │
+// └──────────────────────────────────────────────────────────────────────────┘
+//
+// Ide kerül minden, amit a Niriben másképp szeretnél: billentyűk, induló programok, ablakszabályok.
+// A shell fájljai után töltődik be, ezért ha valamiről mindkettő rendelkezik, a tiéd számít.
+// A mappa többi fájlja a shellé, és vele együtt változik; azokat inkább hagyd békén.
+//
+// HOGYAN HASZNÁLD
+//   A lenti példákat a sorok elején álló két perjel kapcsolja ki. Vedd ki a perjeleket a példa minden sorából,
+//   írd át ízlésed szerint, és mentsd el. Azonnal működik, nem kell újraindítani semmit.
+//
+// HA VALAMI HIBÁS
+//   A Niri ilyenkor megtartja az addigi beállításait, a shell pedig szól, melyik sorral van baj. Kijelentkezés
+//   előtt javítsd ki: hibás fájllal a Niri legközelebb a shell nélkül indul. Ellenőrzés terminálban:  niri validate
+//
+// NEM IDE, HANEM A BEÁLLÍTÁSOKBA VALÓ (Mod+I)
+//   Monitorok, billentyűzetkiosztás, egér, alapértelmezett programok, színek, átlátszóság, a shell animációi.
+//   Amit ide írsz, az a Beállításokat is felülbírálja, és úgy tűnne, mintha az ottani kapcsolók nem működnének.
+//
+// Minden, amit a Niri tud:  https://github.com/YaLTeR/niri/wiki
+
+
+// ── BILLENTYŰK ──────────────────────────────────────────────────────────────
+// A Mod a Windows billentyű. A Mod+F1 minden élő billentyűt felsorol, a tieidet is.
+// Mind a két kapcsos zárójel közé kerüljön: a Niri fájlonként egy „binds”-ot fogad el. Egy billentyű csak egyszer
+// szerepeljen benne. Ha a shell is használja, a tiéd lesz.
+
+binds {
+    // Billentyű egy programhoz; a title az, amit a Mod+F1 kiír
+    //Mod+G hotkey-overlay-title="Rajzolás" { spawn "gimp"; }
+
+    // Kapcsolókkal, mindegyik külön idézőjelben
+    //Mod+Shift+B { spawn "firefox" "--private-window"; }
+
+    // A Beállításokban választott program, bármelyik is az: web, files, mail, text, image, video, audio vagy pdf
+    //Mod+M { spawn "~/.local/bin/milkyway" "open" "mail"; }
+
+    // Másik terminál a shellé helyett
+    //Mod+T { spawn "kitty"; }
+
+    // Elvesz egy billentyűt a shelltől: nem csinál semmit, és a listában sincs benne
+    //Mod+H hotkey-overlay-title=null { spawn "true"; }
+
+    // Bármi, amit a shell tud; a „milkyway list” mindet kiírja
+    //Mod+Shift+D { spawn "~/.local/bin/milkyway" "toggleDnd"; }
+}
+
+
+// ── BELÉPÉSKOR INDULÓ PROGRAMOK ─────────────────────────────────────────────
+// Ami a programok menüjében is ott van, azt egyszerűbb a Beállításokban, a Programok alatt. Ez minden másra való.
+
+//spawn-at-startup "nextcloud" "--background"
+//spawn-sh-at-startup "sleep 5 && sajat-szkript"
+
+
+// ── ABLAKOK ─────────────────────────────────────────────────────────────────
+// Egy ablak app-id-jét a „niri msg pick-window” és egy kattintás árulja el.
+
+//window-rule {
+//    match app-id="org.gnome.Calculator"
+//    open-floating true
+//}
+
+//window-rule {
+//    match app-id="mpv"
+//    opacity 1.0
+//    open-fullscreen true
+//}
+
+
+// ── VÁLTOZÓK A PROGRAMJAIDNAK ───────────────────────────────────────────────
+// Az ezután indított programok kapják meg.
+
+//environment {
+//    EDITOR "nvim"
+//}

@@ -677,5 +677,10 @@
  "Kapszulák": "Capsules",
  "Színes perem és saját alap": "Coloured edge, ground of their own",
  "Süllyesztés": "Sunken",
- "Fény és árnyék, mélység": "Light and shadow, depth"
+ "Fény és árnyék, mélység": "Light and shadow, depth",
+ "Hiba a Niri beállításaiban": "A mistake in Niri's configuration",
+ "{0}, {1}. sor": "{0}, line {1}",
+ "Addig az előző beállítás marad érvényben.": "The previous settings stay in force until then.",
+ "Nincs hozzá alapértelmezett program": "No default program for this",
+ "A Beállításokban, a Programok alatt választhatsz.": "Pick one in Settings, under Programs."
 }

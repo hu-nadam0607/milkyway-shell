@@ -54,6 +54,12 @@ def nodes(text, a=0, b=None):
         start, opened = i + 1, None
 
 
+def included(text, node):
+    """The file an include names; "optional=true" may stand before it"""
+    m = re.search(r'"((?:\\.|[^"\\])*)"', text[node.start:node.end]) if node.word == "include" else None
+    return os.path.expanduser(m[1]) if m else None
+
+
 def follow(text, path):
     """The span of the block at the end of a path, or None"""
     a, b = 0, len(text)
