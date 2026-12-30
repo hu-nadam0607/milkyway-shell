@@ -14,7 +14,7 @@ PanelWindow {
     readonly property string tab: bar.settingsTab === "" ? "wifi" : bar.settingsTab
 
     // To add a page: a line here, its file next to this one, and its defaults in core/Prefs.qml
-    readonly property var order: ["wifi", "bt", "audio", "style", "bar", "motion", "notif", "night", "clock", "about"]
+    readonly property var order: ["wifi", "bt", "audio", "style", "bar", "motion", "notif", "night", "idle", "clock", "about"]
     readonly property var pages: ({
         wifi: { file: "SettingsWifi.qml", icon: "󰤨", title: Tr.t("Wi-Fi és hálózat"), desc: Tr.t("Hálózatok, rejtett és céges csatlakozás, VPN") },
         bt: { file: "SettingsBt.qml", icon: "󰂯", title: "Bluetooth", desc: Tr.t("Párosítás, csatlakozás, fájlküldés és -fogadás") },
@@ -24,6 +24,7 @@ PanelWindow {
         motion: { file: "SettingsMotion.qml", icon: "󰓅", title: Tr.t("Animációk"), desc: Tr.t("Tempó, rugalmasság, átmenetek") },
         notif: { file: "SettingsNotif.qml", icon: "󰂚", title: Tr.t("Értesítések"), desc: Tr.t("Ne zavarjanak, időzítés, képernyőzár") },
         night: { file: "SettingsNight.qml", icon: "󰖔", title: "Night Shift", desc: Tr.t("Melegebb képernyőszínek éjszakára") },
+        idle: { file: "SettingsIdle.qml", icon: "󰒲", title: Tr.t("Tétlenség"), desc: Tr.t("Elsötétítés, zárolás, kijelző kikapcsolása") },
         clock: { file: "SettingsClock.qml", icon: "󰥔", title: Tr.t("Óra és időjárás"), desc: Tr.t("Dátum és település") },
         about: { file: "SettingsAbout.qml", icon: "󰋽", title: "About", desc: Tr.t("Rendszer és verziók") }
     })
@@ -51,9 +52,9 @@ PanelWindow {
 
     // --- Shape: widens first while it comes down, then flows back into the bar ---
     readonly property real targetW: 920
-    readonly property real navRow: 52
+    readonly property real navRow: Math.min(52, (maxH - 120) / order.length)
     property real contentH: 340               // height of the current page
-    readonly property real maxH: Math.min(660, bar.scrH - 150)
+    readonly property real maxH: Math.min(700, bar.scrH - 130)
     readonly property real targetH: Math.min(maxH, Math.max(120 + navRow * order.length, 96 + contentH))
     Morph { id: openM; to: win.open ? 1 : 0; response: to > 0 ? 0.52 : 0.38; damping: to > 0 ? 0.82 : 1.0 }
     Morph { id: wideM; to: win.open ? 1 : 0; response: to > 0 ? 0.40 : 0.44; damping: to > 0 ? 0.88 : 1.0 }

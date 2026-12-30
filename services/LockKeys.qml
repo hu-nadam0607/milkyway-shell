@@ -6,6 +6,7 @@ import Quickshell.Io
 Scope {
     id: lk
     property bool enabled: true
+    readonly property bool caps: last !== null && last[0]
     signal switched(string key, bool on)
 
     property var last: null              // null until the first look, which isn't news

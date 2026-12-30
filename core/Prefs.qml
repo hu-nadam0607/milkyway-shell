@@ -15,6 +15,7 @@ Singleton {
         motion: { tempo: 100, bounce: 100, spinPace: 1, wsPulse: true, wpMs: 1500 },
         notif: { dnd: false, notifSecs: 5, osd: true, osdMs: 1600, hintKeys: true, hintAudio: true, lockContent: true },
         night: { nightK: 4500, nightAuto: false, nightFrom: 1260, nightTo: 420 },
+        idle: { idleOn: false, idleDim: 5, idleLock: 10, idleOff: 15, idleMedia: true, idleFull: true },
         clock: { clockDate: false, city: "Budapest", lat: 47.4979, lon: 19.0402 }
     })
     // Scales every spring: 1 at 100% tempo
@@ -79,6 +80,12 @@ Singleton {
             property int nightFrom: 1260        // minutes since midnight
             property int nightTo: 420
             property string nightMark: ""       // the last scheduled switch that was carried out
+            property bool idleOn: false         // nothing happens by itself until the user wants it
+            property int idleDim: 5             // minutes, 0: never
+            property int idleLock: 10
+            property int idleOff: 15
+            property bool idleMedia: true
+            property bool idleFull: true
             property bool welcome: true         // greet at every login
             property bool clockDate: false
             property string city: "Budapest"

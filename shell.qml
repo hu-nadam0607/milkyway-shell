@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Mpris
 import Quickshell.Services.Pipewire
+import qs.auth
 import qs.bar
 import qs.core
 import qs.lock
@@ -164,13 +165,16 @@ ShellRoot {
         }
     }
     LockKeys {
-        enabled: Prefs.o.hintKeys
-        onSwitched: (key, on) => root.showHint(key, key === "caps" ? "󰪛" : "󰎠", key === "caps" ? "Caps Lock" : "Num Lock", on ? Tr.t("Be") : Tr.t("Ki"), on)
+        id: lockKeys
+        enabled: Prefs.o.hintKeys || authAgent.active
+        onSwitched: (key, on) => { if (Prefs.o.hintKeys && !authAgent.active) root.showHint(key, key === "caps" ? "󰪛" : "󰎠", key === "caps" ? "Caps Lock" : "Num Lock", on ? Tr.t("Be") : Tr.t("Ki"), on); }
     }
     AudioWatch { onSwitched: (kind, name, icon) => { if (Prefs.o.hintAudio) root.showHint(kind, icon, kind === "out" ? Tr.t("Kimenet") : Tr.t("Bemenet"), name, true); } }
+    readonly property bool gaming: gameMode.active
     GameMode { id: gameMode; onSwitched: on => root.showHint("game", "󰊗", Tr.t("Játékmód"), on ? Tr.t("Be") : Tr.t("Ki"), on) }
 
     // --- Services ---
+    IdleWatch { gameMode: root.gaming }
     Component.onCompleted: Night.check()      // the timer and the saved state apply from the start
     NiriState { id: niri; onSwitched: topBar.triggerWsPulse() }
     NotifStore {
@@ -294,6 +298,13 @@ ShellRoot {
         id: welcome
         bar: topBar
         onOpening: { root.closeOthers("welcome"); root.expanded = false; topBar.activePopup = ""; }
+    }
+
+    AuthAgent {
+        id: authAgent
+        bar: topBar
+        caps: lockKeys.caps
+        onOpening: { root.closeOthers(""); root.expanded = false; root.notifVisible = false; root.volumeOsdVisible = false; root.hintVisible = false; topBar.activePopup = ""; }
     }
 
     LockReveal { id: lockReveal; bar: topBar }

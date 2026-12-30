@@ -20,6 +20,7 @@ Item {
         case "motion": return Tr.t("Tempó ") + Prefs.o.tempo + "%";
         case "notif": return Prefs.o.dnd ? Tr.t("Némítva") : Tr.t("Bekapcsolva");
         case "night": return Night.on ? Tr.t("Bekapcsolva") : (Prefs.o.nightAuto ? Tr.t("Időzítve") : Tr.t("Kikapcsolva"));
+        case "idle": return Prefs.o.idleOn ? Tr.t("Bekapcsolva") : Tr.t("Kikapcsolva");
         case "clock": return Prefs.o.city;
         }
         return Tr.t("Rendszer és verziók");
