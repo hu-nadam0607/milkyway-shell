@@ -28,6 +28,14 @@ The whole video, a minute and twenty seconds in 1080p with sound: [download it](
 too), quick switches, power menu, lock screen, idle handling, administrator password prompt (polkit), a list of all shortcuts, and settings for
 network, Bluetooth, sound, screens, keyboard, mouse, colours and default programs. It speaks English and Hungarian.
 
+## Wallpapers
+
+Three come with the shell, in 2560x1080. **They are AI-generated:** Claude, an AI model by Anthropic, wrote the code that draws them.
+
+| Galaxy | Rings | Lake |
+|---|---|---|
+| ![Galaxy](wallpapers/milkyway-galaxy.jpg) | ![Rings](wallpapers/milkyway-rings.jpg) | ![Lake](wallpapers/milkyway-lake.jpg) |
+
 ## What it runs on
 
 **Arch Linux and systems based on it only**, such as EndeavourOS, CachyOS or Manjaro. The installer refuses anything else.
@@ -159,7 +167,7 @@ Needs `niri`, `quickshell` 0.3, `python`, `python-pillow`, `python-gobject`, `ne
 | `niri-beside/` | the same for next to a configuration of your own |
 | `install.sh`, `uninstall.sh`, `scripts/setup.py` | installer, update and removal |
 | `lang/` | Hungarian translation |
-| `wallpapers/`, `assets/readme/` | three pictures to start with; pictures and video for this page |
+| `wallpapers/`, `assets/readme/` | three AI-generated wallpapers to start with; pictures and video for this page |
 | `bin/milkyway` | starts the shell and calls its functions |
 | `dev/check.sh` | checks to run before a commit |
 
@@ -170,4 +178,4 @@ Nothing personal is stored in this folder. Settings live in `~/.config/milkyway-
 [GPL-3.0-or-later](LICENSE), © 2026 hu-nadam0607. It comes without any warranty.
 
 The signs on the folder icons (`themes/icons/glyphs.json`) are from [Material Design Icons](https://pictogrammers.com/library/mdi/), Apache License 2.0
-([text](themes/icons/LICENSE-glyphs)). Weather data by [Open-Meteo](https://open-meteo.com) (CC BY 4.0). The wallpapers, in `wallpapers/` and in the pictures, and the music of the video were made for this project.
+([text](themes/icons/LICENSE-glyphs)). Weather data by [Open-Meteo](https://open-meteo.com) (CC BY 4.0). The wallpapers in `wallpapers/` are AI-generated (see [above](#wallpapers)). Those in the pictures and the music of the video were made for this project.

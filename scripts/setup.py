@@ -567,7 +567,7 @@ def wallpaper():
         os.makedirs(folder, exist_ok=True)
         for path in glob.glob(os.path.join(ROOT, "wallpapers/*.jpg")):
             shutil.copy(path, folder)
-    nice = os.path.join(folder, "milkyway-nebula.jpg")
+    nice = os.path.join(folder, "milkyway-galaxy.jpg")
     if found := pictures():
         write(chosen, nice if nice in found else found[0])
 
