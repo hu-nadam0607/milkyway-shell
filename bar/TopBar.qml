@@ -97,7 +97,7 @@ PanelWindow {
     property real easedOpacity: Theme.glassNow
     Behavior on easedOpacity { NumberAnimation { duration: Theme.ms(240); easing.type: Easing.OutCubic } }
     readonly property color frameColor: Theme.glass(bar.frameA)
-    readonly property string frameFillCss: bar.cssRgba(bar.frameColor, bar.frameA.toFixed(3))
+    readonly property string frameFillCss: bar.cssRgba(bar.frameColor, bar.frameColor.a.toFixed(3))
     readonly property real frameBorderW: 1
     readonly property real frameBorderHalf: frameBorderW / 2
     readonly property color frameBorderColor: Qt.rgba(1 - Theme.day, 1 - Theme.day, 1 - Theme.day, 0.03 + 0.03 * Theme.day)

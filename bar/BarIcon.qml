@@ -1,4 +1,5 @@
 import QtQuick
+import qs.components
 import qs.core
 
 // A bar icon (with an optional label) whose panel opens on hover
@@ -24,12 +25,11 @@ Item {
     }
     Row {
         id: row
-        anchors.centerIn: parent
+        height: parent.height
+        anchors.horizontalCenter: parent.horizontalCenter
         spacing: 5
-        Text {
-            anchors.verticalCenter: parent.verticalCenter
+        Glyph {
             text: bi.icon
-            font.family: Theme.fontMono; font.pixelSize: Theme.fsIconL
             color: bi.open || bi.lit ? bi.bar.accentColor : (zone.containsMouse ? Theme.c("#FFFFFF") : Theme.c("#A0AAB5"))
             Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
         }

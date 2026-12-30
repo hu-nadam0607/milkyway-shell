@@ -1,4 +1,5 @@
 import QtQuick
+import qs.components
 import qs.core
 
 Item {
@@ -17,10 +18,9 @@ Item {
         Behavior on color { ColorAnimation { duration: Theme.ms(150) } }
         Behavior on border.color { ColorAnimation { duration: Theme.ms(150) } }
     }
-    Text {
-        anchors.centerIn: parent
+    Glyph {
+        anchors.horizontalCenter: parent.horizontalCenter
         text: "󰐥"
-        font.family: Theme.fontMono; font.pixelSize: Theme.fsIconL
         color: pb.bar.powerMenuOpen ? Theme.c("#FF6B7A") : (pb.hovered ? Theme.c("#FFFFFF") : Theme.c("#E6F4FF"))
         Behavior on color { ColorAnimation { duration: Theme.ms(150) } }
     }

@@ -1,4 +1,5 @@
 import QtQuick
+import qs.components
 import qs.core
 
 // One background app in the tray. Hover opens its menu, left click brings up its window,
@@ -31,7 +32,7 @@ Item {
         asynchronous: true
         visible: status === Image.Ready
     }
-    Text { anchors.centerIn: parent; visible: !img.visible; text: "󰀻"; font.family: Theme.fontMono; font.pixelSize: Theme.fsIconL; color: Theme.c("#A0AAB5") }
+    Glyph { anchors.horizontalCenter: parent.horizontalCenter; visible: !img.visible; text: "󰀻"; color: Theme.c("#A0AAB5") }
 
     MouseArea {
         anchors.fill: zone

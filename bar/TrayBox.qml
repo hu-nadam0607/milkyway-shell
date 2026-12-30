@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell.Services.SystemTray
+import qs.components
 import qs.core
 
 // Collapsed tray: a single symbol at rest, with the icons of background apps sliding out from under it on hover.
@@ -67,12 +68,11 @@ Item {
         anchors.right: parent.right
         width: 28; height: 28
         Rectangle { anchors.fill: parent; anchors.margins: 2; radius: height / 2; color: Theme.c("#18FFFFFF"); opacity: Math.min(1, tb.p) }
-        Text {
-            anchors.centerIn: parent
+        Glyph {
+            anchors.horizontalCenter: parent.horizontalCenter
             text: "󰀘"
-            font.family: Theme.fontMono; font.pixelSize: Theme.fsIconL
             color: tb.greeting ? tb.bar.accentColor : tb.attention ? tb.bar.accent2Color : (tb.open ? tb.bar.accentColor : Theme.c("#A0AAB5"))
-            rotation: tb.p * 180 + tb.turn
+            turn: tb.p * 180 + tb.turn
             Behavior on color { ColorAnimation { duration: Theme.ms(260) } }
         }
         Rectangle { visible: tb.attention && !tb.open; x: 20; y: 4; width: 6; height: 6; radius: 3; color: tb.bar.accent2Color }

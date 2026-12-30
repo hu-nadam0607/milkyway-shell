@@ -21,10 +21,10 @@ Item {
             spacing: 6
             opacity: ml.bar.playing ? 1 : 0.55
             Behavior on opacity { NumberAnimation { duration: Theme.ms(200) } }
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
+            Glyph {
                 text: ml.bar.playing ? "󰎆" : "󰏤"
-                font.family: Theme.fontMono; font.pixelSize: Theme.fsIcon; color: ml.bar.accent2Color
+                width: Theme.fsIcon; horizontalAlignment: Text.AlignHCenter      // the note and the pause sign differ in width
+                font.pixelSize: Theme.fsIcon; color: ml.bar.accent2Color
             }
             Marquee {
                 id: marquee

@@ -1,4 +1,5 @@
 import QtQuick
+import qs.components
 import qs.core
 
 // Now playing, tray, connections, volume and the power button
@@ -16,10 +17,9 @@ Row {
     MediaLabel { id: media; visible: rs.bar.mediaShown && Prefs.o.barMedia; bar: rs.bar; anchors.verticalCenter: parent.verticalCenter }
 
     // Do not disturb; a click lifts it
-    Text {
+    Glyph {
         visible: Prefs.o.dnd
-        anchors.verticalCenter: parent.verticalCenter
-        text: "󰂛"; font.family: Theme.fontMono; font.pixelSize: Theme.fsIconL; color: rs.bar.accent2Color
+        text: "󰂛"; color: rs.bar.accent2Color
         TapHandler { onTapped: Prefs.o.dnd = false }
         HoverHandler { cursorShape: Qt.PointingHandCursor }
     }
@@ -57,7 +57,7 @@ Row {
                 lit: !(audio && audio.muted)
                 label: !audio ? "--%" : (audio.muted ? "MUTE" : Math.round(audio.volume * 100) + "%")
             }
-            Rectangle { width: 1; height: 15; color: Theme.c("#22FFFFFF"); anchors.verticalCenter: parent.verticalCenter }
+            Rectangle { width: 1; height: 16; color: Theme.c("#22FFFFFF"); anchors.verticalCenter: parent.verticalCenter }
             PowerButton { id: power; bar: rs.bar }
         }
     }
