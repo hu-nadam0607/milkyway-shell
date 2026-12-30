@@ -27,7 +27,7 @@ def get_terminal():
     for t in ("ghostty", "kitty", "alacritty", "wezterm", "foot"):
         if shutil.which(t):
             return t.capitalize()
-    return os.environ.get("TERMINAL", tr("Ismeretlen"))
+    return os.environ.get("TERMINAL", tr("Unknown"))
 
 PREV = {}
 
@@ -152,7 +152,7 @@ def get_disks():
 def cpu_static():
     info = read("/proc/cpuinfo")
     m = re.search(r"model name\s*:\s*(.+)", info)
-    name = re.sub(r"\((R|TM)\)|\bCPU\b|@.*|\d+-Core Processor", "", m.group(1)) if m else tr("Processzor")
+    name = re.sub(r"\((R|TM)\)|\bCPU\b|@.*|\d+-Core Processor", "", m.group(1)) if m else tr("Processor")
     return " ".join(name.split()), os.cpu_count() or 0
 
 def ram_static():

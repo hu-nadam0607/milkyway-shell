@@ -15,11 +15,33 @@ for f in glob.glob("**/*.py", recursive=True) + ["fastfetch/milkyway-fetch"]:
         ast.parse(open(f, encoding="utf-8").read())
     except SyntaxError as e:
         print(f, e)
-en = json.load(open("lang/en.json", encoding="utf-8"))
+known = json.load(open("lang/hu.json", encoding="utf-8"))
+used = set()
 for f in glob.glob("**/*.qml", recursive=True):
     for s in re.findall(r'Tr\.[tf]\("((?:[^"\\]|\\.)*)"', open(f, encoding="utf-8").read()):
-        if s.replace('\\"', '"').replace("\\n", "\n") not in en:
-            print(f"{f}: no English for: {s}")
+        used.add(s := s.replace('\\"', '"').replace("\\n", "\n"))
+        if s not in known:
+            print(f"{f}: no Hungarian for: {s}")
+python = "".join(open(f, encoding="utf-8").read() for f in glob.glob("scripts/**/*.py", recursive=True) if not f.endswith("setup.py"))
+for s in re.findall(r'\b(?:t|tr)\("((?:[^"\\]|\\.)*)"', python):
+    if s.replace("\\n", "\n") not in known:
+        print(f"scripts: no Hungarian for: {s}")
+# The installer has a dictionary of its own; every text has to take as many values as the English one
+words, seen = json.load(open("lang/hu-setup.json", encoding="utf-8")), set()
+code = ast.parse(open("scripts/setup.py", encoding="utf-8").read())
+for n in ast.walk(code):
+    if isinstance(n, ast.Call) and getattr(n.func, "id", "") in ("say", "stop", "ask", "tr") and n.args and isinstance(n.args[0], ast.Constant):
+        seen.add(n.args[0].value)
+    elif isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "NICE":
+        seen |= {t.elts[3].value for t in n.value.elts}
+for s in seen ^ set(words):
+    print("installer, only on one side:", repr(s))
+for s, h in words.items():
+    if s.count("%s") != h.count("%s"):
+        print("installer, %s missing:", repr(s))
+for s in known:
+    if s not in used and f'"{s}"' not in python and f"'{s}'" not in python:
+        print(f"lang/hu.json: nobody says: {s}")
 P
 )
 [ -z "$hits" ] || fail "Python or translations" "$hits"
@@ -33,6 +55,11 @@ for f in niri-user/*.kdl; do
     cp "$f" "$try/user.kdl"; niri validate -c "$try/config.kdl" >/dev/null 2>&1 || fail "$f"
     sed -E 's#^( *)//([^ /]|    |$)#\1\2#' "$f" > "$try/user.kdl"; hits=$(niri validate -c "$try/config.kdl" 2>&1) || fail "$f, examples" "$hits"
 done
+# The part that goes next to somebody else's configuration
+rm -r "$try"; mkdir -p "$try/milkyway"
+python3 -c 'import sys; sys.dont_write_bytecode = True; sys.path.insert(0, "scripts"); import setup; setup.tree(True, sys.argv[1])' "$try/milkyway"
+printf 'include "milkyway/top.kdl"\nbinds { Mod+Space { spawn "x"; }\n}\ninclude "milkyway/bottom.kdl"\n' > "$try/config.kdl"
+hits=$(niri validate -c "$try/config.kdl" 2>&1) || fail "niri-beside/" "$hits"
 rm -r "$try"
 [ $bad = 0 ] && echo "All good."
 exit $bad

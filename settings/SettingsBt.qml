@@ -15,11 +15,11 @@ Column {
     SetRow {
         bar: pg.bar; on: pg.bar.bt.visibleOn; icon: "󰂯"
         title: pg.d.adapterAlias || "Bluetooth"
-        sub: pg.d.noController ? Tr.t("Nem található vezérlő") : (pg.bar.bt.visibleOn ? Tr.t("Most más eszközök is látják, és fájlt is fogad") : (pg.d.powered ? Tr.t("Látható és fogad: párosítás vagy fájlküldés telefonról") : Tr.t("Kikapcsolva")))
+        sub: pg.d.noController ? Tr.t("No adapter found") : (pg.bar.bt.visibleOn ? Tr.t("Other devices can see it now, and it accepts files") : (pg.d.powered ? Tr.t("Visible and receiving: pair or send files from a phone") : Tr.t("Switched off")))
         Toggle { visible: Boolean(pg.d.powered); bar: pg.bar; on: pg.bar.bt.visibleOn; onToggled: pg.bar.bt.setVisible(!pg.bar.bt.visibleOn) }
     }
     Repeater {
-        model: pg.d.powered ? [[Tr.t("Csatlakozva"), "connected"], [Tr.t("Párosított eszközök"), "paired"], [Tr.t("Talált eszközök"), "available"]] : []
+        model: pg.d.powered ? [[Tr.t("Connected"), "connected"], [Tr.t("Paired devices"), "paired"], [Tr.t("Devices found"), "available"]] : []
         Column {
             id: sec
             required property var modelData
@@ -40,22 +40,22 @@ Column {
                     on: sec.kind === "connected"
                     icon: pg.bar.bt.glyph(modelData.icon)
                     title: modelData.name
-                    sub: modelData.mac + (pct >= 0 ? Tr.t("  •  Akkumulátor: ") + pct + "%" : "")
-                    PillButton { visible: sec.kind !== "available" && Boolean(row.modelData.canSend); bar: pg.bar; text: Tr.t("Fájl küldése"); onClicked: { pg.bar.bt.sendFile(row.modelData.mac); pg.bar.closeSettingsRequested(); } }
-                    PillButton { visible: sec.kind !== "available"; bar: pg.bar; text: Tr.t("Töröl"); onClicked: pg.win.sys.run(["bt-remove", row.modelData.mac], Tr.t("Eltávolítva: ") + row.modelData.name) }
+                    sub: modelData.mac + (pct >= 0 ? Tr.t("  •  Battery: ") + pct + "%" : "")
+                    PillButton { visible: sec.kind !== "available" && Boolean(row.modelData.canSend); bar: pg.bar; text: Tr.t("Send file"); onClicked: { pg.bar.bt.sendFile(row.modelData.mac); pg.bar.closeSettingsRequested(); } }
+                    PillButton { visible: sec.kind !== "available"; bar: pg.bar; text: Tr.t("Remove"); onClicked: pg.win.sys.run(["bt-remove", row.modelData.mac], Tr.t("Removed: ") + row.modelData.name) }
                     PillButton {
                         bar: pg.bar; lit: sec.kind !== "connected"
-                        text: row.on ? Tr.t("Leválasztás") : (sec.kind === "paired" ? Tr.t("Csatlakoztatás") : Tr.t("Párosítás"))
+                        text: row.on ? Tr.t("Disconnect") : (sec.kind === "paired" ? Tr.t("Connect") : Tr.t("Pair"))
                         onClicked: {
                             const d = row.modelData;
-                            if (row.on) pg.win.sys.run(["bt-disconnect", d.mac], Tr.t("Leválasztva: ") + d.name);
-                            else if (sec.kind === "paired") pg.win.sys.run(["bt-connect", d.mac], Tr.t("Csatlakoztatás: ") + d.name);
-                            else if (!pg.bar.bt.pairing) { pg.bar.bt.pair(d.mac); pg.win.sys.say(Tr.t("Párosítás: ") + d.name); }
+                            if (row.on) pg.win.sys.run(["bt-disconnect", d.mac], Tr.t("Disconnected: ") + d.name);
+                            else if (sec.kind === "paired") pg.win.sys.run(["bt-connect", d.mac], Tr.t("Connecting: ") + d.name);
+                            else if (!pg.bar.bt.pairing) { pg.bar.bt.pair(d.mac); pg.win.sys.say(Tr.t("Pairing: ") + d.name); }
                         }
                     }
                 }
             }
-            Text { font.family: Theme.fontText; visible: sec.kind === "available" && sec.list.length === 0; text: pg.win.sys.scanning ? Tr.t("Keresés folyamatban…") : Tr.t("Új eszközhöz nyomj a Keresésre."); color: Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText }
+            Text { font.family: Theme.fontText; visible: sec.kind === "available" && sec.list.length === 0; text: pg.win.sys.scanning ? Tr.t("Searching…") : Tr.t("Press Search to find a new device."); color: Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText }
         }
     }
 }

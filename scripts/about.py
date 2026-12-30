@@ -24,28 +24,28 @@ def niri():
 
 def quickshell():
     m = re.search(r"(\d[\d.]*)\D+revision (\w{7})", out("quickshell", "--version"))
-    return "%s (%s)" % m.groups() if m else tr("Ismeretlen")
+    return "%s (%s)" % m.groups() if m else tr("Unknown")
 
 
 def qt():
     v = [m.group(1) for m in (re.search(r"\.so\.(6\.\d+\.\d+)$", p) for p in glob.glob("/usr/lib*/libQt6Core.so.6.*")) if m]
-    return v[0] if v else tr("Ismeretlen")
+    return v[0] if v else tr("Unknown")
 
 
 def rss():
     m = re.search(r"^Rss:\s+(\d+)", st.read("/proc/%d/smaps_rollup" % os.getppid()), re.M)
-    return "%d MB" % (int(m.group(1)) // 1024) if m else tr("Ismeretlen")
+    return "%d MB" % (int(m.group(1)) // 1024) if m else tr("Unknown")
 
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 last = max(os.path.getmtime(f) for f in glob.glob(root + "/*.qml"))
 cpu, threads = st.cpu_static()
 ram = st.ram_static()
-gpu = st.GPU["name"] if st.GPU else tr("Ismeretlen")
-rows = [(0xF08C7, tr("Operációs rendszer"), st.get_os()), (0xF033D, "Kernel", "Linux " + os.uname().release),
-        (0xF056E, tr("Ablakkezelő (WM)"), niri()), (0xF0018, "Desktop-shell", "milkyway-shell"),
+gpu = st.GPU["name"] if st.GPU else tr("Unknown")
+rows = [(0xF08C7, tr("Operating system"), st.get_os()), (0xF033D, "Kernel", "Linux " + os.uname().release),
+        (0xF056E, tr("Window manager"), niri()), (0xF0018, "Desktop-shell", "milkyway-shell"),
         (0xF0328, "Quickshell", quickshell()), (0xF0169, "Qt", qt()),
-        (0xF0EE0, tr("Processzor"), cpu), (0xF08AE, tr("Videokártya"), gpu),
-        (0xF035B, " • ".join(x for x in (tr("Memória"), ram[1]) if x), ram[0] or tr("Ismeretlen")), (0xF029A, tr("A shell memóriája most"), rss())]
+        (0xF0EE0, tr("Processor"), cpu), (0xF08AE, tr("Graphics card"), gpu),
+        (0xF035B, " • ".join(x for x in (tr("Memory"), ram[1]) if x), ram[0] or tr("Unknown")), (0xF029A, tr("The shell's memory now"), rss())]
 print(json.dumps({"last": last,
                   "rows": [dict(icon=i, label=l, value=v) for i, l, v in rows]}, ensure_ascii=False))

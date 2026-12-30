@@ -25,8 +25,8 @@ Item {
         readonly property bool radio: body.tab === "wifi" || body.tab === "bt"
         anchors.right: parent.right
         height: 38; spacing: 10
-        PillButton { visible: Prefs.changed(body.tab); anchors.verticalCenter: parent.verticalCenter; bar: body.win.bar; text: Tr.t("Alaphelyzet"); onClicked: Prefs.reset(body.tab) }
-        PillButton { visible: buttons.radio; anchors.verticalCenter: parent.verticalCenter; bar: body.win.bar; lit: body.sys.scanning; text: body.sys.scanning ? Tr.t("Keresés…") : Tr.t("Keresés"); onClicked: body.sys.scan() }
+        PillButton { visible: Prefs.changed(body.tab); anchors.verticalCenter: parent.verticalCenter; bar: body.win.bar; text: Tr.t("Reset"); onClicked: Prefs.reset(body.tab) }
+        PillButton { visible: buttons.radio; anchors.verticalCenter: parent.verticalCenter; bar: body.win.bar; lit: body.sys.scanning; text: body.sys.scanning ? Tr.t("Searching…") : Tr.t("Search"); onClicked: body.sys.scan() }
         Toggle { visible: buttons.radio; anchors.verticalCenter: parent.verticalCenter; bar: body.win.bar; on: Boolean(body.tab === "wifi" ? body.sys.wifi.enabled : body.sys.bt.powered); onToggled: body.sys.run([body.tab + "-toggle"]) }
         PillButton { anchors.verticalCenter: parent.verticalCenter; bar: body.win.bar; text: "✕"; onClicked: body.win.bar.closeSettingsRequested() }
     }

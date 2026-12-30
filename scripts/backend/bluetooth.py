@@ -14,7 +14,7 @@ def bt_info(do_scan=False):
     bus = "--user" if os.environ.get("MILKYWAY_BT_TEST") else "--system"
     rc, out, err = run(["busctl", bus, "--json=short", "call", "org.bluez", "/", "org.freedesktop.DBus.ObjectManager", "GetManagedObjects"])
     if rc != 0:
-        return dict(empty, ok=False, noController=True, error=tr("A Bluetooth-szolgáltatás nem fut."))
+        return dict(empty, ok=False, noController=True, error=tr("The Bluetooth service is not running."))
     objs = [{i: {k: v["data"] for k, v in p.items()} for i, p in o.items()} for o in json.loads(out)["data"][0].values()]
     ad = next((o["org.bluez.Adapter1"] for o in objs if "org.bluez.Adapter1" in o), None)
     if ad is None:
@@ -37,7 +37,7 @@ def bt_connect(mac):
     rc, out, err = run(["bluetoothctl", "connect", mac], timeout=14)
     if rc == 0 or "Connection successful" in (out + err):
         return {"ok": True}
-    return {"ok": False, "error": (err or out or tr("Kapcsolódási hiba.")).strip()}
+    return {"ok": False, "error": (err or out or tr("Connection error.")).strip()}
 
 
 def toggle_power():

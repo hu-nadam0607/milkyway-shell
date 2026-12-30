@@ -18,7 +18,7 @@ Scope {
         password = pw;
         message = "";
         busy = true;
-        if (!pam.start()) fail(Tr.t("A jelszó-ellenőrzés nem indult el"));
+        if (!pam.start()) fail(Tr.t("Password check could not start"));
     }
 
     function fail(m) {
@@ -40,8 +40,8 @@ Scope {
                 auth.busy = false;
                 auth.password = "";
                 auth.unlocked();
-            } else if (result === PamResult.MaxTries) auth.fail(Tr.t("Túl sok próbálkozás, várj egy kicsit"));
-            else auth.fail(auth.message !== "" ? auth.message : Tr.t("Hibás jelszó"));
+            } else if (result === PamResult.MaxTries) auth.fail(Tr.t("Too many attempts, wait a moment"));
+            else auth.fail(auth.message !== "" ? auth.message : Tr.t("Wrong password"));
         }
     }
 }

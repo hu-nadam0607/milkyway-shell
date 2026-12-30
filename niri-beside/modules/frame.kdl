@@ -1,0 +1,14 @@
+layout {
+    // Room for the shell's bar and frame
+    struts {
+        left 8
+        right 8
+        top 36
+        bottom 8
+    }
+
+    // The shell keeps it in step with the wallpaper
+    focus-ring {
+        active-color "#3A5ECCC0"
+    }
+}

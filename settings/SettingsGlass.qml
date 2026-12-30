@@ -10,8 +10,8 @@ Column {
 
     Repeater {
         model: [
-            { blur: false, icon: "󰗌", title: Tr.t("Átlátszóság"), desc: Tr.t("0% = teljesen fedő, 80% = legáttetszőbb") },
-            { blur: true, icon: "󰂵", title: Tr.t("Blur erőssége"), desc: Tr.t("0% = éles háttér, 100% = legerősebb elmosás") }
+            { blur: false, icon: "󰗌", title: Tr.t("Transparency"), desc: Tr.t("0% = solid, 80% = most transparent") },
+            { blur: true, icon: "󰂵", title: Tr.t("Blur strength"), desc: Tr.t("0% = sharp background, 100% = strongest blur") }
         ]
         SetRow {
             id: row
@@ -29,11 +29,11 @@ Column {
             Text { font.family: Theme.fontText; width: 38; anchors.verticalCenter: parent.verticalCenter; horizontalAlignment: Text.AlignRight; text: row.pct + "%"; color: Theme.c("#C6D3E2"); font.pixelSize: Theme.fsText }
         }
     }
-    SetSlider { bar: pg.bar; key: "shadow"; step: 5; icon: "󰘷"; title: Tr.t("Árnyék"); sub: Tr.t("A keret és a panelek körül; 0% = nincs") }
+    SetSlider { bar: pg.bar; key: "shadow"; step: 5; icon: "󰘷"; title: Tr.t("Shadow"); sub: Tr.t("Around the frame and the panels; 0% = none") }
     Text {
         font.family: Theme.fontText
         width: parent.width; wrapMode: Text.WordWrap
-        text: Tr.t("A sáv, a keret, az Island, a menük és ez a panel is ezt használja. Az átlátszóságot az alkalmazásablakok is követik; náluk a blur csak be- és kikapcsol.")
+        text: Tr.t("Used by the bar, the frame, the Island, the menus and this panel. Application windows follow the transparency too; their blur only switches on and off.")
         color: Theme.c("#8FA2B8"); font.pixelSize: Theme.fsText
     }
 }

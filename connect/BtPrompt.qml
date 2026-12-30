@@ -32,11 +32,11 @@ Column {
                 color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold; textFormat: Text.PlainText
                 text: {
                     const q = bp.q, s = bp.a.show;
-                    if (q === null) return s === null ? "" : Tr.t("Írd be ezt a kódot itt: ") + s.device;
-                    return q.kind === "confirm" ? Tr.t("Ugyanez a kód látszik itt: ") + q.device + "?"
-                        : q.kind === "authorize" ? Tr.t("Csatlakozhat ez az eszköz: ") + q.device + "?"
-                        : q.kind === "file" ? q.device + Tr.t(" fájlt küld: ") + q.file + (q.size > 0 ? " (" + (q.size / 1048576).toFixed(1) + " MB)" : "")
-                        : Tr.t("Írd be a kódot, amit ez az eszköz kér: ") + q.device;
+                    if (q === null) return s === null ? "" : Tr.t("Type this code on: ") + s.device;
+                    return q.kind === "confirm" ? Tr.t("Is this code also shown on: ") + q.device + "?"
+                        : q.kind === "authorize" ? Tr.t("Allow this device to connect: ") + q.device + "?"
+                        : q.kind === "file" ? q.device + Tr.t(" is sending a file: ") + q.file + (q.size > 0 ? " (" + (q.size / 1048576).toFixed(1) + " MB)" : "")
+                        : Tr.t("Enter the code requested by: ") + q.device;
                 }
             }
             Text {
@@ -64,15 +64,15 @@ Column {
                 visible: bp.q !== null
                 anchors.right: parent.right
                 spacing: 8
-                PillButton { bar: bp.bar; text: bp.q !== null && bp.q.kind === "confirm" ? Tr.t("Nem egyezik") : Tr.t("Elutasítás"); onClicked: bp.a.reply(false) }
-                PillButton { bar: bp.bar; main: true; text: bp.q === null ? "" : (bp.q.kind === "file" ? Tr.t("Fogadás") : (bp.q.kind === "confirm" ? Tr.t("Egyezik") : (bp.q.kind === "authorize" ? Tr.t("Engedélyezés") : Tr.t("Párosítás")))); onClicked: if (!bp.a.needsText || input.text !== "") bp.a.reply(true, input.text) }
+                PillButton { bar: bp.bar; text: bp.q !== null && bp.q.kind === "confirm" ? Tr.t("No match") : Tr.t("Decline"); onClicked: bp.a.reply(false) }
+                PillButton { bar: bp.bar; main: true; text: bp.q === null ? "" : (bp.q.kind === "file" ? Tr.t("Accept") : (bp.q.kind === "confirm" ? Tr.t("It matches") : (bp.q.kind === "authorize" ? Tr.t("Allow") : Tr.t("Pair")))); onClicked: if (!bp.a.needsText || input.text !== "") bp.a.reply(true, input.text) }
             }
         }
     }
     Item {
         visible: bp.a.transfer !== null
         width: parent.width; height: 32
-        Text { font.family: Theme.fontText; width: parent.width - 50; text: bp.a.transfer ? (bp.a.transfer.way === "in" ? "↓ " : "↑ ") + bp.a.transfer.name : ""; color: Theme.c("#EAF2FB"); font.pixelSize: Theme.fsText; elide: Text.ElideMiddle }
+        Text { font.family: Theme.fontText; textFormat: Text.PlainText; width: parent.width - 50; text: bp.a.transfer ? (bp.a.transfer.way === "in" ? "↓ " : "↑ ") + bp.a.transfer.name : ""; color: Theme.c("#EAF2FB"); font.pixelSize: Theme.fsText; elide: Text.ElideMiddle }
         Text { font.family: Theme.fontText; anchors.right: parent.right; text: bp.a.transfer ? Math.round(bp.a.transfer.ratio * 100) + "%" : ""; color: bp.bar.accent2Color; font.pixelSize: Theme.fsText }
         Rectangle { y: 25; width: parent.width; height: 2; radius: 1; color: Theme.c("#26FFFFFF") }
         Rectangle { y: 24; width: parent.width * (bp.a.transfer ? bp.a.transfer.ratio : 0); height: 4; radius: 2; color: bp.bar.accent2Color }

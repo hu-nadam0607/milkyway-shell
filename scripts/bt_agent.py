@@ -51,21 +51,21 @@ def device(mac):
 
 
 def name_of(path):
-    return str(get(sysb, BZ, path, BZ + ".Device1", "Alias", tr("Ismeretlen eszköz")))
+    return str(get(sysb, BZ, path, BZ + ".Device1", "Alias", tr("Unknown device")))
 
 
 def notify(title, body):
     subprocess.Popen(["notify-send", "-a", "Bluetooth", "-i", "bluetooth", title, body], stderr=subprocess.DEVNULL)
 
 
-HUN = {"AuthenticationFailed": "Nem egyezett a kód, vagy az eszköz elutasította.", "AuthenticationCanceled": "A párosítást megszakították.",
-       "AuthenticationRejected": "Az eszköz elutasította a párosítást.", "AuthenticationTimeout": "Az eszköz nem válaszolt időben.",
-       "ConnectionAttemptFailed": "Az eszköz nem érhető el. Legyen bekapcsolva, párosítási módban.", "InProgress": "Már folyamatban van egy művelet.",
-       "NoReply": "Az eszköz nem válaszolt időben."}
+WHY = {"AuthenticationFailed": "The code did not match, or the device declined.", "AuthenticationCanceled": "Pairing was cancelled.",
+       "AuthenticationRejected": "The device declined pairing.", "AuthenticationTimeout": "The device did not respond in time.",
+       "ConnectionAttemptFailed": "The device cannot be reached. Turn it on and put it in pairing mode.", "InProgress": "Another operation is already running.",
+       "NoReply": "The device did not respond in time."}
 
 
 def hun(e):
-    return tr(HUN.get(e.get_dbus_name().split(".")[-1], e.get_dbus_message() or "Ismeretlen hiba"))
+    return tr(WHY.get(e.get_dbus_name().split(".")[-1], e.get_dbus_message() or "Unknown error"))
 
 
 class Rejected(dbus.DBusException):
@@ -82,7 +82,7 @@ class Asker:
 
     def ask(self, kind, ok, err, exc=Rejected, **k):
         if self.pending:
-            self.pending[2](self.pending[3]("Félbeszakadt"))
+            self.pending[2](self.pending[3]("Interrupted"))
         self.n += 1
         self.pending = (self.n, ok, err, exc)
         emit("ask", id=self.n, kind=kind, **k)
@@ -92,7 +92,7 @@ class Asker:
             return
         _, ok, err, exc = self.pending
         self.pending = None
-        ok(text) if yes else err(exc("Elutasítva"))
+        ok(text) if yes else err(exc("Declined"))
 
     def drop(self):
         self.pending = None
@@ -115,7 +115,7 @@ class Agent(dbus.service.Object):
 
     @dbus.service.method(I, in_signature="o", out_signature="u", async_callbacks=("ok", "err"))
     def RequestPasskey(self, dev, ok, err):
-        asker.ask("passkey", lambda t: ok(dbus.UInt32(int(t))) if t.isdigit() and len(t) <= 6 else err(Rejected("Hibás kód")), err, device=name_of(dev))
+        asker.ask("passkey", lambda t: ok(dbus.UInt32(int(t))) if t.isdigit() and len(t) <= 6 else err(Rejected("Wrong code")), err, device=name_of(dev))
 
     @dbus.service.method(I, in_signature="ou", async_callbacks=("ok", "err"))
     def RequestConfirmation(self, dev, key, ok, err):
@@ -159,7 +159,7 @@ class ObexAgent(dbus.service.Object):
     @dbus.service.method(I, in_signature="o", out_signature="s", async_callbacks=("ok", "err"))
     def AuthorizePush(self, tr, ok, err):
         p = dbus.Interface(ses.get_object(OB, tr), PROPS).GetAll(OB + ".Transfer1")
-        name = os.path.basename(str(p.get("Name", "")).replace("\\", "/")).lstrip(".") or tr("fájl")
+        name = os.path.basename(str(p.get("Name", "")).replace("\\", "/")).lstrip(".") or tr("file")
         mac = str(get(ses, OB, p.get("Session", "/"), OB + ".Session1", "Destination", ""))
         dev = device(mac)
         who = name_of(dev) if dev else mac
@@ -215,14 +215,14 @@ def finish(t, good):
     if t["way"] == "in":
         if good:
             try:
-                notify(tr("Fájl érkezett: ") + t["who"], deliver(t["file"], t["name"]))
+                notify(tr("File received: ") + t["who"], deliver(t["file"], t["name"]))
             except OSError as e:
                 good = False
                 print(e, file=sys.stderr)
         if not good:
-            notify(tr("Nem sikerült a fogadás"), t["name"])
+            notify(tr("Could not receive the file"), t["name"])
     elif not good:
-        notify(tr("Nem sikerült a küldés"), t["name"])
+        notify(tr("Could not send the file"), t["name"])
     if t["done"]:
         t["done"](good)
     idle()
@@ -255,7 +255,7 @@ def pair(mac):
         n = name_of(dev)
         dbus.Interface(sysb.get_object(BZ, dev), BZ + ".Device1").Connect(
             reply_handler=lambda: end(True, "Csatlakozva: " + n), timeout=20,
-            error_handler=lambda e: end(True, tr("Párosítva: ") + n))      # phones often have nothing to connect to
+            error_handler=lambda e: end(True, tr("Paired: ") + n))      # phones often have nothing to connect to
 
     def go(dev):
         d = dbus.Interface(sysb.get_object(BZ, dev), BZ + ".Device1")
@@ -287,7 +287,7 @@ def pair(mac):
             a.StopDiscovery()
         except dbus.DBusException:
             pass
-        go(dev) if dev else end(False, tr("Az eszköz már nem látható. Keress újra."))
+        go(dev) if dev else end(False, tr("The device is no longer visible. Search again."))
         return False
     GLib.timeout_add(1000, look)
 
@@ -303,7 +303,7 @@ def tick():
 def visible(on):
     ad = adapter()
     if not ad:
-        return emit("result", ok=False, text=tr("Nincs Bluetooth-vezérlő."))
+        return emit("result", ok=False, text=tr("No Bluetooth adapter."))
     A = BZ + ".Adapter1"
     if on:
         register()
@@ -340,7 +340,7 @@ def dev_changed(iface, ch, _inv, path=None):
     if iface == BZ + ".Device1" and ch.get("Paired") and not state["pairing"]:
         put(path, iface, "Trusted", True)
         emit("closed")
-        emit("result", ok=True, text=tr("Párosítva: ") + name_of(path))
+        emit("result", ok=True, text=tr("Paired: ") + name_of(path))
 
 
 def send(mac):
@@ -351,7 +351,7 @@ def send(mac):
         _, out, _ = p.communicate_utf8_finish(res)
         files = [f for f in (out or "").split("\n") if os.path.isfile(f)]
         push(mac, files) if files else idle()
-    p = Gio.Subprocess.new(["zenity", "--file-selection", "--multiple", "--separator=\n", "--title=" + tr("Küldés Bluetoothon")],
+    p = Gio.Subprocess.new(["zenity", "--file-selection", "--multiple", "--separator=\n", "--title=" + tr("Send over Bluetooth")],
                            Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE)
     p.communicate_utf8_async(None, None, picked)
 
@@ -382,8 +382,8 @@ def push(mac, files):
             if not good or not files:
                 close()
                 if good:
-                    notify(tr("Elküldve: ") + who, tr("%d fájl") % total)
-                return end(good, tr("Elküldve: %d fájl") % total if good else tr("Nem sikerült a küldés."))
+                    notify(tr("Sent: ") + who, tr("%d files") % total)
+                return end(good, tr("Sent: %d files") % total if good else tr("Could not send."))
             f = files.pop(0)
             try:
                 tr, _ = dbus.Interface(ses.get_object(OB, s), OB + ".ObjectPush1").SendFile(f)
@@ -393,7 +393,7 @@ def push(mac, files):
                 end(False, hun(e))
         step()
     cl.CreateSession(mac, {"Target": "opp"}, reply_handler=opened, timeout=40,
-                     error_handler=lambda e: end(False, tr("Az eszköz most nem fogad fájlt.")))
+                     error_handler=lambda e: end(False, tr("The device is not accepting files right now.")))
 
 
 def busy():
@@ -415,7 +415,7 @@ def on_line(ch, cond):
          "reply": lambda: asker.reply(c["id"], bool(c["ok"]), str(c.get("text", "")))}[c["cmd"]]()
     except Exception as e:
         print(repr(e), file=sys.stderr)
-        emit("result", ok=False, text=tr("Bluetooth-hiba: ") + (e.get_dbus_message() if isinstance(e, dbus.DBusException) else str(e)))
+        emit("result", ok=False, text=tr("Bluetooth error: ") + (e.get_dbus_message() if isinstance(e, dbus.DBusException) else str(e)))
         idle()
     return True
 

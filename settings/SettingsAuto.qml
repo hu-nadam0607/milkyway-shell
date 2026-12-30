@@ -13,7 +13,7 @@ Column {
 
     readonly property var script: ["python3", Quickshell.shellPath("scripts/programs.py")]
     function run(args) { if (action.running) return; action.command = script.concat(args); action.running = true; }
-    Process { id: action; onExited: code => { if (code !== 0) pg.win.sys.say(Tr.t("Nem sikerült elmenteni")); reader.running = true; } }
+    Process { id: action; onExited: code => { if (code !== 0) pg.win.sys.say(Tr.t("Could not be saved")); reader.running = true; } }
     Process {
         id: reader
         command: pg.script.concat(["get"])
@@ -35,7 +35,7 @@ Column {
         }
     }
     SetFind {
-        bar: pg.bar; icon: "󰐕"; hint: Tr.t("Másik program hozzáadása")
+        bar: pg.bar; icon: "󰐕"; hint: Tr.t("Add another program")
         find: q => DesktopEntries.applications.values.filter(a => !a.noDisplay && plain(a.name || "").includes(q) && !pg.auto.some(x => x.id === a.id + ".desktop")).map(a => ({ v: a.id + ".desktop", t: a.name, s: a.comment || a.genericName }))
         onPicked: v => { pg.run(["add", v]); pg.win.refocus(); }
     }

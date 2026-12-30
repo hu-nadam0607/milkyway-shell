@@ -19,10 +19,10 @@ Column {
         color: Theme.c("#1453D19B")
         border.width: 1; border.color: Theme.c("#4453D19B")
         Text { id: plug; x: 10; anchors.verticalCenter: parent.verticalCenter; text: "󰈀"; font.family: Theme.fontMono; font.pixelSize: Theme.fsIcon; color: Theme.c("#6EE7B7") }
-        Text { font.family: Theme.fontText; anchors.left: plug.right; anchors.leftMargin: 8; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: Tr.t("Vezetékes: ") + (wv.info.ethernet || ""); color: Theme.c("#D1FAE5"); font.pixelSize: Theme.fsText; elide: Text.ElideRight }
+        Text { font.family: Theme.fontText; anchors.left: plug.right; anchors.leftMargin: 8; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: Tr.t("Wired: ") + (wv.info.ethernet || ""); color: Theme.c("#D1FAE5"); font.pixelSize: Theme.fsText; elide: Text.ElideRight }
     }
 
-    Note { visible: !wv.info.enabled; text: Tr.t("Wi-Fi kikapcsolva.") }
+    Note { visible: !wv.info.enabled; text: Tr.t("Wi-Fi is off.") }
     Repeater {
         model: wv.info.enabled ? wv.networks : []
         Rectangle {
@@ -52,14 +52,14 @@ Column {
                 cursorShape: Qt.PointingHandCursor
                 onClicked: {
                     const n = net.modelData;
-                    if (n.inUse) wv.sys.run(["wifi-disconnect", n.ssid], Tr.t("Leválasztás: ") + n.ssid);
+                    if (n.inUse) wv.sys.run(["wifi-disconnect", n.ssid], Tr.t("Disconnecting: ") + n.ssid);
                     else if (!n.saved && net.locked) wv.sys.form = { mode: n.security.includes("802.1X") ? "eap" : "psk", ssid: n.ssid };
-                    else wv.sys.run(["wifi-connect", n.ssid], Tr.t("Kapcsolódás: ") + n.ssid);
+                    else wv.sys.run(["wifi-connect", n.ssid], Tr.t("Connecting: ") + n.ssid);
                 }
             }
         }
     }
-    Note { visible: Boolean(wv.info.enabled) && wv.networks.length === 0; text: Tr.t("Nincs talált Wi-Fi hálózat.") }
+    Note { visible: Boolean(wv.info.enabled) && wv.networks.length === 0; text: Tr.t("No Wi-Fi networks found.") }
 
     VpnList {
         width: parent.width

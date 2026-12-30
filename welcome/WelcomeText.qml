@@ -1,66 +1,34 @@
 import QtQuick
+import qs.core
 
-// Everything the welcome screen says, in both languages. If a shortcut changes in niri/modules/binds,
-// change it here as well. In "keys", "L" and "R" are the mouse buttons.
+// Everything the welcome screen says. If a shortcut changes in niri/modules/binds, change it here as well.
+// In "keys", "L" and "R" are the mouse buttons.
 QtObject {
-    id: t
-    property string lang: "hu"
-    readonly property var now: lang === "en" ? en : hu
-
-    readonly property var hu: ({
-        title: "Üdv a Milkyway-shellben",
-        sub: "Néhány billentyű, és már otthon is vagy.",
-        groups: [
-            { icon: "󰀻", name: "Shell", rows: [
-                { k: ["Mod", "Space"], d: "Alkalmazások" },
-                { k: ["Mod", "I"], d: "Beállítások" },
-                { k: ["Mod", "N"], d: "Értesítések" },
-                { k: ["Mod", "Shift", "W"], d: "Háttérképek" },
-                { k: ["Mod", "P"], d: "Kikapcsoló menü" } ] },
-            { icon: "󰖲", name: "Ablakok", rows: [
-                { k: ["Mod", "L"], mouse: true, d: "Mozgatás" },
-                { k: ["Mod", "R"], mouse: true, d: "Méretezés" },
-                { k: ["Mod", "F"], d: "Nagyítás" },
-                { k: ["Mod", "Shift", "F"], d: "Teljes képernyő" },
-                { k: ["Mod", "Q"], d: "Bezárás" } ] },
-            { icon: "󰍹", name: "Mindennapok", rows: [
-                { k: ["Mod", "T"], d: "Terminál" },
-                { k: ["Mod", "1 – 9"], d: "Munkaterületek" },
-                { k: ["Mod", "Shift", "1 – 9"], d: "Ablak átvitele" },
-                { k: ["Mod", "Shift", "S"], d: "Képkivágás" },
-                { k: ["Mod", "L"], d: "Zárolás" } ] }
-        ],
-        hint: "A Mod a Windows billentyű. A panelek egérrel is nyílnak a sáv ikonjairól. Az összes billentyű: Mod + F1.",
-        always: "Jelenjen meg minden bejelentkezéskor",
-        start: "Kezdjük",
-        left: "bal egér", right: "jobb egér"
-    })
-    readonly property var en: ({
-        title: "Welcome to Milkyway-shell",
-        sub: "A few keys, and you are at home.",
-        groups: [
-            { icon: "󰀻", name: "Shell", rows: [
-                { k: ["Mod", "Space"], d: "Applications" },
-                { k: ["Mod", "I"], d: "Settings" },
-                { k: ["Mod", "N"], d: "Notifications" },
-                { k: ["Mod", "Shift", "W"], d: "Wallpapers" },
-                { k: ["Mod", "P"], d: "Power menu" } ] },
-            { icon: "󰖲", name: "Windows", rows: [
-                { k: ["Mod", "L"], mouse: true, d: "Move" },
-                { k: ["Mod", "R"], mouse: true, d: "Resize" },
-                { k: ["Mod", "F"], d: "Maximise" },
-                { k: ["Mod", "Shift", "F"], d: "Full screen" },
-                { k: ["Mod", "Q"], d: "Close" } ] },
-            { icon: "󰍹", name: "Everyday", rows: [
-                { k: ["Mod", "T"], d: "Terminal" },
-                { k: ["Mod", "1 – 9"], d: "Workspaces" },
-                { k: ["Mod", "Shift", "1 – 9"], d: "Take window along" },
-                { k: ["Mod", "Shift", "S"], d: "Screenshot area" },
-                { k: ["Mod", "L"], d: "Lock" } ] }
-        ],
-        hint: "Mod is the Windows key. Panels open with the mouse too, from the bar's icons. Every shortcut: Mod + F1.",
-        always: "Show this every time I log in",
-        start: "Get started",
-        left: "left button", right: "right button"
-    })
+    readonly property string title: Tr.t("Welcome to Milkyway-shell")
+    readonly property string sub: Tr.t("Milkyway morphing shell, built on Niri.")
+    readonly property var groups: [
+        { icon: "󰀻", name: "Shell", rows: [
+            { k: ["Mod", "Space"], d: Tr.t("Applications") },
+            { k: ["Mod", "I"], d: Tr.t("Settings") },
+            { k: ["Mod", "N"], d: Tr.t("Notifications") },
+            { k: ["Mod", "Shift", "W"], d: Tr.t("Wallpapers") },
+            { k: ["Mod", "P"], d: Tr.t("Power menu") } ] },
+        { icon: "󰖲", name: Tr.t("Windows"), rows: [
+            { k: ["Mod", "L"], mouse: true, d: Tr.t("Move") },
+            { k: ["Mod", "R"], mouse: true, d: Tr.t("Resize") },
+            { k: ["Mod", "F"], d: Tr.t("Maximise") },
+            { k: ["Mod", "Shift", "F"], d: Tr.t("Full screen") },
+            { k: ["Mod", "Q"], d: Tr.t("Close") } ] },
+        { icon: "󰍹", name: Tr.t("Everyday"), rows: [
+            { k: ["Mod", "T"], d: Tr.t("Terminal") },
+            { k: ["Mod", "1 – 9"], d: Tr.t("Workspaces") },
+            { k: ["Mod", "Shift", "1 – 9"], d: Tr.t("Take window along") },
+            { k: ["Mod", "Shift", "S"], d: Tr.t("Screenshot area") },
+            { k: ["Mod", "L"], d: Tr.t("Lock") } ] }
+    ].slice(0, Paths.beside ? 1 : 3)      // next to a Niri configuration of their own only the first is ours
+    readonly property string hint: Tr.t("Mod is the Windows key. Panels open with the mouse too, from the bar's icons. Every shortcut: Mod + F1.")
+    readonly property string always: Tr.t("Show this every time I log in")
+    readonly property string start: Tr.t("Get started")
+    readonly property string left: Tr.t("left button")
+    readonly property string right: Tr.t("right button")
 }

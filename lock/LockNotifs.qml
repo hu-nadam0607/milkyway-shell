@@ -13,7 +13,7 @@ LockCard {
             id: notifHdr
             width: parent.width
             spacing: 8
-            Text { font.family: Theme.fontText; text: Tr.t("Értesítések"); color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.Bold }
+            Text { font.family: Theme.fontText; text: Tr.t("Notifications"); color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.Bold }
             Rectangle {
                 visible: ln.view.notifs.length > 0
                 anchors.verticalCenter: parent.verticalCenter
@@ -48,7 +48,7 @@ LockCard {
                         Text { font.family: Theme.fontText; id: appT; width: parent.width - 80; elide: Text.ElideRight; text: modelData.app; textFormat: Text.PlainText; color: ln.view.accent; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
                         Text { font.family: Theme.fontText; anchors.right: parent.right; text: ln.view.ago(modelData.time); color: Theme.c("#8FA2B8"); font.pixelSize: Theme.fsText}
                     }
-                    Text { font.family: Theme.fontText; width: parent.width; elide: Text.ElideRight; text: Prefs.o.lockContent ? modelData.summary : Tr.t("Rejtett tartalom"); textFormat: Text.PlainText; color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
+                    Text { font.family: Theme.fontText; width: parent.width; elide: Text.ElideRight; text: Prefs.o.lockContent ? modelData.summary : Tr.t("Content hidden"); textFormat: Text.PlainText; color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
                     Text { font.family: Theme.fontText; width: parent.width; visible: text !== ""; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight; text: Prefs.o.lockContent ? modelData.body : ""; textFormat: Text.PlainText; color: Theme.c("#C2D0E0"); font.pixelSize: Theme.fsText}
                 }
             }
@@ -56,7 +56,7 @@ LockCard {
                 font.family: Theme.fontText
                 anchors.centerIn: parent
                 visible: ln.view.notifs.length === 0
-                text: Tr.t("Nincs új értesítés")
+                text: Tr.t("No new notifications")
                 color: Theme.c("#8FA2B8"); font.pixelSize: Theme.fsText
             }
         }

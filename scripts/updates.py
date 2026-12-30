@@ -36,10 +36,10 @@ def ask(*cmd, ok=(0,), env=None, trouble=None):
     except subprocess.TimeoutExpired:
         os.killpg(p.pid, signal.SIGKILL)
         p.communicate()
-        raise Failed(t("Nem válaszolt időben"))
+        raise Failed(t("No answer in time"))
     if p.returncode not in ok or (trouble and p.returncode and trouble in err.lower()):
         print(cmd[0], p.returncode, err.strip()[-300:], file=sys.stderr)
-        raise Failed(t("Nem sikerült ellenőrizni"))
+        raise Failed(t("Could not check"))
     return out
 
 
@@ -51,7 +51,7 @@ def arrows(text):
 def pacman():
     # checkupdates works on a copy of the databases, so the system's own are left alone (a bare "pacman -Sy" would invite a partial upgrade)
     if not shutil.which("checkupdates"):
-        raise Failed(t("Ehhez a pacman-contrib csomag kell"))
+        raise Failed(t("This needs the package pacman-contrib"))
     env = {"CHECKUPDATES_DB": os.path.join(CACHE, "pacman")}
     if KNOWN and os.path.isdir(os.path.join(CACHE, "pacman/sync")):
         return arrows(ask("checkupdates", "--nocolor", "--nosync", ok=(0, 2), env=env))
@@ -112,7 +112,7 @@ def look(source):
         d["error"] = str(e)
     except OSError as e:
         print(sid, e, file=sys.stderr)
-        d["error"] = t("Nem sikerült ellenőrizni")
+        d["error"] = t("Could not check")
     return d
 
 

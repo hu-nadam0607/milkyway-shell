@@ -21,7 +21,7 @@ Item {
 
     function ago(ms) {
         const m = Math.floor((view.now.getTime() - ms) / 60000);
-        return m < 1 ? Tr.t("most") : (m < 60 ? m + Tr.t(" perce") : (m < 1440 ? Math.floor(m / 60) + Tr.t(" órája") : Math.floor(m / 1440) + Tr.t(" napja")));
+        return m < 1 ? Tr.t("now") : (m < 60 ? m + Tr.t(" min ago") : (m < 1440 ? Math.floor(m / 60) + Tr.t(" h ago") : Math.floor(m / 1440) + Tr.t(" d ago")));
     }
 
     // --- Bluetooth: battery is 0-100, or -1 when the device doesn't tell ---
@@ -92,10 +92,10 @@ Item {
                 const sig = Number((l.find(x => x.startsWith("*:")) || "*:0").slice(2));
                 view.net = {
                     known: true, online: online, wired: wired, wifi: wifi, signal: sig,
-                    title: wifi ? (ssid || "Wi-Fi") : (wired ? Tr.t("Vezetékes hálózat") : Tr.t("Nincs internetkapcsolat")),
-                    detail: !(wired || wifi) ? Tr.t("Sem Wi-Fi, sem vezetékes hálózat nincs csatlakoztatva")
-                        : (!online ? Tr.t("Csatlakozva, de nincs internet") + (l[0] === "portal" ? Tr.t(" (bejelentkezés szükséges)") : "")
-                        : (wifi ? Tr.t("Wi-Fi • csatlakozva") + (wired ? Tr.t(" • vezetékes is") : "") : Tr.t("Csatlakozva")))
+                    title: wifi ? (ssid || "Wi-Fi") : (wired ? Tr.t("Wired network") : Tr.t("No internet connection")),
+                    detail: !(wired || wifi) ? Tr.t("Neither Wi-Fi nor a wired network is connected")
+                        : (!online ? Tr.t("Connected, but no internet") + (l[0] === "portal" ? Tr.t(" (sign-in required)") : "")
+                        : (wifi ? Tr.t("Wi-Fi • connected") + (wired ? Tr.t(" • wired too") : "") : Tr.t("Connected")))
                 };
             }
         }

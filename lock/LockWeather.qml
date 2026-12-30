@@ -36,16 +36,16 @@ Column {
             Text {
                 font.family: Theme.fontText
                 width: parent.width
-                text: weather.cur ? weather.label(weather.cur.weather_code) : (weather.error !== "" ? Tr.t("Nincs időjárásadat") : Tr.t("Betöltés…"))
+                text: weather.cur ? weather.label(weather.cur.weather_code) : (weather.error !== "" ? Tr.t("No weather data") : Tr.t("Loading…"))
                 color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText + 3; font.weight: Font.Bold; wrapMode: Text.WordWrap
             }
             Item { width: 1; height: 1 }
             Repeater {
                 model: weather.cur ? [
-                    { k: Tr.t("Hőérzet"), v: Math.round(weather.cur.apparent_temperature) + "°" },
-                    { k: Tr.t("Szél"), v: Math.round(weather.cur.wind_speed_10m) + " km/h" },
-                    { k: Tr.t("Páratartalom"), v: Math.round(weather.cur.relative_humidity_2m) + "%" },
-                    { k: Tr.t("Csapadék"), v: weather.cur.precipitation + " mm" }
+                    { k: Tr.t("Feels like"), v: Math.round(weather.cur.apparent_temperature) + "°" },
+                    { k: Tr.t("Wind"), v: Math.round(weather.cur.wind_speed_10m) + " km/h" },
+                    { k: Tr.t("Humidity"), v: Math.round(weather.cur.relative_humidity_2m) + "%" },
+                    { k: Tr.t("Precipitation"), v: weather.cur.precipitation + " mm" }
                 ] : []
                 Item {
                     required property var modelData

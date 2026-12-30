@@ -30,7 +30,7 @@ def saved_connections():
 
 def wifi_info(rescan=False):
     if not shutil.which("nmcli"):
-        return {"ok": False, "error": tr("nmcli nincs telepítve."), "enabled": False, "networks": [], "ethernet": ""}
+        return {"ok": False, "error": tr("nmcli is not installed."), "enabled": False, "networks": [], "ethernet": ""}
     _, radio, _ = run(["nmcli", "radio", "wifi"])
     enabled = radio.strip().lower() == "enabled"
 
@@ -125,10 +125,10 @@ def wifi_connect(ssid, password="", hidden=False):
 
     if rc == 0:
         return {"ok": True}
-    msg = (err or out or tr("Nem sikerült kapcsolódni.")).strip()
+    msg = (err or out or tr("Could not connect.")).strip()
     low = msg.lower()
     if any(k in low for k in ("secrets were required", "password", "authentication", "pre-shared key")):
-        return {"ok": False, "needsPassword": True, "ssid": ssid, "hidden": hidden, "error": tr("Jelszó szükséges vagy hibás jelszó.")}
+        return {"ok": False, "needsPassword": True, "ssid": ssid, "hidden": hidden, "error": tr("Password required, or wrong password.")}
     return {"ok": False, "error": msg}
 
 
@@ -155,7 +155,7 @@ def eap_connect(d):
         run(["nmcli", "connection", "modify", "uuid", uuid, "connection.autoconnect", "yes"])
         return {"ok": True}
     run(["nmcli", "connection", "delete", "uuid", uuid])
-    return {"ok": False, "needsPassword": True, "mode": "eap", "ssid": ssid, "error": tr("Nem sikerült. Ellenőrizd a nevet, a jelszót és a tartományt.")}
+    return {"ok": False, "needsPassword": True, "mode": "eap", "ssid": ssid, "error": tr("That did not work. Check the name, password and domain.")}
 
 
 def set_secret(uuid, pw):
@@ -172,13 +172,13 @@ def vpn_up(uuid, pw=""):
         return {"ok": True}
     msg = (err or out).strip()
     if "secret" in msg.lower() or "password" in msg.lower():
-        return {"ok": False, "needsPassword": True, "mode": "vpn", "ssid": name, "uuid": uuid, "error": tr("Hibás jelszó.") if pw else tr("Jelszó szükséges: ") + name}
+        return {"ok": False, "needsPassword": True, "mode": "vpn", "ssid": name, "uuid": uuid, "error": tr("Wrong password.") if pw else tr("Password required: ") + name}
     return {"ok": False, "error": msg}
 
 
 def net_join(d):
     if any(c in str(v) for v in d.values() for c in "\r\n"):
-        return {"ok": False, "error": tr("Érvénytelen karakter.")}
+        return {"ok": False, "error": tr("Invalid character.")}
     if d["mode"] == "eap":
         return eap_connect(d)
     if d["mode"] == "vpn":

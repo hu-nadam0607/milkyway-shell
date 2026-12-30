@@ -20,7 +20,7 @@ Row {
     }
     Text {
         anchors.verticalCenter: parent.verticalCenter
-        text: ih.hint.title
+        text: ih.hint.title; textFormat: Text.PlainText
         font.family: Theme.fontText; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold
         color: Theme.textPrimary
     }

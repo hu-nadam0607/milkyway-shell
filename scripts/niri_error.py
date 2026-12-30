@@ -31,6 +31,6 @@ if __name__ == "__main__":
     res = subprocess.run(["niri", "validate"], capture_output=True, text=True, timeout=10, check=False)
     if res.returncode:
         name, line, why = find(res.stderr)
-        where = t("{0}, {1}. sor").replace("{0}", name).replace("{1}", line) if name else "niri validate"
-        subprocess.run(["notify-send", "-a", "Niri", "-i", "dialog-warning", t("Hiba a Niri beállításaiban"),
-                        where + (": " + why if why else "") + "\n" + t("Addig az előző beállítás marad érvényben.")], check=False)
+        where = t("%1, line %2").replace("%1", name).replace("%2", line) if name else "niri validate"
+        subprocess.run(["notify-send", "-a", "Niri", "-i", "dialog-warning", t("A mistake in Niri's configuration"),
+                        where + (": " + why if why else "") + "\n" + t("The previous settings stay in force until then.")], check=False)

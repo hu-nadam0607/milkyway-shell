@@ -24,7 +24,7 @@ Scope {
     Process {
         id: udev
         running: true
-        command: ["udevadm", "monitor", "--udev", "--subsystem-match=usb/usb_device"]
+        command: ["setpriv", "--pdeathsig", "TERM", "udevadm", "monitor", "--udev", "--subsystem-match=usb/usb_device"]
         stdout: SplitParser { onRead: line => { if (line.startsWith("UDEV ")) { uw.settling = true; settled.restart(); soon.restart(); } } }
         onExited: again.start()
     }
@@ -32,7 +32,7 @@ Scope {
     Timer { id: settled; interval: 15000; running: true; onTriggered: uw.settling = false }
     Process {
         running: uw.present || uw.settling
-        command: ["udisksctl", "monitor"]
+        command: ["setpriv", "--pdeathsig", "TERM", "udisksctl", "monitor"]
         stdout: SplitParser { onRead: soon.restart() }
     }
     Timer { id: soon; interval: 300; onTriggered: uw.look() }
@@ -73,19 +73,19 @@ Scope {
         uw.told = cur;
         for (const k in old) if (!cur[k] && !old[k].silent) {
             const pulled = old[k].parts !== null && old[k].parts.some(p => p.mount !== "");
-            uw.event(old[k].name, pulled ? Tr.t("Lecsatolás nélkül húztad ki, adat veszhetett el") : Tr.t("Eltávolítva"), pulled ? "󰀦" : old[k].icon);
+            uw.event(old[k].name, pulled ? Tr.t("Pulled out without unmounting, data may be lost") : Tr.t("Removed"), pulled ? "󰀦" : old[k].icon);
         }
         for (const k in cur) {
             const c = cur[k], o = old[k];
             if (!o) {
                 const n = c.parts === null ? 0 : c.parts.length;
-                uw.event(c.name, [Tr.t("Csatlakoztatva"), c.size || "", n > 0 ? Tr.f("%1 partíció", n) : ""].filter(x => x).join("  •  "), c.icon);
+                uw.event(c.name, [Tr.t("Plugged in"), c.size || "", n > 0 ? Tr.f("partitions: %1", n) : ""].filter(x => x).join("  •  "), c.icon);
             }
             for (const p of c.parts || []) {
                 const who = p.label || c.name + " – " + p.name;
                 const q = o ? o.parts.find(x => x.dev === p.dev) : null, before = q ? q.mount : "";
-                if (p.mount !== "" && before === "") uw.event(who, Tr.t("Felcsatolva: ") + p.mount, "󱊞");
-                else if (p.mount === "" && before !== "") uw.event(who, Tr.t("Lecsatolva"), "󱊞");
+                if (p.mount !== "" && before === "") uw.event(who, Tr.t("Mounted: ") + p.mount, "󱊞");
+                else if (p.mount === "" && before !== "") uw.event(who, Tr.t("Unmounted"), "󱊞");
             }
         }
     }
@@ -106,10 +106,10 @@ Scope {
             onStreamFinished: {
                 let res = { ok: false, error: "" };
                 try { res = JSON.parse(this.text); } catch (e) {}
-                if (!res.ok) uw.event(action.name, Tr.t("Nem sikerült. ") + (res.error || ""), "󰀦");
+                if (!res.ok) uw.event(action.name, Tr.t("Failed. ") + (res.error || ""), "󰀦");
                 else if (action.eject) {
                     // That says it all: no separate notes about its partitions or about it being gone
-                    uw.event(action.name, Tr.t("Biztonságosan kihúzható"), "󱊞");
+                    uw.event(action.name, Tr.t("Safe to unplug"), "󱊞");
                     const t = Object.assign({}, uw.told), d = t["drive " + uw.working];
                     if (d) t["drive " + uw.working] = Object.assign({}, d, { parts: d.parts.map(p => Object.assign({}, p, { mount: "" })), silent: true });
                     uw.told = t;

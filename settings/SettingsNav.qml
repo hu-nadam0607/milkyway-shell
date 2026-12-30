@@ -13,14 +13,14 @@ Item {
     function status(i) {
         const w = win.sys.wifi;
         switch (i) {
-        case 0: return w.activeSsid || (w.ethernet ? Tr.t("Vezetékes") : (w.enabled ? Tr.t("Nincs kapcsolat") : (w.ok ? Tr.t("Kikapcsolva") : "…")));
-        case 1: return bar.screen ? (bar.others.length > 0 ? Tr.f("%1 monitor", bar.others.length + 1) : bar.screen.width + " × " + bar.screen.height) : "";
-        case 2: return Tr.t("Billentyűzet, egér");
-        case 3: return bar.accentFixed ? Tr.t("Saját szín") : Tr.t("Szín a háttérképből");
-        case 4: return Prefs.o.dnd ? Tr.t("Értesítések némítva") : Tr.t("Elemek, értesítések");
-        case 5: return Tr.t("Megnyitás, indulás");
+        case 0: return w.activeSsid || (w.ethernet ? Tr.t("Wired") : (w.enabled ? Tr.t("Not connected") : (w.ok ? Tr.t("Switched off") : "…")));
+        case 1: return bar.screen ? (bar.others.length > 0 ? Tr.f("%1 screens", bar.others.length + 1) : bar.screen.width + " × " + bar.screen.height) : "";
+        case 2: return Tr.t("Keyboard, mouse");
+        case 3: return bar.accentFixed ? Tr.t("Custom colour") : Tr.t("Wallpaper colour");
+        case 4: return Prefs.o.dnd ? Tr.t("Notifications muted") : Tr.t("Items, notifications");
+        case 5: return Tr.t("Defaults, startup");
         }
-        return Tr.t("Nyelv, frissítés");
+        return Tr.t("Language, updates");
     }
 
     Row {
@@ -28,7 +28,7 @@ Item {
         GalaxyIcon { width: 38; height: 38; anchors.verticalCenter: parent.verticalCenter; c1: nav.bar.accentColor; c2: nav.bar.accent2Color; lively: headHover.hovered || nav.win.moving }
         Column {
             anchors.verticalCenter: parent.verticalCenter
-            Text { font.family: Theme.fontText; text: Tr.t("Beállítások"); color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.Bold }
+            Text { font.family: Theme.fontText; text: Tr.t("Settings"); color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.Bold }
             Text { font.family: Theme.fontText; text: "milkyway-shell"; color: nav.bar.accentColor; font.pixelSize: Theme.fsText }
         }
         HoverHandler { id: headHover }
@@ -85,5 +85,5 @@ Item {
             }
         }
     }
-    Text { font.family: Theme.fontText; x: 10; anchors.bottom: parent.bottom; text: Tr.t("Esc  •  Bezárás"); color: Theme.c("#7E91A8"); font.pixelSize: Theme.fsText }
+    Text { font.family: Theme.fontText; x: 10; anchors.bottom: parent.bottom; text: Tr.t("Esc  •  Close"); color: Theme.c("#7E91A8"); font.pixelSize: Theme.fsText }
 }

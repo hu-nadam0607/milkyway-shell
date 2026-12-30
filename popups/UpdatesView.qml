@@ -39,7 +39,7 @@ Column {
                     Text {
                         font.family: Theme.fontText
                         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                        text: card.some ? Tr.f("%1 frissítés", card.items.length) : (card.modelData.error !== "" ? "" : Tr.t("Naprakész"))
+                        text: card.some ? Tr.f("%1 updates", card.items.length) : (card.modelData.error !== "" ? "" : Tr.t("Up to date"))
                         color: card.some ? uv.bar.accentColor : Theme.c("#9FB2C6"); font.pixelSize: Theme.fsText; font.weight: card.some ? Font.DemiBold : Font.Normal
                     }
                 }
@@ -61,14 +61,14 @@ Column {
                     PillButton {
                         anchors.left: parent.left; anchors.bottom: parent.bottom
                         height: 24; bar: uv.bar
-                        text: uv.copied === card.modelData.id ? Tr.t("Vágólapra másolva") : "󰆏  " + card.modelData.cmd
+                        text: uv.copied === card.modelData.id ? Tr.t("Copied to the clipboard") : "󰆏  " + card.modelData.cmd
                         onClicked: { Quickshell.execDetached(["wl-copy", "--", card.modelData.cmd]); uv.copied = card.modelData.id; copiedT.restart(); }
                     }
                     PillButton {
                         visible: card.items.length > uv.few
                         anchors.right: parent.right; anchors.bottom: parent.bottom
                         height: 24; bar: uv.bar
-                        text: card.wide ? Tr.t("Kevesebb") : Tr.f("Még %1", card.items.length - uv.few)
+                        text: card.wide ? Tr.t("Less") : Tr.f("%1 more", card.items.length - uv.few)
                         onClicked: uv.unfolded = card.wide ? "" : card.modelData.id
                     }
                 }
@@ -78,7 +78,7 @@ Column {
     Text {
         font.family: Theme.fontText
         width: parent.width; horizontalAlignment: Text.AlignHCenter
-        text: !uv.up || uv.up.checkedAt === 0 ? "" : Tr.f("Ellenőrizve: %1", When.time(new Date(uv.up.checkedAt)))
+        text: !uv.up || uv.up.checkedAt === 0 ? "" : Tr.f("Checked: %1", When.time(new Date(uv.up.checkedAt)))
         visible: text !== ""
         color: Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText
     }

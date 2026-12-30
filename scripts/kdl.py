@@ -60,6 +60,22 @@ def included(text, node):
     return os.path.expanduser(m[1]) if m else None
 
 
+def holder(path, word, test=None, seen=None):
+    """The last file with such a statement, from a configuration and everything it includes; None if there isn't one"""
+    seen = set() if seen is None else seen
+    path = os.path.realpath(path)
+    if path in seen:
+        return None
+    seen.add(path)
+    text, found = read(path), None
+    for n in nodes(text):
+        if name := included(text, n):
+            found = holder(os.path.join(os.path.dirname(path), name), word, test, seen) or found
+        elif n.word == word and (test is None or test(n.arg)):
+            found = path
+    return found
+
+
 def follow(text, path):
     """The span of the block at the end of a path, or None"""
     a, b = 0, len(text)

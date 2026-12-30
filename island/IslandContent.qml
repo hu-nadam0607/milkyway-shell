@@ -68,7 +68,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 18
             Repeater {
-                model: ["Dashboard", Tr.t("Média"), Tr.t("Teljesítmény"), Tr.t("Időjárás")]
+                model: ["Dashboard", Tr.t("Media"), Tr.t("Performance"), Tr.t("Weather")]
                 delegate: Item {
                     width: tabLbl.implicitWidth + 16
                     height: 28

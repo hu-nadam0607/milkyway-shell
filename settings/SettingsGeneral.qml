@@ -11,15 +11,15 @@ Column {
     property string note: ""
     spacing: 9
 
-    SetChoice { bar: pg.bar; key: "lang"; icon: "󰗊"; title: Tr.t("Nyelv"); sub: Tr.t("Az egész shell nyelve"); options: [{ v: "hu", t: "Magyar" }, { v: "en", t: "English" }] }
-    SetSwitch { bar: pg.bar; key: "welcome"; icon: "󰋗"; title: Tr.t("Üdvözlőképernyő bejelentkezéskor"); sub: Tr.t("Bármikor megnyitható a launcherből: > Welcome") }
+    SetChoice { bar: pg.bar; key: "lang"; icon: "󰗊"; title: Tr.t("Language"); sub: Tr.t("Language of the whole shell"); options: [{ v: "hu", t: "Magyar" }, { v: "en", t: "English" }] }
+    SetSwitch { bar: pg.bar; key: "welcome"; icon: "󰋗"; title: Tr.t("Welcome screen at login"); sub: Tr.t("Open it any time from the launcher: > Welcome") }
 
-    SetHead { bar: pg.bar; text: Tr.t("Időjárás helye") }
-    SetRow { bar: pg.bar; on: true; icon: "󰍎"; title: Prefs.o.city; sub: Tr.t("Az Island és a képernyőzár is ezt mutatja") }
+    SetHead { bar: pg.bar; text: Tr.t("Weather location") }
+    SetRow { bar: pg.bar; on: true; icon: "󰍎"; title: Prefs.o.city; sub: Tr.t("Shown in the Island and on the lock screen") }
     Row {
         width: parent.width; spacing: 9
-        SearchField { id: ti; width: parent.width - go.width - 9; bar: pg.bar; hint: Tr.t("Másik település keresése"); onAccepted: pg.search() }
-        PillButton { id: go; anchors.verticalCenter: parent.verticalCenter; bar: pg.bar; main: true; text: geo.running ? Tr.t("Keresés…") : Tr.t("Keresés"); onClicked: pg.search() }
+        SearchField { id: ti; width: parent.width - go.width - 9; bar: pg.bar; hint: Tr.t("Search for another place"); onAccepted: pg.search() }
+        PillButton { id: go; anchors.verticalCenter: parent.verticalCenter; bar: pg.bar; main: true; text: geo.running ? Tr.t("Searching…") : Tr.t("Search"); onClicked: pg.search() }
     }
     Text { font.family: Theme.fontText; visible: pg.note !== ""; text: pg.note; color: Theme.c("#FFD166"); font.pixelSize: Theme.fsText }
     Repeater {
@@ -32,7 +32,7 @@ Column {
             onClicked: pg.choose(modelData)
         }
     }
-    Text { font.family: Theme.fontText; width: parent.width; wrapMode: Text.WordWrap; text: Tr.t("A keresett név és a kiválasztott hely az Open-Meteo időjárás-szolgáltatóhoz megy."); color: Theme.c("#8FA2B8"); font.pixelSize: Theme.fsText }
+    Text { font.family: Theme.fontText; width: parent.width; wrapMode: Text.WordWrap; text: Tr.t("The name you search for and the place you pick are sent to the weather service Open-Meteo."); color: Theme.c("#8FA2B8"); font.pixelSize: Theme.fsText }
 
     // Done here rather than in the row, because clearing the list destroys the row itself
     function choose(d) {
@@ -52,8 +52,8 @@ Column {
         id: geo
         stdout: StdioCollector {
             onStreamFinished: {
-                try { pg.hits = JSON.parse(this.text).results || []; pg.note = pg.hits.length ? "" : Tr.t("Nincs ilyen település"); }
-                catch (e) { pg.hits = []; pg.note = Tr.t("Nem érhető el a kereső, próbáld újra később"); }
+                try { pg.hits = JSON.parse(this.text).results || []; pg.note = pg.hits.length ? "" : Tr.t("No such place"); }
+                catch (e) { pg.hits = []; pg.note = Tr.t("Search is unavailable, try again later"); }
             }
         }
     }

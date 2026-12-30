@@ -38,7 +38,7 @@ def main(args):
             m = re.fullmatch(r"\[\[ binary data (.+?) (\w+) (\d+)x(\d+) \]\]", text)
             if m:
                 pictures.append(n)
-                text = f"{t('Kép')}, {m[3]} × {m[4]}  •  {m[2].upper()}, {m[1]}"
+                text = f"{t('Picture')}, {m[3]} × {m[4]}  •  {m[2].upper()}, {m[1]}"
             items.append({"id": n, "text": text, "image": m is not None})
         # Browsers hand over a picture together with a bit of HTML pointing at it
         near = {str(int(n) + d) for n in pictures for d in (-1, 1)}

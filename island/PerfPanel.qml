@@ -71,7 +71,7 @@ Column {
                     font.family: Theme.fontText
                     anchors.bottom: detail.top; anchors.bottomMargin: 1
                     width: parent.width - 16; x: 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
-                    text: (g.index === 0 ? g.s.cpuName : (g.index === 1 ? (g.gpu ? g.gpu.name : Tr.t("Nincs adat")) : g.s.ramName)) || "…"
+                    text: (g.index === 0 ? g.s.cpuName : (g.index === 1 ? (g.gpu ? g.gpu.name : Tr.t("No data")) : g.s.ramName)) || "…"
                     color: Theme.c("#EAF2FB"); font.pixelSize: Theme.fsText; font.weight: Font.Medium
                 }
                 Text {
@@ -79,7 +79,7 @@ Column {
                     id: detail
                     anchors.bottom: parent.bottom; anchors.bottomMargin: 8
                     width: parent.width - 16; x: 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
-                    text: g.index === 0 ? [g.s.cpuTemp ? g.s.cpuTemp + "°C" : "", g.s.cpuCores ? g.s.cpuCores + Tr.t(" szál") : ""].filter(x => x).join("  •  ")
+                    text: g.index === 0 ? [g.s.cpuTemp ? g.s.cpuTemp + "°C" : "", g.s.cpuCores ? g.s.cpuCores + Tr.t(" threads") : ""].filter(x => x).join("  •  ")
                         : g.index === 1 ? (g.gpu ? [g.gpu.temp ? g.gpu.temp + "°C" : "", g.gpu.vramTotal ? g.gpu.vramUsed.toFixed(1) + " / " + g.gpu.vramTotal.toFixed(0) + " GB" : "", g.gpu.watts ? g.gpu.watts + " W" : ""].filter(x => x).join("  •  ") : "")
                         : [(g.s.memUsedGb || 0) + " / " + (g.s.memTotalGb || 0) + " GB", g.s.ramKind || ""].filter(x => x).join("  •  ")
                     color: Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText
@@ -125,7 +125,7 @@ Column {
             width: (pp.width - 8) / 2; height: 106
             Column {
                 x: 10; y: 7; width: parent.width - 20; spacing: 2
-                Text { font.family: Theme.fontText; text: Tr.t("Lemezek"); color: pp.bar.accentColor; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
+                Text { font.family: Theme.fontText; text: Tr.t("Disks"); color: pp.bar.accentColor; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
                 Repeater {
                     model: (pp.stats.disks || []).slice(0, 4)
                     Item {
@@ -143,7 +143,7 @@ Column {
                             }
                             Rectangle { x: tail.width - 4; width: 8; height: 8; radius: 4; color: Theme.c("#FFFFFF"); anchors.verticalCenter: parent.verticalCenter }
                         }
-                        Text { font.family: Theme.fontText; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: pp.gb(dk.modelData.freeGb) + Tr.t(" szabad"); color: Theme.c("#9FB2C6"); font.pixelSize: Theme.fsText }
+                        Text { font.family: Theme.fontText; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: pp.gb(dk.modelData.freeGb) + Tr.t(" free"); color: Theme.c("#9FB2C6"); font.pixelSize: Theme.fsText }
                     }
                 }
             }
@@ -158,7 +158,7 @@ Column {
             Column {
                 x: 10; y: 7; width: parent.width - 20; spacing: 2
                 Text { font.family: Theme.fontText; text: "Bluetooth"; color: pp.bar.accentColor; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
-                Text { font.family: Theme.fontText; visible: ((pp.btData.connected || []).length + (pp.btData.paired || []).length) === 0; text: Tr.t("Nincs párosított eszköz"); color: Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText }
+                Text { font.family: Theme.fontText; visible: ((pp.btData.connected || []).length + (pp.btData.paired || []).length) === 0; text: Tr.t("No paired devices"); color: Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText }
                 Repeater {
                     model: (pp.btData.connected || []).concat(pp.btData.paired || []).slice(0, 3)
                     Rectangle {
@@ -169,12 +169,12 @@ Column {
                         width: parent.width; height: 22; radius: 11
                         color: btMa.containsMouse ? Theme.c("#26FFFFFF") : (modelData.connected ? pp.bar.alphaColor(pp.bar.accentColor, 0.22) : Theme.c("#10FFFFFF"))
                         Text { id: bi; x: 9; width: 20; horizontalAlignment: Text.AlignHCenter; anchors.verticalCenter: parent.verticalCenter; text: pp.bar.bt.glyph(bt.modelData.icon); font.family: Theme.fontMono; font.pixelSize: Theme.fsIcon; color: bt.modelData.connected ? pp.bar.accentColor : Theme.c("#8E9AAF") }
-                        Text { font.family: Theme.fontText; anchors.left: bi.right; anchors.leftMargin: 7; anchors.right: bs.left; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; text: bt.modelData.name; color: Theme.c("#EAF2FB"); font.pixelSize: Theme.fsText; elide: Text.ElideRight }
+                        Text { font.family: Theme.fontText; textFormat: Text.PlainText; anchors.left: bi.right; anchors.leftMargin: 7; anchors.right: bs.left; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; text: bt.modelData.name; color: Theme.c("#EAF2FB"); font.pixelSize: Theme.fsText; elide: Text.ElideRight }
                         Row {
                             id: bs
                             anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; spacing: 4
                             Text { visible: bt.pct >= 0; text: Theme.batteryIcon(bt.pct); font.family: Theme.fontMono; font.pixelSize: Theme.fsIcon; color: Theme.batteryColor(bt.pct); anchors.verticalCenter: parent.verticalCenter }
-                            Text { font.family: Theme.fontText; anchors.verticalCenter: parent.verticalCenter; text: bt.pct >= 0 ? bt.pct + "%" : (bt.modelData.connected ? Tr.t("Csatlakozva") : Tr.t("Párosítva")); color: bt.modelData.connected ? Theme.c("#7BE0A0") : Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText }
+                            Text { font.family: Theme.fontText; anchors.verticalCenter: parent.verticalCenter; text: bt.pct >= 0 ? bt.pct + "%" : (bt.modelData.connected ? Tr.t("Connected") : Tr.t("Paired")); color: bt.modelData.connected ? Theme.c("#7BE0A0") : Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText }
                         }
                         MouseArea { id: btMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: pp.btAction(bt.modelData.connected ? "bt-disconnect" : "bt-connect", bt.modelData.mac) }
                     }
@@ -185,8 +185,8 @@ Column {
             width: (pp.width - 8) / 2; height: 100
             Column {
                 x: 10; y: 8; width: parent.width - 20; spacing: 2
-                Text { font.family: Theme.fontText; text: Tr.t("Ventilátorok"); color: pp.bar.accentColor; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
-                Text { font.family: Theme.fontText; visible: (pp.stats.fans || []).length === 0; text: Tr.t("Most egyik sem forog"); color: Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText }
+                Text { font.family: Theme.fontText; text: Tr.t("Fans"); color: pp.bar.accentColor; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
+                Text { font.family: Theme.fontText; visible: (pp.stats.fans || []).length === 0; text: Tr.t("None are spinning now"); color: Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText }
                 Repeater {
                     model: (pp.stats.fans || []).slice(0, 3).length      // just the count: the rows stay and only their values change every second
                     Item {

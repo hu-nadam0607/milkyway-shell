@@ -23,7 +23,7 @@ def main():
         from backend import usb as module
     else:
         from backend import network as module
-    res = module.handle(cmd, args) or {"ok": False, "error": tr("Ismeretlen parancs: ") + cmd}
+    res = module.handle(cmd, args) or {"ok": False, "error": tr("Unknown command: ") + cmd}
     print(json.dumps(res, ensure_ascii=False))
 
 

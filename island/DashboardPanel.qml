@@ -37,7 +37,7 @@ Column {
 
     function uptime(boot) {
         const m = Math.max(0, Math.floor(dp.minute - boot / 60)), d = Math.floor(m / 1440), h = Math.floor(m / 60) % 24;
-        return (d > 0 ? d + Tr.t(" nap ") : "") + (h > 0 ? h + Tr.t(" óra ") : "") + (d > 0 ? "" : m % 60 + Tr.t(" perc"));
+        return (d > 0 ? d + Tr.t(" d ") : "") + (h > 0 ? h + Tr.t(" h ") : "") + (d > 0 ? "" : m % 60 + Tr.t(" min"));
     }
 
     Process { id: act }
@@ -143,7 +143,7 @@ Column {
             Repeater {
                 model: [
                     { id: "shot", icon: "󰹑", label: "Screenshot", cmd: "" },
-                    { id: "crop", icon: "󰆞", label: Tr.t("Képmetszet"), cmd: "" },
+                    { id: "crop", icon: "󰆞", label: Tr.t("Region"), cmd: "" },
                     { id: "night", icon: "󰖔", label: "Night Shift", cmd: "" },
                     { id: "lock", icon: "󰌾", label: "Lock Screen", cmd: "setsid -f '" + Quickshell.shellPath("lock.sh") + "' >/dev/null 2>&1" }
                 ]
@@ -167,7 +167,7 @@ Column {
                             Behavior on scale { NumberAnimation { duration: Theme.ms(110); easing.type: Easing.OutCubic } }
                             Text { anchors.centerIn: parent; text: qa.modelData.icon; font.family: Theme.fontMono; font.pixelSize: 22; color: qa.lit || qaMa.containsMouse ? Theme.c("#FFFFFF") : dp.bar.accentColor }
                         }
-                        Text { font.family: Theme.fontText; anchors.horizontalCenter: parent.horizontalCenter; text: qa.modelData.label; color: Theme.c("#E2ECF7"); font.pixelSize: Theme.fsText }
+                        Text { font.family: Theme.fontText; width: qa.width - 8; horizontalAlignment: Text.AlignHCenter; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 9; text: qa.modelData.label; color: Theme.c("#E2ECF7"); font.pixelSize: Theme.fsText }
                     }
                     MouseArea {
                         id: qaMa

@@ -21,6 +21,7 @@ Item {
         width: Math.ceil(label.implicitWidth) + 34
         height: mq.height
         Text {
+            textFormat: Text.PlainText
             font.family: Theme.fontText
             id: label
             text: mq.text

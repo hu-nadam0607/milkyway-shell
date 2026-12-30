@@ -32,8 +32,8 @@ DropCard {
 
     Item {
         width: parent.width; height: 46
-        DropCardHead { width: parent.width - 280; bar: win.bar; icon: "󰌌"; title: Tr.t("Gyorsbillentyűk"); text: Tr.t("A Mod a Windows billentyű.") }
-        SearchField { id: field; width: 260; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; bar: win.bar; hint: Tr.t("Keresés"); onAccepted: win.done() }
+        DropCardHead { width: parent.width - 280; bar: win.bar; icon: "󰌌"; title: Tr.t("Shortcuts"); text: Tr.t("Mod is the Windows key.") }
+        SearchField { id: field; width: 260; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; bar: win.bar; hint: Tr.t("Search"); onAccepted: win.done() }
     }
     Flickable {
         width: parent.width
@@ -54,7 +54,7 @@ DropCard {
                     spacing: 12
                     Repeater {
                         model: col.modelData.map(id => ({ icon: win.icons[id], name: (win.groups.find(g => g.id === id) || {}).name || "", rows: win.rowsOf(id) })).filter(g => g.rows.length > 0)
-                        KeyCard { width: col.width; bar: win.bar; gap: 5; txt: ({ left: Tr.t("bal egér"), right: Tr.t("jobb egér") }) }
+                        KeyCard { width: col.width; bar: win.bar; gap: 5; txt: ({ left: Tr.t("left button"), right: Tr.t("right button") }) }
                     }
                 }
             }

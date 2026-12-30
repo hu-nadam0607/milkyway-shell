@@ -104,7 +104,7 @@ def start(kind):
     """Becomes the default program of this kind, without a file to open"""
     app = Gio.AppInfo.get_default_for_type(KINDS[kind][0], False)
     if not app:
-        subprocess.run(["notify-send", "-a", "milkyway-shell", t("Nincs hozzá alapértelmezett program"), t("A Beállításokban, a Programok alatt választhatsz.")], check=False)
+        subprocess.run(["notify-send", "-a", "milkyway-shell", t("No default program for this"), t("Pick one in Settings, under Programs.")], check=False)
         return
     # %u and the like stand for the file, @@ is Flatpak's bracket around it
     cmd = [w.replace("%%", "%") for w in shlex.split(app.get_commandline()) if not (len(w) == 2 and w[0] == "%" and w != "%%") and not w.startswith("@@")]

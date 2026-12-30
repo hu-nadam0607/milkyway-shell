@@ -45,7 +45,7 @@ LockCard {
             Text {
                 font.family: Theme.fontText
                 width: parent.width; elide: Text.ElideRight
-                text: lm.view.player ? (lm.view.player.trackTitle || Tr.t("Ismeretlen szám")) : Tr.t("Nem szól zene")
+                text: lm.view.player ? (lm.view.player.trackTitle || Tr.t("Unknown track")) : Tr.t("No music playing")
                 textFormat: Text.PlainText
                 color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold
             }

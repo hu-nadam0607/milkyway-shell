@@ -10,10 +10,12 @@ import re
 import sys
 
 import kdl
+import paths
 from lang import english
 
 sys.dont_write_bytecode = True
-CONF = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "niri/modules/input.kdl")
+# Next to a configuration of the user's own the settings may be in there
+CONF = paths.BESIDE and kdl.holder(os.path.join(paths.NIRI, "config.kdl"), "input") or os.path.join(paths.MODULES, "input.kdl")
 RULES = "/usr/share/X11/xkb/rules/evdev.lst"
 KB, XKB, MOUSE, PAD, INPUT = ["input", "keyboard"], ["input", "keyboard", "xkb"], ["input", "mouse"], ["input", "touchpad"], ["input"]
 

@@ -50,7 +50,8 @@ Rectangle {
 
             Text {
                 font.family: Theme.fontText
-                text: row.item?.name || Tr.t("Ismeretlen")
+                text: row.item?.name || Tr.t("Unknown")
+                textFormat: Text.PlainText
                 color: row.index === row.list.selected ? Theme.c("#FFFFFF") : Theme.c("#D0D8E0")
                 Behavior on color { ColorAnimation { duration: Theme.ms(160) } }
                 font.pixelSize: Theme.fsText

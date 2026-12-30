@@ -150,7 +150,7 @@ Item {
                         view: center.view
                         glyph: info.btIcon(modelData.icon)
                         title: modelData.name
-                        detail: Tr.t("Bluetooth • csatlakozva") + (modelData.pct < 0 ? Tr.t(" • töltöttség nem elérhető") : "")
+                        detail: Tr.t("Bluetooth • connected") + (modelData.pct < 0 ? Tr.t(" • battery level not available") : "")
                         battery: modelData.pct
                     }
                 }
@@ -160,7 +160,7 @@ Item {
                     glyph: info.btOn ? "\u{F00AF}" : "\u{F00B2}"
                     glyphColor: Theme.c("#8FA2B8")
                     title: "Bluetooth"
-                    detail: info.btOn ? Tr.t("Nincs csatlakoztatott eszköz") : Tr.t("Kikapcsolva")
+                    detail: info.btOn ? Tr.t("No device connected") : Tr.t("Switched off")
                 }
                 LockNotifs { width: parent.width; height: parent.height - y; view: view.self }
             }

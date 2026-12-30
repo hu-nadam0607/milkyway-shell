@@ -12,8 +12,7 @@ PanelWindow {
     signal closeRequested()
     signal gone()
 
-    WelcomeText { id: tr; lang: Prefs.o.lang }
-    readonly property var txt: tr.now
+    WelcomeText { id: texts }
 
     property bool ready: false
     Timer { interval: 60; running: true; onTriggered: win.ready = true }      // start moving once the window is there
@@ -85,8 +84,8 @@ PanelWindow {
             Row {
                 anchors.right: parent.right; anchors.rightMargin: 26; y: 22
                 spacing: 6
-                PillButton { bar: win.bar; text: "Magyar"; lit: Prefs.o.lang !== "en"; onClicked: Prefs.o.lang = "hu" }
-                PillButton { bar: win.bar; text: "English"; lit: Prefs.o.lang === "en"; onClicked: Prefs.o.lang = "en" }
+                PillButton { bar: win.bar; text: "Magyar"; lit: !Tr.en; onClicked: Prefs.o.lang = "hu" }
+                PillButton { bar: win.bar; text: "English"; lit: Tr.en; onClicked: Prefs.o.lang = "en" }
             }
 
             Column {
@@ -108,8 +107,8 @@ PanelWindow {
                         HoverHandler { id: galHover }
                         Timer { id: greet; interval: 7000; running: win.ready }
                     }
-                    Text { font.family: Theme.fontText; anchors.horizontalCenter: parent.horizontalCenter; text: win.txt.title; color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsDisplay + 8; font.weight: Font.Bold }
-                    Text { font.family: Theme.fontText; anchors.horizontalCenter: parent.horizontalCenter; text: win.txt.sub; color: Theme.c("#C6D3E2"); font.pixelSize: Theme.fsText + 1 }
+                    Text { font.family: Theme.fontText; anchors.horizontalCenter: parent.horizontalCenter; text: texts.title; color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsDisplay + 8; font.weight: Font.Bold }
+                    Text { font.family: Theme.fontText; anchors.horizontalCenter: parent.horizontalCenter; text: texts.sub; color: Theme.c("#C6D3E2"); font.pixelSize: Theme.fsText + 1 }
                 }
 
                 Row {
@@ -117,15 +116,15 @@ PanelWindow {
                     width: parent.width
                     spacing: 14
                     Repeater {
-                        model: win.txt.groups
-                        KeyCard { width: (cards.width - 28) / 3; bar: win.bar; txt: win.txt }
+                        model: texts.groups
+                        KeyCard { width: (cards.width - 28) / 3; bar: win.bar; txt: texts }
                     }
                 }
 
                 Text {
                     font.family: Theme.fontText
                     width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
-                    text: win.txt.hint; color: Theme.c("#9FB0C4"); font.pixelSize: Theme.fsText
+                    text: texts.hint; color: Theme.c("#9FB0C4"); font.pixelSize: Theme.fsText
                 }
 
                 Item {
@@ -152,10 +151,10 @@ PanelWindow {
                                     Behavior on scale { NumberAnimation { duration: Theme.ms(180); easing.type: Easing.OutBack } }
                                 }
                             }
-                            Text { font.family: Theme.fontText; anchors.verticalCenter: parent.verticalCenter; text: win.txt.always; color: tick.containsMouse ? Theme.c("#FFFFFF") : Theme.c("#DCE6F2"); font.pixelSize: Theme.fsText }
+                            Text { font.family: Theme.fontText; anchors.verticalCenter: parent.verticalCenter; text: texts.always; color: tick.containsMouse ? Theme.c("#FFFFFF") : Theme.c("#DCE6F2"); font.pixelSize: Theme.fsText }
                         }
                     }
-                    PillButton { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; bar: win.bar; main: true; height: 34; text: "   " + win.txt.start + "   "; onClicked: win.closeRequested() }
+                    PillButton { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; bar: win.bar; main: true; height: 34; text: "   " + texts.start + "   "; onClicked: win.closeRequested() }
                 }
             }
         }

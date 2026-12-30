@@ -29,5 +29,5 @@ Column {
         menu: tm.open && tm.item && tm.item.hasMenu ? tm.item.menu : null
         onDone: tm.done()
     }
-    Text { font.family: Theme.fontText; visible: tm.item !== null && !tm.item.hasMenu; text: Tr.t("Kattints az ikonra a megnyitáshoz"); color: Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText }
+    Text { font.family: Theme.fontText; visible: tm.item !== null && !tm.item.hasMenu; text: Tr.t("Click the icon to open it"); color: Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText }
 }

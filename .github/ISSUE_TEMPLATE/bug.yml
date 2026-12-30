@@ -1,0 +1,66 @@
+name: Something doesn't work
+description: A bug, a crash, or something that looks wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying the beta. One problem per report, please; English or Hungarian, whichever is easier.
+        If the shell is in your way right now: `milkyway remove` puts everything back the way it was.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens?
+      description: And what did you expect instead? A picture or a short video says a lot; check that nothing private is on it.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can I make it happen?
+      placeholder: |
+        1. Open Settings with Mod+I
+        2. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: often
+    attributes:
+      label: How often?
+      options: [Every time, Now and then, It happened once]
+    validations:
+      required: true
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part is it about?
+      options:
+        - Installing, updating or removing
+        - Bar, frame or island
+        - Launcher, notifications, clipboard or power menu
+        - Settings
+        - Lock screen
+        - Wallpapers and colours
+        - Several screens
+        - Wi-Fi, Bluetooth, sound or USB
+        - Colours of other programs
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Output of "milkyway report"
+      description: |
+        Run `milkyway report` in a terminal and paste what it prints. It leaves out names, networks, addresses and your place, but read it through before you post it.
+        If the command doesn't work, tell which distribution, Niri and Quickshell you have (`niri --version`, `quickshell --version`).
+    validations:
+      required: true
+  - type: checkboxes
+    id: checked
+    attributes:
+      label: Before you send it
+      options:
+        - label: I ran `milkyway update` and it still happens
+        - label: I read through the report and there is nothing private in it
+          required: true

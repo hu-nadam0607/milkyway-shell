@@ -102,7 +102,7 @@ def audio_info():
                 (sinks if section == "sinks" else sources).append(entry)
         return {"ok": True, "backend": "wpctl", "sinks": sinks, "sources": sources, "streams": []}
 
-    return {"ok": False, "error": tr("Sem pactl, sem wpctl nem található."), "sinks": [], "sources": [], "streams": []}
+    return {"ok": False, "error": tr("Neither pactl nor wpctl was found."), "sinks": [], "sources": [], "streams": []}
 
 
 def set_default(kind, ident):

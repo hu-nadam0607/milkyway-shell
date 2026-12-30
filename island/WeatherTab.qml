@@ -64,7 +64,7 @@ Column {
             Text {
                 font.family: Theme.fontText
                 width: parent.width
-                text: wt.cur ? wd.label(wt.cur.weather_code) : (wd.error !== "" ? Tr.t("Nincs adat") : Tr.t("Betöltés…"))
+                text: wt.cur ? wd.label(wt.cur.weather_code) : (wd.error !== "" ? Tr.t("No data") : Tr.t("Loading…"))
                 color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsDisplay; font.weight: Font.Bold; elide: Text.ElideRight
             }
             Text {
@@ -81,13 +81,13 @@ Column {
                 visible: wt.cur !== null
                 Repeater {
                     model: wt.cur ? [
-                        { k: Tr.t("Hőérzet"), v: Math.round(wt.cur.apparent_temperature) + "°" },
-                        { k: Tr.t("Szél"), v: Math.round(wt.cur.wind_speed_10m) + " km/h" },
-                        { k: Tr.t("Széllökés"), v: Math.round(wt.cur.wind_gusts_10m) + " km/h" },
-                        { k: Tr.t("Páratartalom"), v: Math.round(wt.cur.relative_humidity_2m) + "%" },
-                        { k: Tr.t("Csapadék"), v: wt.cur.precipitation + " mm" }
+                        { k: Tr.t("Feels like"), v: Math.round(wt.cur.apparent_temperature) + "°" },
+                        { k: Tr.t("Wind"), v: Math.round(wt.cur.wind_speed_10m) + " km/h" },
+                        { k: Tr.t("Gusts"), v: Math.round(wt.cur.wind_gusts_10m) + " km/h" },
+                        { k: Tr.t("Humidity"), v: Math.round(wt.cur.relative_humidity_2m) + "%" },
+                        { k: Tr.t("Precipitation"), v: wt.cur.precipitation + " mm" }
                     ].concat(wd.sun ? [wt.now >= wd.sun.rise && wt.now < wd.sun.down
-                        ? { k: Tr.t("Napnyugta"), v: wd.clock(wd.sun.down) } : { k: Tr.t("Napkelte"), v: wd.clock(wd.sun.rise) }] : []) : []
+                        ? { k: Tr.t("Sunset"), v: wd.clock(wd.sun.down) } : { k: Tr.t("Sunrise"), v: wd.clock(wd.sun.rise) }] : []) : []
                     Column {
                         required property var modelData
                         width: parent.width / 3

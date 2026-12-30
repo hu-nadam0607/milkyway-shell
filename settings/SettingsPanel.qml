@@ -15,38 +15,38 @@ PanelWindow {
 
     // What is in the list on the left, and the pages each of them holds
     readonly property var sections: [
-        { icon: "󰖩", title: Tr.t("Kapcsolatok"), pages: ["wifi", "bt"] },
-        { icon: "󰍹", title: Tr.t("Kijelző"), pages: ["screen", "night", "idle"] },
-        { icon: "󰕾", title: Tr.t("Hang és bevitel"), pages: ["audio", "keys", "mouse"] },
-        { icon: "󰏘", title: Tr.t("Megjelenés"), pages: ["style", "glass", "motion"] },
-        { icon: "󱂩", title: Tr.t("Sáv és Island"), pages: ["bar", "island", "notif", "edges"] },
-        { icon: "󰀻", title: Tr.t("Programok"), pages: ["apps", "auto", "clip", "updates"] },
-        { icon: "󰒓", title: Tr.t("Rendszer"), pages: ["general", "date", "about"] }
+        { icon: "󰖩", title: Tr.t("Connections"), pages: ["wifi", "bt"] },
+        { icon: "󰍹", title: Tr.t("Display"), pages: ["screen", "night", "idle"] },
+        { icon: "󰕾", title: Tr.t("Sound and input"), pages: ["audio", "keys", "mouse"] },
+        { icon: "󰏘", title: Tr.t("Appearance"), pages: ["style", "glass", "motion"] },
+        { icon: "󱂩", title: Tr.t("Bar and Island"), pages: ["bar", "island", "notif", "edges"] },
+        { icon: "󰀻", title: Tr.t("Programs"), pages: ["apps", "auto", "clip", "updates"] },
+        { icon: "󰒓", title: Tr.t("System"), pages: ["general", "date", "about"] }
     ]
     // To add a page: a line here, its name in a section above, its file next to this one, and its defaults in core/Prefs.qml
     readonly property var pages: ({
-        wifi: { file: "SettingsWifi.qml", title: "Wi-Fi", desc: Tr.t("Hálózatok, rejtett és céges csatlakozás, VPN") },
-        bt: { file: "SettingsBt.qml", title: "Bluetooth", desc: Tr.t("Párosítás, csatlakozás, fájlküldés és -fogadás") },
-        screen: { file: "SettingsScreen.qml", title: "Monitor", desc: Tr.t("Felbontás, frissítés, elrendezés") },
-        night: { file: "SettingsNight.qml", title: "Night Shift", desc: Tr.t("Melegebb képernyőszínek éjszakára") },
-        idle: { file: "SettingsIdle.qml", title: Tr.t("Tétlenség"), desc: Tr.t("Elsötétítés, zárolás, kijelző kikapcsolása") },
-        audio: { file: "SettingsAudio.qml", title: Tr.t("Hang"), desc: Tr.t("Kimenetek, bemenetek, alkalmazások hangereje") },
-        keys: { file: "SettingsKeys.qml", title: Tr.t("Billentyűzet"), desc: Tr.t("Kiosztás, Num Lock, ismétlés") },
-        mouse: { file: "SettingsMouse.qml", title: Tr.t("Egér"), desc: Tr.t("Mutató, görgetés, ablakváltás") },
-        style: { file: "SettingsStyle.qml", title: Tr.t("Téma és színek"), desc: Tr.t("Világos vagy sötét, kiemelőszín, betűméret") },
-        glass: { file: "SettingsGlass.qml", title: Tr.t("Üveghatás"), desc: Tr.t("Átlátszóság, blur, árnyék") },
-        motion: { file: "SettingsMotion.qml", title: Tr.t("Animációk"), desc: Tr.t("Tempó, rugalmasság, háttérkép") },
-        bar: { file: "SettingsBar.qml", title: Tr.t("Sáv"), desc: Tr.t("Mi látszik, és mi van kapszulában") },
-        island: { file: "SettingsIsland.qml", title: "Island", desc: Tr.t("Mit mutat csukva és kinyitva, rövid jelzések") },
-        notif: { file: "SettingsNotif.qml", title: Tr.t("Értesítések"), desc: Tr.t("Ne zavarjanak, időzítés, képernyőzár") },
-        edges: { file: "SettingsEdges.qml", title: Tr.t("Nyitás egérre"), desc: Tr.t("Mi nyíljon a képernyő széléről, és milyen gyorsan") },
-        apps: { file: "SettingsApps.qml", title: Tr.t("Megnyitás"), desc: Tr.t("Melyik program nyissa meg a fájlokat és a linkeket") },
-        auto: { file: "SettingsAuto.qml", title: Tr.t("Automatikus indítás"), desc: Tr.t("Mi induljon el bejelentkezéskor") },
-        clip: { file: "SettingsClip.qml", title: Tr.t("Vágólap"), desc: Tr.t("Előzmények, megnyitás: Mod+C") },
-        updates: { file: "SettingsUpdates.qml", title: Tr.t("Frissítések"), desc: Tr.t("Szól, ha van új verzió a telepített programokból") },
-        general: { file: "SettingsGeneral.qml", title: Tr.t("Általános"), desc: Tr.t("Nyelv, üdvözlőképernyő, időjárás helye") },
-        date: { file: "SettingsDate.qml", title: Tr.t("Dátum és idő"), desc: Tr.t("12 vagy 24 órás kijelzés, a dátum sorrendje") },
-        about: { file: "SettingsAbout.qml", title: "About", desc: Tr.t("Rendszer, verziók, frissítés") }
+        wifi: { file: "SettingsWifi.qml", title: "Wi-Fi", desc: Tr.t("Networks, hidden and enterprise connections, VPN") },
+        bt: { file: "SettingsBt.qml", title: "Bluetooth", desc: Tr.t("Pairing, connecting, sending and receiving files") },
+        screen: { file: "SettingsScreen.qml", title: "Monitor", desc: Tr.t("Resolution, refresh rate, arrangement") },
+        night: { file: "SettingsNight.qml", title: "Night Shift", desc: Tr.t("Warmer screen colours for the night") },
+        idle: { file: "SettingsIdle.qml", title: Tr.t("Idle"), desc: Tr.t("Dimming, locking, turning the screen off") },
+        audio: { file: "SettingsAudio.qml", title: Tr.t("Sound"), desc: Tr.t("Outputs, inputs, volume per application") },
+        keys: { file: "SettingsKeys.qml", title: Tr.t("Keyboard"), desc: Tr.t("Layout, Num Lock, repeat") },
+        mouse: { file: "SettingsMouse.qml", title: Tr.t("Mouse"), desc: Tr.t("Pointer, scrolling, switching windows") },
+        style: { file: "SettingsStyle.qml", title: Tr.t("Theme and colours"), desc: Tr.t("Light or dark, accent colour, text size") },
+        glass: { file: "SettingsGlass.qml", title: Tr.t("Glass"), desc: Tr.t("Transparency, blur, shadow") },
+        motion: { file: "SettingsMotion.qml", title: Tr.t("Animations"), desc: Tr.t("Pace, bounce, wallpaper") },
+        bar: { file: "SettingsBar.qml", title: Tr.t("Bar"), desc: Tr.t("What is shown, and what sits in a capsule") },
+        island: { file: "SettingsIsland.qml", title: "Island", desc: Tr.t("What it shows closed and open, short hints") },
+        notif: { file: "SettingsNotif.qml", title: Tr.t("Notifications"), desc: Tr.t("Do not disturb, timing, lock screen") },
+        edges: { file: "SettingsEdges.qml", title: Tr.t("Open on hover"), desc: Tr.t("What opens from the edge of the screen, and how fast") },
+        apps: { file: "SettingsApps.qml", title: Tr.t("Opening files"), desc: Tr.t("Which program opens files and links") },
+        auto: { file: "SettingsAuto.qml", title: Tr.t("Autostart"), desc: Tr.t("What starts at login") },
+        clip: { file: "SettingsClip.qml", title: Tr.t("Clipboard"), desc: Tr.t("History, opens with Mod+C") },
+        updates: { file: "SettingsUpdates.qml", title: Tr.t("Updates"), desc: Tr.t("Tells when there are new versions of your programs") },
+        general: { file: "SettingsGeneral.qml", title: Tr.t("General"), desc: Tr.t("Language, welcome screen, place for the weather") },
+        date: { file: "SettingsDate.qml", title: Tr.t("Date and time"), desc: Tr.t("12 or 24 hour clock, order of the date") },
+        about: { file: "SettingsAbout.qml", title: "About", desc: Tr.t("System, versions, updates") }
     })
     readonly property int section: sections.findIndex(s => s.pages.includes(tab))
 

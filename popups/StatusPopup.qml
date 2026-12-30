@@ -154,7 +154,7 @@ PanelWindow {
                     bar: pop.bar
                     form: sys.form
                     onCancel: keys.closeForm()
-                    onSubmit: p => sys.run(["net-join"], Tr.t("Kapcsolódás: ") + p.ssid, p)
+                    onSubmit: p => sys.run(["net-join"], Tr.t("Connecting: ") + p.ssid, p)
                 }
                 WifiView { visible: pop.shownMode === "wifi"; width: parent.width; bar: pop.bar; sys: sys }
                 BtPanel { id: btPanel; visible: pop.shownMode === "bt"; width: parent.width; bar: pop.bar; info: sys.bt; onAction: (args, hint) => sys.run(args, hint) }

@@ -221,11 +221,11 @@ def main():
                 new_mb = os.path.getsize(out) / (1024 * 1024)
                 print(f"  CACHE: {orig_mb:5.2f} MB -> {new_mb:4.2f} MB | {os.path.basename(p)}")
             elif status == "fail":
-                print(f"  HIBA:  nem sikerült átméretezni: {p}", file=sys.stderr)
-        print(f"Kész ({len(files)} kép): új={stats['created']}, meglévő={stats['hit']}, kihagyva={stats['skip']}, hiba={stats['fail']}")
+                print(f"  could not be scaled: {p}", file=sys.stderr)
+        print(f"{len(files)} pictures: {stats['created']} made, {stats['hit']} there already, {stats['skip']} skipped, {stats['fail']} failed")
         return
 
-    print("Használat: wp_cache.py {get <kep>|warm [mappa]}", file=sys.stderr)
+    print("Usage: wp_cache.py {get <picture>|warm [folder]}", file=sys.stderr)
     sys.exit(1)
 
 

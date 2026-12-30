@@ -8,6 +8,7 @@
   accent auto <ms> | accent <#c1> <#c2> <ms>
                     accent from the wallpaper, or a fixed pair
 """
+import glob
 import hashlib
 import json
 import math
@@ -184,14 +185,11 @@ def cmd_sweep(p, ms_total, fixed=False):
     act = ms.ACCENT
     g1, g2 = re.compile(r'(\bfrom\s*=\s*"#)[0-9a-fA-F]{6}'), re.compile(r'(\bto\s*=\s*"#)[0-9a-fA-F]{6}')
     targets = []
-    for root, _, names in os.walk(os.path.join(HOME, ".config/niri")):
-        for n in names:
-            f = os.path.join(root, n)
-            if n.endswith(".kdl") and not os.path.islink(f):
-                with open(f, encoding="utf-8") as h:
-                    txt = h.read()
-                if act.search(txt):
-                    targets.append((f, txt, os.stat(f).st_mode))
+    for f in glob.glob(os.path.join(paths.MODULES, "*.kdl")):       # not the user's own files, so neither user.kdl
+        with open(f, encoding="utf-8") as h:
+            txt = h.read()
+        if act.search(txt) and not os.path.islink(f):
+            targets.append((f, txt, os.stat(f).st_mode))
 
     def paint(h1, h2):
         for f, txt, mode in targets:

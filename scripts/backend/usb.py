@@ -65,7 +65,7 @@ def devices():
         maker, product = read(d, "manufacturer"), read(d, "product")
         name = product if not maker or maker.lower() in product.lower() else (maker + " " + product).strip()
         out.append({"id": "|".join((base, read(d, "idVendor"), read(d, "idProduct"), read(d, "serial"))),
-                    "name": name if product else db_name(d) or name or tr("Ismeretlen eszköz"), "icon": icon})
+                    "name": name if product else db_name(d) or name or tr("Unknown device"), "icon": icon})
     return out
 
 
@@ -89,7 +89,7 @@ def scan():
         if not d or d["ConnectionBus"] != "usb":
             continue
         key = (d.get("SiblingId") or path) + "|" + d.get("Serial", "")
-        g = found.setdefault(key, {"id": key, "name": " ".join((d["Vendor"] + " " + d["Model"]).split()) or tr("USB-meghajtó"),
+        g = found.setdefault(key, {"id": key, "name": " ".join((d["Vendor"] + " " + d["Model"]).split()) or tr("USB drive"),
                                    "bytes": 0, "paths": [], "powerOff": False, "parts": []})
         g["paths"].append(path)
         g["bytes"] += d["Size"]
@@ -123,7 +123,7 @@ def drives():
                     free = human(s.f_bavail * s.f_frsize)
                 except OSError:
                     pass
-            parts.append({"dev": p["dev"], "label": p["name"], "name": p["name"] or f"{i + 1}. " + tr("partíció"), "fs": p["fs"], "size": human(p["bytes"]),
+            parts.append({"dev": p["dev"], "label": p["name"], "name": p["name"] or f"{i + 1}. " + tr("partition"), "fs": p["fs"], "size": human(p["bytes"]),
                           "free": free, "mount": mount, "canMount": p["canMount"], "locked": p["locked"]})
         out.append({"id": g["id"], "name": g["name"], "size": human(g["bytes"]) if g["bytes"] else "", "parts": parts})
     return out
@@ -160,9 +160,9 @@ def failure(e, mounts=()):
     code = Gio.DBusError.get_remote_error(e) or ""
     if code.endswith("DeviceBusy"):
         who = users_of(mounts)
-        return {"ok": False, "error": tr("Használja: ") + ", ".join(who[:3]) if who else tr("Egy program még használja.")}
+        return {"ok": False, "error": tr("In use by: ") + ", ".join(who[:3]) if who else tr("A program is still using it.")}
     if "NotAuthorized" in code:
-        return {"ok": False, "error": tr("Nincs hozzá jogosultság.")}
+        return {"ok": False, "error": tr("Not permitted.")}
     Gio.DBusError.strip_remote_error(e)
     return {"ok": False, "error": e.message}
 
@@ -184,7 +184,7 @@ def handle(cmd, args):
     if cmd in ("usb-mount", "usb-unmount"):
         p = find(args[0])
         if p is None:
-            return {"ok": False, "error": tr("Az eszköz már nincs csatlakoztatva.")}
+            return {"ok": False, "error": tr("The device is no longer connected.")}
         try:
             if cmd == "usb-unmount":
                 unmount(p)
@@ -196,7 +196,7 @@ def handle(cmd, args):
     if cmd == "usb-eject":
         g = scan().get(args[0])
         if g is None:
-            return {"ok": False, "error": tr("Az eszköz már nincs csatlakoztatva.")}
+            return {"ok": False, "error": tr("The device is no longer connected.")}
         try:
             for p in g["parts"]:
                 unmount(p)

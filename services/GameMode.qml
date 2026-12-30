@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.core
 
 // Game mode: until it's switched off Niri draws every window without transparency, blur and rounded corners and animates nothing;
 // the shell does the same to itself (Theme.lean) and stops a live wallpaper.
@@ -48,7 +49,7 @@ window-rule {
 }
 `
     FileView { id: mark; path: Quickshell.env("XDG_RUNTIME_DIR") + "/milkyway-game"; blockLoading: true; printErrors: false }
-    FileView { id: rules; path: Quickshell.env("HOME") + "/.config/niri/modules/game.kdl"; blockLoading: true; printErrors: false }
+    FileView { id: rules; path: Paths.modules + "game.kdl"; blockLoading: true; printErrors: false }
     Component.onCompleted: {
         const now = rules.text() || "";
         if (now.includes("window-rule") && mark.text().trim() === "1") { if (now === gm.head + gm.body) gm.active = true; else gm.write(true); }

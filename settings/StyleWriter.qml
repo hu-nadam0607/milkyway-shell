@@ -31,7 +31,7 @@ Scope {
     Process {
         id: glass
         onExited: code => {
-            if (code !== 0) sw.failed(Tr.t("Nem sikerült elmenteni a megjelenést"));
+            if (code !== 0) sw.failed(Tr.t("Could not save the appearance"));
             if (sw._dirty) settle.restart(); else Theme.glassEditing = false;
         }
     }
@@ -48,7 +48,7 @@ Scope {
     Process {
         id: accent
         onExited: code => {
-            if (code !== 0) sw.failed(Tr.t("Nem sikerült átállítani a színt"));
+            if (code !== 0) sw.failed(Tr.t("Could not change the colour"));
             if (sw._next !== null) sw._run();
         }
     }

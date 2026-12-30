@@ -8,40 +8,41 @@ import re
 import sys
 
 import kdl
+import paths
 from lang import t
 
 sys.dont_write_bytecode = True
-CONF = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "niri/config.kdl")
+CONF = os.path.join(paths.NIRI, "config.kdl")
 
 SHELL = {
-    "toggleLauncher": "Alkalmazások", "togglePower": "Kikapcsoló menü", "toggleSettings": "Beállítások", "toggleNotifs": "Értesítések",
-    "toggleQuick": "Gyorskapcsolók", "toggleWallpapers": "Háttérképek", "toggleClipboard": "Vágólap-előzmények", "toggleShortcuts": "Gyorsbillentyűk",
-    "lock": "Zárolás", "screenshotFull": "Képernyőkép", "screenshotRegion": "Képkivágás", "toggleGameMode": "Játékmód", "toggleLiveWallpaper": "Élő háttér", "toggleDnd": "Ne zavarjanak",
-    "toggleNightShift": "Night Shift", "randomWallpaper": "Véletlen háttérkép", "openWelcome": "Üdvözlőképernyő",
+    "toggleLauncher": "Applications", "togglePower": "Power menu", "toggleSettings": "Settings", "toggleNotifs": "Notifications",
+    "toggleQuick": "Quick switches", "toggleWallpapers": "Wallpapers", "toggleClipboard": "Clipboard history", "toggleShortcuts": "Shortcuts",
+    "lock": "Lock", "screenshotFull": "Screenshot", "screenshotRegion": "Screenshot of an area", "toggleGameMode": "Game mode", "toggleLiveWallpaper": "Live wallpaper", "toggleDnd": "Do not disturb",
+    "toggleNightShift": "Night Shift", "randomWallpaper": "Random wallpaper", "openWelcome": "Welcome screen",
 }
 WINDOWS = {
-    "focus-column-left": "Ablak balra", "focus-column-right": "Ablak jobbra", "focus-window-up": "Ablak feljebb", "focus-window-down": "Ablak lejjebb",
-    "move-column-left": "Mozgatás balra", "move-column-right": "Mozgatás jobbra", "move-window-up": "Mozgatás feljebb", "move-window-down": "Mozgatás lejjebb",
-    "switch-preset-column-width": "Szélesség váltása", "maximize-column": "Ablak nagyítása", "fullscreen-window": "Teljes képernyő", "center-column": "Középre",
-    "toggle-window-floating": "Lebegő vagy csempézett", "switch-focus-between-floating-and-tiling": "Váltás a lebegőkre és vissza",
-    "toggle-window-rule-opacity": "Átlátszóság ki és be", "close-window": "Bezárás", "consume-or-expel-window-left": "Oszlopba balra",
-    "consume-or-expel-window-right": "Oszlopba jobbra", "set-column-width": "Szélesség állítása", "set-window-height": "Magasság állítása",
+    "focus-column-left": "Window to the left", "focus-column-right": "Window to the right", "focus-window-up": "Window above", "focus-window-down": "Window below",
+    "move-column-left": "Move left", "move-column-right": "Move right", "move-window-up": "Move up", "move-window-down": "Move down",
+    "switch-preset-column-width": "Change width", "maximize-column": "Maximise window", "fullscreen-window": "Full screen", "center-column": "Centre",
+    "toggle-window-floating": "Floating or tiled", "switch-focus-between-floating-and-tiling": "To the floating ones and back",
+    "toggle-window-rule-opacity": "Transparency off and on", "close-window": "Close", "consume-or-expel-window-left": "Into the column on the left",
+    "consume-or-expel-window-right": "Into the column on the right", "set-column-width": "Set width", "set-window-height": "Set height",
 }
 WORKSPACES = {
-    "focus-workspace-up": "Előző munkaterület", "focus-workspace-down": "Következő munkaterület", "focus-workspace": "Ugrás munkaterületre",
-    "move-column-to-workspace-up": "Ablak az előzőre", "move-column-to-workspace-down": "Ablak a következőre", "move-column-to-workspace": "Ablak átvitele",
-    "focus-workspace-previous": "Vissza az előbbire", "toggle-overview": "Áttekintés",
+    "focus-workspace-up": "Previous workspace", "focus-workspace-down": "Next workspace", "focus-workspace": "Jump to a workspace",
+    "move-column-to-workspace-up": "Window to the previous", "move-column-to-workspace-down": "Window to the next", "move-column-to-workspace": "Take window along",
+    "focus-workspace-previous": "Back to the last one", "toggle-overview": "Overview",
 }
-SYSTEM = {"quit": "Kijelentkezés", "power-off-monitors": "Kijelző kikapcsolása", "show-hotkey-overlay": "A Niri billentyűi", "screenshot": "Képkivágás",
-          "screenshot-screen": "Képernyőkép", "screenshot-window": "Kép az ablakról"}
-OPEN = {"web": "Böngésző", "files": "Fájlkezelő", "mail": "Levelező", "text": "Szövegszerkesztő", "image": "Képnézegető", "video": "Videólejátszó",
-        "audio": "Zenelejátszó", "pdf": "PDF-olvasó"}
-PROGRAMS = {"maximize.sh": ("windows", "Ablak nagyítása")}
-MEDIA = {"XF86AudioRaiseVolume": "Hangosabb", "XF86AudioLowerVolume": "Halkabb", "XF86AudioMute": "Némítás", "XF86AudioMicMute": "Mikrofon némítása",
-         "XF86AudioPlay": "Lejátszás, szünet", "XF86AudioNext": "Következő szám", "XF86AudioPrev": "Előző szám", "XF86AudioStop": "Leállítás",
-         "XF86MonBrightnessUp": "Világosabb", "XF86MonBrightnessDown": "Sötétebb"}
-KEYS = {"Left": "←", "Right": "→", "Up": "↑", "Down": "↓", "Return": "Enter", "Escape": "Esc", "Print": "PrtSc", "Super": "Mod", "WheelScrollUp": "görgő ↑",
-        "WheelScrollDown": "görgő ↓", "XF86AudioRaiseVolume": "Vol +", "XF86AudioLowerVolume": "Vol −", "XF86AudioMute": "Mute", "XF86AudioMicMute": "Mic",
+SYSTEM = {"quit": "Log out", "power-off-monitors": "Turn the screen off", "show-hotkey-overlay": "Niri's own list", "screenshot": "Screenshot of an area",
+          "screenshot-screen": "Screenshot", "screenshot-window": "Screenshot of the window"}
+OPEN = {"web": "Browser", "files": "File manager", "mail": "Mail", "text": "Text editor", "image": "Image viewer", "video": "Video player",
+        "audio": "Music player", "pdf": "PDF reader"}
+PROGRAMS = {"maximize.sh": ("windows", "Maximise window")}
+MEDIA = {"XF86AudioRaiseVolume": "Louder", "XF86AudioLowerVolume": "Quieter", "XF86AudioMute": "Mute", "XF86AudioMicMute": "Mute microphone",
+         "XF86AudioPlay": "Play, pause", "XF86AudioNext": "Next track", "XF86AudioPrev": "Previous track", "XF86AudioStop": "Stop",
+         "XF86MonBrightnessUp": "Brighter", "XF86MonBrightnessDown": "Darker"}
+KEYS = {"Left": "←", "Right": "→", "Up": "↑", "Down": "↓", "Return": "Enter", "Escape": "Esc", "Print": "PrtSc", "Super": "Mod", "WheelScrollUp": "wheel ↑",
+        "WheelScrollDown": "wheel ↓", "XF86AudioRaiseVolume": "Vol +", "XF86AudioLowerVolume": "Vol −", "XF86AudioMute": "Mute", "XF86AudioMicMute": "Mic",
         "XF86AudioPlay": "Play", "XF86AudioNext": "Next", "XF86AudioPrev": "Prev", "XF86AudioStop": "Stop", "XF86MonBrightnessUp": "☀ +", "XF86MonBrightnessDown": "☀ −"}
 
 
@@ -114,7 +115,7 @@ def main():
             same["l"].append(last)
         else:
             rows.append({"d": what[1], "m": mods, "l": [last]})
-    names = {"shell": "Shell", "windows": t("Ablakok"), "workspaces": t("Munkaterületek"), "apps": t("Programok"), "media": t("Média")}
+    names = {"shell": "Shell", "windows": t("Windows"), "workspaces": t("Workspaces"), "apps": t("Programs"), "media": t("Media")}
     out = []
     for g, rows in groups.items():
         done = []
@@ -124,7 +125,7 @@ def main():
             shown = r["m"] + [x for k in keys for x in ("/", t(KEYS.get(k, k)))][1:]
             done.append({"k": shown, "d": r["d"]})
         if g == "windows" and done:          # Niri has these built in
-            done += [{"k": ["Mod", "L"], "mouse": True, "d": t("Mozgatás")}, {"k": ["Mod", "R"], "mouse": True, "d": t("Méretezés")}]
+            done += [{"k": ["Mod", "L"], "mouse": True, "d": t("Move")}, {"k": ["Mod", "R"], "mouse": True, "d": t("Resize")}]
         out.append({"id": g, "name": names[g], "rows": done})
     print(json.dumps(out))
 

@@ -66,9 +66,11 @@ Scope {
     }
     // Keys stay unique across restarts. The live object can only be found again within the same process.
     function remember(n) {
-        const clean = t => String(t || "").replace(/<[^>]*>/g, "").slice(0, 600);
+        // Out with the markup, then its escaped characters back to themselves; whatever shows these texts takes them as plain text
+        const marks = { lt: "<", gt: ">", quot: "\"", apos: "'", "#39": "'", amp: "&" };
+        const clean = t => String(t || "").replace(/<[^>]*>/g, "").replace(/&(lt|gt|quot|apos|#39|amp);/g, (m, k) => marks[k]).slice(0, 600);
         const now = Date.now(), gen = Quickshell.processId;
-        const item = { key: now + "-" + n.id, id: n.id, gen: gen, app: clean(n.appName) || Tr.t("Rendszer"), summary: clean(n.summary), body: clean(n.body), icon: st.iconOf(n), time: now };
+        const item = { key: now + "-" + n.id, id: n.id, gen: gen, app: clean(n.appName) || Tr.t("System"), summary: clean(n.summary), body: clean(n.body), icon: st.iconOf(n), time: now };
         st.save(st.trim([item].concat(st.history.filter(x => !(x.id === n.id && x.gen === gen)))));
         return item;
     }
@@ -105,7 +107,7 @@ Scope {
             if (n.lastGeneration) return;       // survivors of a reload shouldn't pop up again
             const item = st.remember(n);
             st.activeKey = item.key;
-            st.arrived({ app: n.appName || Tr.t("Rendszer"), summary: n.summary || "", body: n.body || "", icon: item.icon }, n.urgency === NotificationUrgency.Critical);
+            st.arrived(item, n.urgency === NotificationUrgency.Critical);
         }
     }
 }

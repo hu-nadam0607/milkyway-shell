@@ -40,7 +40,7 @@ Rectangle {
         font.family: Theme.fontText
         anchors.left: input.left; anchors.verticalCenter: parent.verticalCenter
         visible: input.text === ""
-        text: af.busy ? Tr.t("Ellenőrzés…") : Tr.t("Jelszó")
+        text: af.busy ? Tr.t("Checking…") : Tr.t("Password")
         color: Theme.c("#8FA2B8"); font.pixelSize: Theme.fsText
     }
     SequentialAnimation {

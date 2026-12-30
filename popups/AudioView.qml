@@ -14,8 +14,8 @@ Column {
 
     Repeater {
         model: [
-            { kind: "sink", list: "sinks", title: Tr.t("Kimenet (Output)"), none: Tr.t("Nincs elérhető kimeneti eszköz."), on: "󰕾", off: "󰖁" },
-            { kind: "source", list: "sources", title: Tr.t("Bemenet (Input)"), none: Tr.t("Nincs elérhető bemeneti eszköz."), on: "󰍬", off: "󰍭" }
+            { kind: "sink", list: "sinks", title: Tr.t("Output"), none: Tr.t("No output device available."), on: "󰕾", off: "󰖁" },
+            { kind: "source", list: "sources", title: Tr.t("Input"), none: Tr.t("No input device available."), on: "󰍬", off: "󰍭" }
         ]
         Column {
             id: group
@@ -37,7 +37,7 @@ Column {
                     border.color: modelData.active ? av.bar.alphaColor(group.tone, 0.55) : Theme.c("#16FFFFFF")
 
                     Text { font.family: Theme.fontText; id: dot; x: 8; y: 9; text: dev.modelData.active ? "●" : "○"; color: dev.modelData.active ? group.tone : Theme.c("#6D7D92"); font.pixelSize: Theme.fsText }
-                    Text { font.family: Theme.fontText; x: 28; y: 9; width: parent.width - 36; text: dev.modelData.description; color: dev.modelData.active ? Theme.c("#FFFFFF") : Theme.c("#D4E0EC"); font.pixelSize: Theme.fsText; font.weight: dev.modelData.active ? Font.DemiBold : Font.Normal; elide: Text.ElideRight }
+                    Text { font.family: Theme.fontText; textFormat: Text.PlainText; x: 28; y: 9; width: parent.width - 36; text: dev.modelData.description; color: dev.modelData.active ? Theme.c("#FFFFFF") : Theme.c("#D4E0EC"); font.pixelSize: Theme.fsText; font.weight: dev.modelData.active ? Font.DemiBold : Font.Normal; elide: Text.ElideRight }
                     MouseArea { id: pick; width: parent.width; height: 30; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: av.sys.run(["audio-set-" + dev.kind, dev.modelData.name]) }
 
                     Row {
@@ -65,5 +65,5 @@ Column {
             Note { visible: av.info.ok && group.devices.length === 0; text: group.modelData.none }
         }
     }
-    Note { visible: !av.info.ok; text: av.info.error || Tr.t("Hangeszközök betöltése…") }
+    Note { visible: !av.info.ok; text: av.info.error || Tr.t("Loading audio devices…") }
 }

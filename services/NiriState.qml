@@ -70,7 +70,7 @@ Scope {
     })
 
     Process {
-        command: ["niri", "msg", "--json", "event-stream"]
+        command: ["setpriv", "--pdeathsig", "TERM", "niri", "msg", "--json", "event-stream"]
         running: true
         stdout: SplitParser {
             onRead: line => {

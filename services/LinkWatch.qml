@@ -34,8 +34,8 @@ Scope {
         interval: 1200
         onTriggered: {
             if (!lw.ready || lw.wifi === lw.toldWifi) return;
-            if (lw.toldWifi !== "") lw.event("Wi-Fi", lw.toldWifi, Tr.t("Kapcsolat bontva"), "󰤮");
-            if (lw.wifi !== "") lw.event("Wi-Fi", lw.wifi, Tr.t("Csatlakozva"), "󰤨");
+            if (lw.toldWifi !== "") lw.event("Wi-Fi", lw.toldWifi, Tr.t("Disconnected"), "󰤮");
+            if (lw.wifi !== "") lw.event("Wi-Fi", lw.wifi, Tr.t("Connected"), "󰤨");
             lw.toldWifi = lw.wifi;
         }
     }
@@ -46,8 +46,8 @@ Scope {
             if (!lw.ready) return;
             const old = lw.toldBt, cur = lw.bt;
             lw.toldBt = cur;
-            for (const k in old) if (!cur[k]) lw.event("Bluetooth", old[k].name, Tr.t("Kapcsolat bontva"), "󰂲");
-            for (const k in cur) if (!old[k]) lw.event("Bluetooth", cur[k].name, Tr.t("Csatlakozva"), "󰂱");
+            for (const k in old) if (!cur[k]) lw.event("Bluetooth", old[k].name, Tr.t("Disconnected"), "󰂲");
+            for (const k in cur) if (!old[k]) lw.event("Bluetooth", cur[k].name, Tr.t("Connected"), "󰂱");
         }
     }
 }

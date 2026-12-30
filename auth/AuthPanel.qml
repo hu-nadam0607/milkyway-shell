@@ -53,7 +53,7 @@ DropCard {
         ignoreUnknownSignals: true
         function onSelectedIdentityChanged() { win.identity(); }
         function onIsResponseRequiredChanged() { if (win.flow && win.flow.isResponseRequired) { win.busy = false; field.grab(); } }
-        function onAuthenticationFailed() { win.busy = false; win.noteBad = true; win.note = Tr.t("Hibás jelszó"); field.refuse(); }
+        function onAuthenticationFailed() { win.busy = false; win.noteBad = true; win.note = Tr.t("Wrong password"); field.refuse(); }
         function onSupplementaryMessageChanged() {
             if (!win.flow || !win.flow.supplementaryMessage) return;
             win.noteBad = win.flow.supplementaryIsError;
@@ -61,14 +61,14 @@ DropCard {
         }
     }
 
-    DropCardHead { bar: win.bar; icon: "󰒃"; title: Tr.t("Rendszergazdai jog kell"); text: win.message }
+    DropCardHead { bar: win.bar; icon: "󰒃"; title: Tr.t("Administrator rights needed"); text: win.message }
     AuthField { id: field; width: parent.width; bar: win.bar; busy: win.busy; visibleText: win.flow !== null && win.flow.responseVisible; bad: win.noteBad && win.note !== ""; onAccepted: text => win.submit(text); onEdited: win.note = "" }
 
     Text {
         font.family: Theme.fontText
         visible: text !== ""
         width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText
-        text: win.note !== "" ? win.note : (win.caps ? Tr.t("A Caps Lock be van kapcsolva") : "")
+        text: win.note !== "" ? win.note : (win.caps ? Tr.t("Caps Lock is on") : "")
         color: win.note !== "" && !win.noteBad ? Theme.c("#C6D3E2") : (win.note !== "" ? Theme.c("#FF6B7A") : Theme.c("#FFD166"))
         font.pixelSize: Theme.fsText
     }
@@ -92,8 +92,8 @@ DropCard {
             id: buttons
             anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
             spacing: 8
-            PillButton { bar: win.bar; text: Tr.t("Mégse"); onClicked: win.cancel() }
-            PillButton { bar: win.bar; main: true; text: win.busy ? Tr.t("Ellenőrzés…") : Tr.t("Engedélyezés"); onClicked: field.send() }
+            PillButton { bar: win.bar; text: Tr.t("Cancel"); onClicked: win.cancel() }
+            PillButton { bar: win.bar; main: true; text: win.busy ? Tr.t("Checking…") : Tr.t("Allow"); onClicked: field.send() }
         }
     }
 }

@@ -15,10 +15,11 @@ import sys
 import time
 
 import kdl
+import paths
 
 sys.dont_write_bytecode = True
 
-CONF = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "niri/modules/outputs.kdl")
+CONF = os.path.join(paths.MODULES, "outputs.kdl")
 WAIT = 16
 
 
@@ -99,11 +100,14 @@ def rewrite(text, name, ids, ch):
 
 
 def save(changes, ids):
-    text = new = kdl.read(CONF)
     for name, ch in changes.items():
-        new = rewrite(new, name, ids[name], ch)
-    if new != text:
-        kdl.save(CONF, new)
+        # Next to a configuration of the user's own the screen may be described in there; a second description would not count
+        known = [i.lower() for i in ids[name]]
+        path = paths.BESIDE and kdl.holder(os.path.join(paths.NIRI, "config.kdl"), "output", lambda arg: arg is not None and arg.lower() in known) or CONF
+        text = kdl.read(path)
+        new = rewrite(text, name, ids[name], ch)
+        if new != text:
+            kdl.save(path, new)
 
 
 def try_out(changes):

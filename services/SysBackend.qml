@@ -66,7 +66,7 @@ Scope {
                     const res = JSON.parse(this.text);
                     if (res.needsPassword && res.ssid) {
                         sys.form = { mode: res.mode || "psk", ssid: res.ssid, uuid: res.uuid || "", hidden: Boolean(res.hidden) };
-                        sys.say(res.error || Tr.t("Jelszó szükséges: ") + res.ssid);
+                        sys.say(res.error || Tr.t("Password required: ") + res.ssid);
                     } else if (!res.ok && res.error) sys.say(res.error);
                     else if (sys.form !== null) { sys.form = null; sys.joined(); }
                 } catch (e) {}

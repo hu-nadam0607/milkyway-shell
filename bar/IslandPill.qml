@@ -83,7 +83,7 @@ Item {
                     x: 8; spacing: 8
                     anchors.verticalCenter: parent.verticalCenter
                     Text { font.family: Theme.fontText; text: "•"; color: Theme.textMuted; font.pixelSize: Theme.fsText }
-                    Text { font.family: Theme.fontText; text: title.text; color: Theme.textPrimary; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
+                    Text { font.family: Theme.fontText; textFormat: Text.PlainText; text: title.text; color: Theme.textPrimary; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
                 }
             }
         }

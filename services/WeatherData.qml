@@ -50,13 +50,13 @@ Scope {
     function at(v) { return warmest > coldest ? (v - coldest) / (warmest - coldest) : 0.5; }
 
     function label(code) {
-        var m = { 0: Tr.t("Derült"), 1: Tr.t("Többnyire derült"), 2: Tr.t("Közepesen felhős"), 3: Tr.t("Borult"), 45: Tr.t("Köd"), 48: Tr.t("Zúzmarás köd"),
-            51: Tr.t("Gyenge szitálás"), 53: Tr.t("Szitálás"), 55: Tr.t("Erős szitálás"), 56: Tr.t("Ónos szitálás"), 57: Tr.t("Erős ónos szitálás"),
-            61: Tr.t("Gyenge eső"), 63: Tr.t("Eső"), 65: Tr.t("Erős eső"), 66: Tr.t("Ónos eső"), 67: Tr.t("Erős ónos eső"),
-            71: Tr.t("Gyenge havazás"), 73: Tr.t("Havazás"), 75: Tr.t("Erős havazás"), 77: Tr.t("Hódara"),
-            80: Tr.t("Gyenge zápor"), 81: Tr.t("Zápor"), 82: Tr.t("Heves zápor"), 85: Tr.t("Hózápor"), 86: Tr.t("Erős hózápor"),
-            95: Tr.t("Zivatar"), 96: Tr.t("Zivatar jégesővel"), 99: Tr.t("Heves zivatar jégesővel") };
-        return m[code] !== undefined ? m[code] : Tr.t("Ismeretlen");
+        var m = { 0: Tr.t("Clear"), 1: Tr.t("Mostly clear"), 2: Tr.t("Partly cloudy"), 3: Tr.t("Overcast"), 45: Tr.t("Fog"), 48: Tr.t("Freezing fog"),
+            51: Tr.t("Light drizzle"), 53: Tr.t("Drizzle"), 55: Tr.t("Heavy drizzle"), 56: Tr.t("Freezing drizzle"), 57: Tr.t("Heavy freezing drizzle"),
+            61: Tr.t("Light rain"), 63: Tr.t("Rain"), 65: Tr.t("Heavy rain"), 66: Tr.t("Freezing rain"), 67: Tr.t("Heavy freezing rain"),
+            71: Tr.t("Light snow"), 73: Tr.t("Snow"), 75: Tr.t("Heavy snow"), 77: Tr.t("Snow grains"),
+            80: Tr.t("Light showers"), 81: Tr.t("Showers"), 82: Tr.t("Violent showers"), 85: Tr.t("Snow showers"), 86: Tr.t("Heavy snow showers"),
+            95: Tr.t("Thunderstorm"), 96: Tr.t("Thunderstorm with hail"), 99: Tr.t("Severe thunderstorm with hail") };
+        return m[code] !== undefined ? m[code] : Tr.t("Unknown");
     }
 
     function icon(f, isNight) {
@@ -66,9 +66,9 @@ Scope {
     }
 
     function dayName(iso, i) {
-        if (i === 0) return Tr.t("Ma");
+        if (i === 0) return Tr.t("Today");
         var d = iso.split("-");
-        return [Tr.t("Vas"), Tr.t("Hét"), Tr.t("Kedd"), Tr.t("Sze"), Tr.t("Csüt"), Tr.t("Pén"), Tr.t("Szo")][new Date(Number(d[0]), Number(d[1]) - 1, Number(d[2])).getDay()];
+        return [Tr.t("Sun"), Tr.t("Mon"), Tr.t("Tue"), Tr.t("Wed"), Tr.t("Thu"), Tr.t("Fri"), Tr.t("Sat")][new Date(Number(d[0]), Number(d[1]) - 1, Number(d[2])).getDay()];
     }
 
     Connections { target: Tr; function onWordsChanged() { wt.days = wt.days.map((d, i) => Object.assign({}, d, { name: wt.dayName(d.iso, i) })); } }
@@ -108,7 +108,7 @@ Scope {
                     wt.fetchedAt = Date.now();
                     wt.error = "";
                 } catch (e) {
-                    wt.error = Tr.t("Nem sikerült frissíteni – kattints az újrapróbáláshoz");
+                    wt.error = Tr.t("Could not refresh – click to try again");
                 }
             }
         }

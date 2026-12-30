@@ -16,7 +16,7 @@ Column {
     Process {
         running: true
         command: ["python3", Quickshell.shellPath("scripts/about.py")]
-        stdout: StdioCollector { onStreamFinished: { try { const d = JSON.parse(this.text); pg.info = d.rows; pg.built = Tr.t("Utolsó módosítás: ") + When.plain(new Date(d.last * 1000)); } catch (e) {} } }
+        stdout: StdioCollector { onStreamFinished: { try { const d = JSON.parse(this.text); pg.info = d.rows; pg.built = Tr.t("Last changed: ") + When.plain(new Date(d.last * 1000)); } catch (e) {} } }
     }
 
     Item {
@@ -26,14 +26,14 @@ Column {
             anchors.left: gal.right; anchors.leftMargin: 22; anchors.verticalCenter: parent.verticalCenter
             spacing: 4
             Text { font.family: Theme.fontText; text: "milkyway-shell"; color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsDisplay; font.weight: Font.Bold }
-            Text { font.family: Theme.fontText; text: Tr.t("Saját desktop-shell Quickshellhez és Nirihez"); color: Theme.c("#C6D3E2"); font.pixelSize: Theme.fsText }
+            Text { font.family: Theme.fontText; text: Tr.t("Milkyway morphing shell, built on Niri."); color: Theme.c("#C6D3E2"); font.pixelSize: Theme.fsText }
             Text { font.family: Theme.fontText; text: pg.built; color: pg.bar.accent2Color; font.pixelSize: Theme.fsText }
         }
         PillButton {
             id: copy
             property bool done: false
             anchors.right: parent.right; anchors.rightMargin: 4; anchors.verticalCenter: parent.verticalCenter
-            bar: pg.bar; lit: done; text: done ? Tr.t("Másolva") : Tr.t("Másolás")
+            bar: pg.bar; lit: done; text: done ? Tr.t("Copied") : Tr.t("Copy")
             onClicked: { Quickshell.clipboardText = pg.info.map(r => r.label + ": " + r.value).join("\n"); done = true; back.restart(); }
             Timer { id: back; interval: 1600; onTriggered: copy.done = false }
         }
@@ -44,12 +44,12 @@ Column {
         property var news: ({ state: "" })
         readonly property bool fresh: news.state === "new"
         bar: pg.bar; icon: fresh ? "󰚰" : "󰑓"; on: fresh
-        title: ask.running ? Tr.t("Keresem az új változatot…") : ({
-            "same": Tr.t("Ez a legújabb változat"), "new": Tr.f("Frissítés érhető el: %1 új változás", news.count),
-            "offline": Tr.t("Most nem érhető el a GitHub"), "none": Tr.t("Ez a példány nem a GitHubról való")
-        })[news.state] || Tr.t("Új változat")
-        sub: fresh ? Tr.t("Terminálban: milkyway update") : (news.state === "offline" ? Tr.t("Ellenőrizd a netet, és próbáld újra") : (news.state === "none" ? Tr.t("Ezért nem tudom, van-e újabb") : Tr.t("Csak akkor kérdezi le, ha te kéred")))
-        PillButton { anchors.verticalCenter: parent.verticalCenter; bar: pg.bar; main: true; text: Tr.t("Frissítés ellenőrzése"); onClicked: ask.running = true }
+        title: ask.running ? Tr.t("Looking for a new version…") : ({
+            "same": Tr.t("This is the latest version"), "new": Tr.f("Update available, new changes: %1", news.count),
+            "offline": Tr.t("GitHub can't be reached right now"), "none": Tr.t("This copy didn't come from GitHub")
+        })[news.state] || Tr.t("New version")
+        sub: fresh ? Tr.t("In a terminal: milkyway update") : (news.state === "offline" ? Tr.t("Check the connection and try again") : (news.state === "none" ? Tr.t("So there is no telling whether there is a newer one") : Tr.t("Only asks when you tell it to")))
+        PillButton { anchors.verticalCenter: parent.verticalCenter; bar: pg.bar; main: true; text: Tr.t("Check for updates"); onClicked: ask.running = true }
         Process {
             id: ask
             command: ["python3", Quickshell.shellPath("scripts/news.py")]

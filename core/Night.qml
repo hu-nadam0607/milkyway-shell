@@ -30,7 +30,7 @@ Singleton {
         const ago = t => (m - t + 1440) % 1440;
         const isOn = ago(from) < ago(to), t = isOn ? from : to;
         const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (t > m ? 1 : 0));
-        return { on: isOn, key: Qt.formatDate(d, "yyyyMMdd") + "-" + from + "-" + to + (isOn ? "-be" : "-ki") };
+        return { on: isOn, key: Qt.formatDate(d, "yyyyMMdd") + "-" + from + "-" + to + (isOn ? "-on" : "-off") };
     }
     function check() {
         if (!Prefs.o.nightAuto || Prefs.o.nightFrom === Prefs.o.nightTo) return;
@@ -67,7 +67,7 @@ Singleton {
         onStarted: root.send()
         stdout: SplitParser {
             onRead: l => {
-                root.error = l === "busy" ? Tr.t("Más program vezérli a képernyő színeit") : (l === "unsupported" ? Tr.t("A kompozitor nem támogatja") : "");
+                root.error = l === "busy" ? Tr.t("Another program controls the screen colours") : (l === "unsupported" ? Tr.t("Not supported by the compositor") : "");
                 if (root.error !== "") Quickshell.execDetached(["notify-send", "-a", "milkyway-shell", "Night Shift", root.error]);
             }
         }

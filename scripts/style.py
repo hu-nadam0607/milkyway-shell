@@ -13,7 +13,7 @@ import sys
 import paths
 
 STYLE_PATH = paths.STYLE
-RULES_PATH = os.path.expanduser("~/.config/niri/modules/rules.kdl")
+RULES_PATH = os.path.join(paths.MODULES, "rules.kdl")
 GHOSTTY_PATH = os.path.expanduser("~/.config/ghostty/config")
 CACHE_WP = os.path.expanduser("~/.cache/milkyway_wallpaper")
 
@@ -147,7 +147,7 @@ def read_rgb64(path):
             if res.returncode == 0 and len(res.stdout) >= 64 * 64 * 3:
                 return res.stdout[:64 * 64 * 3]
 
-    raise RuntimeError("Nincs elérhető képolvasó (Pillow, ffmpeg vagy ImageMagick).")
+    raise RuntimeError("nothing here can read pictures (Pillow, ffmpeg or ImageMagick)")
 
 
 def bin_average_hsv(pixels_in_bins):
@@ -228,17 +228,9 @@ def sync_apps_accent(accent_hex: str, accent2_hex: str = None):
         return []
     if len(hex2) != 6:
         hex2 = hex1
-    niri_dir = os.path.expanduser("~/.config/niri")
-    targets = []
-    if os.path.isfile(RULES_PATH):
-        targets.append(RULES_PATH)
-    if os.path.isdir(niri_dir):
-        for root, _, files in os.walk(niri_dir):
-            for fn in sorted(files):
-                if fn.endswith(".kdl"):
-                    p = os.path.join(root, fn)
-                    if p not in targets:
-                        targets.append(p)
+    # Only the files of the shell; what the user wrote elsewhere keeps its colours
+    niri_dir = paths.MODULES
+    targets = [os.path.join(niri_dir, n) for n in sorted(os.listdir(niri_dir)) if n.endswith(".kdl")] if os.path.isdir(niri_dir) else []
     pat_grad_from = re.compile(r'(\bfrom\s*=\s*"#)([0-9a-fA-F]{6})([0-9a-fA-F]{2})?(")')
     pat_grad_to = re.compile(r'(\bto\s*=\s*"#)([0-9a-fA-F]{6})([0-9a-fA-F]{2})?(")')
     updated = []
@@ -272,7 +264,7 @@ def sync_apps_accent(accent_hex: str, accent2_hex: str = None):
             val = subprocess.run(["niri", "validate"], capture_output=True, text=True, check=False)
             if val.returncode != 0:
                 shutil.copy2(bak, p)
-                print(f"HIBA: niri validate elhasalt ({p}), visszaállítva: {val.stderr.strip()}", file=sys.stderr)
+                print(f"niri validate refused {p}, put back: {val.stderr.strip()}", file=sys.stderr)
                 continue
         updated.append(os.path.relpath(p, niri_dir) if p.startswith(niri_dir) else os.path.basename(p))
     if updated and shutil.which("niri"):
@@ -311,7 +303,7 @@ def sync_apps_opacity(opacity: float):
                 val = subprocess.run(["niri", "validate"], capture_output=True, text=True, check=False)
                 if val.returncode != 0:
                     shutil.copy2(bak, RULES_PATH)
-                    print("HIBA: niri validate elhasalt, rules.kdl visszaállítva:", val.stderr.strip(), file=sys.stderr)
+                    print("niri validate refused rules.kdl, put back:", val.stderr.strip(), file=sys.stderr)
                 else:
                     updated.append("rules.kdl")
             else:
@@ -372,7 +364,7 @@ def sync_apps_blur(raw_blur):
                 val = subprocess.run(["niri", "validate"], capture_output=True, text=True, check=False)
                 if val.returncode != 0:
                     shutil.copy2(bak, RULES_PATH)
-                    print("HIBA: niri validate elhasalt blur frissítésnél, visszaállítva.", file=sys.stderr)
+                    print("niri validate refused the new blur, put back", file=sys.stderr)
                 else:
                     updated.append("rules.kdl")
 
@@ -502,7 +494,7 @@ def main():
             print(f"OK: {wp} -> {style['accent']} / {style['accent2']}")
         else:
             save_style(style)
-            print("Infó: nem találtam aktív háttérkép fájlt (add meg paraméterként: style.py sync /ut/kep.jpg).")
+            print("No wallpaper in use was found; name one: style.py sync /path/to/picture.jpg")
         return
 
     if cmd == "set-opacity" and len(args) > 1:
@@ -510,7 +502,7 @@ def main():
         style["opacity"] = round(op, 2)
         save_style(style)
         touched = sync_apps_opacity(style["opacity"])
-        print(f"OK: opacity={style['opacity']:.2f} (frissítve: style.json" + (", " + ", ".join(touched) if touched else "") + ")")
+        print(f"OK: opacity={style['opacity']:.2f} (updated: style.json" + (", " + ", ".join(touched) if touched else "") + ")")
         return
 
     if cmd == "set-blur" and len(args) > 1:
@@ -524,7 +516,7 @@ def main():
         style["blur"] = val
         save_style(style)
         touched = sync_apps_blur(val)
-        print(f"OK: blur={val} (frissítve: style.json" + (", " + ", ".join(touched) if touched else "") + ")")
+        print(f"OK: blur={val} (updated: style.json" + (", " + ", ".join(touched) if touched else "") + ")")
         return
 
     if cmd == "set" and len(args) > 2:
@@ -537,12 +529,12 @@ def main():
         t1 = sync_apps_opacity(style["opacity"])
         t2 = sync_apps_blur(val)
         all_t = sorted(set(t1 + t2))
-        print(f"OK: opacity={style['opacity']:.2f}, blur={val} (frissítve: style.json" + (", " + ", ".join(all_t) if all_t else "") + ")")
+        print(f"OK: opacity={style['opacity']:.2f}, blur={val} (updated: style.json" + (", " + ", ".join(all_t) if all_t else "") + ")")
         return
 
     if cmd == "apply-accent":
         touched = sync_apps_accent(style["accent"], style["accent2"])
-        print(f"OK: active-color={style['accent']} / {style['accent2']} (frissítve: " + (", ".join(touched) if touched else "már aktuális / nincs találat") + ")")
+        print(f"OK: active-color={style['accent']} / {style['accent2']} (updated: " + (", ".join(touched) if touched else "nothing to do") + ")")
         return
 
     print(json.dumps(style, indent=2))

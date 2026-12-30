@@ -29,7 +29,7 @@ Row {
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: 6
                 Text { anchors.verticalCenter: parent.verticalCenter; text: chip.caps ? "󰪛" : "󰎠"; font.family: Theme.fontMono; font.pixelSize: Theme.fsIcon; color: chip.on ? chip.lamp : Theme.c("#8E9AAF") }
-                Text { font.family: Theme.fontText; anchors.verticalCenter: parent.verticalCenter; text: (chip.caps ? "Caps Lock: " : "Num Lock: ") + (chip.on ? Tr.t("Be") : Tr.t("Ki")).toLowerCase(); color: chip.on ? Theme.c("#FFFFFF") : Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText; font.weight: chip.on ? Font.DemiBold : Font.Normal }
+                Text { font.family: Theme.fontText; anchors.verticalCenter: parent.verticalCenter; text: (chip.caps ? "Caps Lock: " : "Num Lock: ") + (chip.on ? Tr.t("On") : Tr.t("Off")).toLowerCase(); color: chip.on ? Theme.c("#FFFFFF") : Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText; font.weight: chip.on ? Font.DemiBold : Font.Normal }
             }
         }
     }

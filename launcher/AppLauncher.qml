@@ -60,7 +60,12 @@ Column {
                 result.push(app);
             }
         }
-        result.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+        // What starts with the text comes first, then what has a word starting with it
+        const rank = app => {
+            const name = (app.name || "").toLowerCase();
+            return q === "" || name.startsWith(q) ? 0 : name.includes(" " + q) ? 1 : 2;
+        };
+        result.sort((a, b) => rank(a) - rank(b) || (a.name || "").localeCompare(b.name || ""));
         return result;
     }
 
@@ -136,7 +141,7 @@ Column {
                 Text {
                     font.family: Theme.fontText
                     anchors.fill: parent
-                    text: Tr.t("Alkalmazás keresése… (> parancsok)")
+                    text: Tr.t("Search apps… (> commands)")
                     color: Theme.textMuted
                     font.pixelSize: Theme.fsText
                     visible: searchInput.text === ""

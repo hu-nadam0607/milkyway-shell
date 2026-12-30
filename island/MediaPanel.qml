@@ -82,7 +82,7 @@ Rectangle {
             Text { font.family: Theme.fontText; text: "✦"; color: mp.bar.accentColor; font.pixelSize: Theme.fsText }
             Text {
                 font.family: Theme.fontText
-                text: mp.player ? (mp.playing ? Tr.t("Most szól") : Tr.t("Szüneteltetve")) + (mp.player.identity ? "  •  " + mp.player.identity : "") : Tr.t("Csend a galaxisban")
+                text: mp.player ? (mp.playing ? Tr.t("Now playing") : Tr.t("Paused")) + (mp.player.identity ? "  •  " + mp.player.identity : "") : Tr.t("Silence in the galaxy")
                 color: mp.bar.accentColor; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold
             }
         }
@@ -90,9 +90,9 @@ Rectangle {
         Column {
             width: parent.width
             spacing: 4
-            Text { font.family: Theme.fontText; width: parent.width; text: mp.player ? (mp.player.trackTitle || Tr.t("Ismeretlen szám")).replace(/\s*\n\s*/g, " ") : Tr.t("Indíts el egy számot bármelyik lejátszóban"); color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.Bold; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight }
-            Text { font.family: Theme.fontText; width: parent.width; visible: text !== ""; text: mp.player ? (mp.player.trackArtist || "") : ""; color: Theme.c("#C6D3E2"); font.pixelSize: Theme.fsText; elide: Text.ElideRight }
-            Text { font.family: Theme.fontText; width: parent.width; visible: text !== ""; text: mp.player ? (mp.player.trackAlbum || "") : ""; color: Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText; elide: Text.ElideRight }
+            Text { font.family: Theme.fontText; textFormat: Text.PlainText; width: parent.width; text: mp.player ? (mp.player.trackTitle || Tr.t("Unknown track")).replace(/\s*\n\s*/g, " ") : Tr.t("Start a track in any player"); color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.Bold; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight }
+            Text { font.family: Theme.fontText; textFormat: Text.PlainText; width: parent.width; visible: text !== ""; text: mp.player ? (mp.player.trackArtist || "") : ""; color: Theme.c("#C6D3E2"); font.pixelSize: Theme.fsText; elide: Text.ElideRight }
+            Text { font.family: Theme.fontText; textFormat: Text.PlainText; width: parent.width; visible: text !== ""; text: mp.player ? (mp.player.trackAlbum || "") : ""; color: Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText; elide: Text.ElideRight }
         }
 
         // Comet: the tail is what has been played, the head can be dragged

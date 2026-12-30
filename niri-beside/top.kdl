@@ -1,0 +1,8 @@
+// milkyway-shell, the part that comes before your own configuration: what you set yourself counts over this
+
+// How windows look; transparency and blur are set in Settings, Appearance
+include "modules/rules.kdl"
+include "modules/rules-true-colour.kdl"
+
+// The panels of the shell. A shortcut you use for something else already stays yours
+include "modules/binds/shell.kdl"

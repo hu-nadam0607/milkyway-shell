@@ -21,10 +21,10 @@ HOME = os.path.expanduser("~")
 CONFIG = ENV.get("XDG_CONFIG_HOME") or HOME + "/.config"
 CACHE = (ENV.get("XDG_CACHE_HOME") or HOME + "/.cache") + "/milkyway-fetch"
 
-EN = {"Rendszer": "System", "Hardver": "Hardware", "Környezet": "Session", "Ablakkezelő": "Compositor",
-      "Csomagok": "Packages", "Üzemidő": "Uptime", "Processzor": "CPU", "Videokártya": "GPU", "Memória": "Memory",
-      "Tárhely": "Disk", "Kijelző": "Display", "Akku": "Battery", "Terminál": "Terminal", "Betűtípus": "Font",
-      "Héj": "Shell", "Most szól": "Playing", "nap": "d", "óra": "h", "perc": "min", "szál": "threads"}
+HU = {"System": "Rendszer", "Hardware": "Hardver", "Session": "Környezet", "Compositor": "Ablakkezelő", "Packages": "Csomagok",
+      "Uptime": "Üzemidő", "CPU": "Processzor", "GPU": "Videokártya", "Memory": "Memória", "Disk": "Tárhely",
+      "Display": "Kijelző", "Battery": "Akku", "Terminal": "Terminál", "Font": "Betűtípus", "Shell": "Héj",
+      "Playing": "Most szól", "d": "nap", "h": "óra", "min": "perc", "threads": "szál"}
 
 
 # ---------- milkyway-shell ----------
@@ -330,41 +330,41 @@ def build(root, tr, c1, c2, muted, left, size, plain):
         mods.append({"type": "title", "format": "{user-name}@{host-name}"})
     else:
         mods.append({"type": "title", "format": " " + BOLD + fg(c1) + "{user-name}" + RST + DIM + " @ " + RST + BOLD + fg(c2) + "{host-name}" + RST})
-        text(" " + grad("✦ milkyway" + ("-shell" if root else "")) + RST + DIM + "  ·  " + time.strftime("%Y. %m. %d.  %H:%M" if tr("nap") == "nap" else "%d %b %Y  %H:%M") + RST)
+        text(" " + grad("✦ milkyway" + ("-shell" if root else "")) + RST + DIM + "  ·  " + time.strftime("%Y. %m. %d.  %H:%M" if tr("d") != "d" else "%d %b %Y  %H:%M") + RST)
         text("")
 
-    top(tr("Rendszer"))
+    top(tr("System"))
     row("os", 0xF08C7, "OS", b + "{pretty-name}" + r + d + " {arch}" + r)
     row("kernel", 0xF033D, "Kernel", "{release}", .2)
-    row("wm", 0xF056E, "Ablakkezelő", "{pretty-name} {version}" + d + "  {protocol-name}" + r, .4)
+    row("wm", 0xF056E, "Compositor", "{pretty-name} {version}" + d + "  {protocol-name}" + r, .4)
     if root:
         row("custom", 0xF0018, "Desktop-shell", "milkyway-shell" + d + "  Quickshell" + r, .6)
     if not small:
-        row("packages", 0xF03D7, "Csomagok", "{all}", .8)
-    row("uptime", 0xF0150, "Üzemidő", "{?days}{days} %s {?}{?hours}{hours} %s {?}{minutes} %s" % (tr("nap"), tr("óra"), tr("perc")), 1)
+        row("packages", 0xF03D7, "Packages", "{all}", .8)
+    row("uptime", 0xF0150, "Uptime", "{?days}{days} %s {?}{?hours}{hours} %s {?}{minutes} %s" % (tr("d"), tr("h"), tr("min")), 1)
     if not small:
         bottom()
-        top(tr("Hardver"))
+        top(tr("Hardware"))
 
     use = "{percentage}" if plain else "{percentage-bar} {percentage}"
     of = lambda used, total: d + "  {%s}" % used + ("" if small else " / {%s}" % total) + r
-    row("cpu", 0xF0EE0, "Processzor", "{name}" + ("" if small else d + "  {cores-logical} %s" % tr("szál") + r))
-    row("gpu", 0xF08AE, "Videokártya", "{name}", .2)
+    row("cpu", 0xF0EE0, "CPU", "{name}" + ("" if small else d + "  {cores-logical} %s" % tr("threads") + r))
+    row("gpu", 0xF08AE, "GPU", "{name}", .2)
     if not small:
-        row("display", 0xF0379, "Kijelző", "{width}×{height}" + d + "  {refresh-rate} Hz  {name}" + r, .4)
-    row("memory", 0xF035B, "Memória", use + of("used", "total"), .6)
+        row("display", 0xF0379, "Display", "{width}×{height}" + d + "  {refresh-rate} Hz  {name}" + r, .4)
+    row("memory", 0xF035B, "Memory", use + of("used", "total"), .6)
     for p in disks():
-        row("disk", 0xF02CA, "Tárhely", use.replace("percentage", "size-percentage") + of("size-used", "size-total"), .8, extra=" " + p, folders=p)
-    row("battery", 0xF0079, "Akku", "{capacity-bar} {capacity}" if not plain else "{capacity}", 1)
+        row("disk", 0xF02CA, "Disk", use.replace("percentage", "size-percentage") + of("size-used", "size-total"), .8, extra=" " + p, folders=p)
+    row("battery", 0xF0079, "Battery", "{capacity-bar} {capacity}" if not plain else "{capacity}", 1)
     bottom()
 
     if not small:
-        top(tr("Környezet"))
-        row("terminal", 0xF018D, "Terminál", "{pretty-name}" + d + " {version}" + r)
-        row("terminalfont", 0xF06D6, "Betűtípus", "{combined}", .33)
+        top(tr("Session"))
+        row("terminal", 0xF018D, "Terminal", "{pretty-name}" + d + " {version}" + r)
+        row("terminalfont", 0xF06D6, "Font", "{combined}", .33)
         prompt = d + "  + starship" + r if ENV.get("STARSHIP_SHELL") else ""
-        row("shell", 0xF07B7, "Héj", "{pretty-name}" + d + " {version}" + r + prompt, .66)
-        row("media", 0xF075A, "Most szól", "{?artist}{artist}" + d + " – " + r + "{?}{title}", 1)
+        row("shell", 0xF07B7, "Shell", "{pretty-name}" + d + " {version}" + r + prompt, .66)
+        row("media", 0xF075A, "Playing", "{?artist}{artist}" + d + " – " + r + "{?}{title}", 1)
         bottom()
 
     if not plain:
@@ -380,7 +380,7 @@ def main():
     root = shell_root()
     style, prefs = (load(CONFIG + "/milkyway-shell/style.json"), load(CONFIG + "/milkyway-shell/prefs.json")) if root else ({}, {})
     lang = ENV.get("MILKYWAY_FETCH_LANG") or prefs.get("lang") or (ENV.get("LC_ALL") or ENV.get("LC_MESSAGES") or ENV.get("LANG") or "")
-    tr = (lambda s: s) if str(lang).startswith("hu") else (lambda s: EN.get(s, s))
+    tr = (lambda s: HU.get(s, s)) if str(lang).startswith("hu") else (lambda s: s)
     a1, a2 = accents(style)
 
     plain = not sys.stdout.isatty() or "NO_COLOR" in ENV or ENV.get("TERM") == "dumb"

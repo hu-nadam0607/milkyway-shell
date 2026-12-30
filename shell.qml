@@ -184,18 +184,18 @@ ShellRoot {
     LockKeys {
         id: lockKeys
         enabled: Prefs.o.hintKeys || authAgent.active
-        onSwitched: (key, on) => { if (Prefs.o.hintKeys && !authAgent.active) root.showHint(key, key === "caps" ? "󰪛" : "󰎠", key === "caps" ? "Caps Lock" : "Num Lock", on ? Tr.t("Be") : Tr.t("Ki"), on); }
+        onSwitched: (key, on) => { if (Prefs.o.hintKeys && !authAgent.active) root.showHint(key, key === "caps" ? "󰪛" : "󰎠", key === "caps" ? "Caps Lock" : "Num Lock", on ? Tr.t("On") : Tr.t("Off"), on); }
     }
-    AudioWatch { onSwitched: (kind, name, icon) => { if (Prefs.o.hintAudio) root.showHint(kind, icon, kind === "out" ? Tr.t("Kimenet") : Tr.t("Bemenet"), name, true); } }
+    AudioWatch { onSwitched: (kind, name, icon) => { if (Prefs.o.hintAudio) root.showHint(kind, icon, kind === "out" ? Tr.t("Output") : Tr.t("Input"), name, true); } }
     readonly property bool gaming: gameMode.active
     Binding { target: Theme; property: "lean"; value: root.gaming }
-    GameMode { id: gameMode; onSwitched: on => root.showHint("game", "󰊗", Tr.t("Játékmód"), on ? Tr.t("Be") : Tr.t("Ki"), on) }
+    GameMode { id: gameMode; onSwitched: on => root.showHint("game", "󰊗", Tr.t("Game mode"), on ? Tr.t("On") : Tr.t("Off"), on) }
 
     // --- Services ---
     IdleWatch { gameMode: root.gaming }
     Component.onCompleted: Night.check()      // the timer and the saved state apply from the start
     NiriState { id: niri; onSwitched: output => { if (output === topBar.output) topBar.triggerWsPulse(); }
-                onLayoutSwitched: name => root.showHint("layout", "󰌌", Tr.t("Kiosztás"), name, true)
+                onLayoutSwitched: name => root.showHint("layout", "󰌌", Tr.t("Layout"), name, true)
                 onConfigFailed: Quickshell.execDetached(["python3", Quickshell.shellPath("scripts/niri_error.py")]) }
     NotifStore {
         id: notifs
@@ -225,14 +225,14 @@ ShellRoot {
     Timer { id: noticeGap; interval: 1900; onTriggered: root.nextNotice() }
     Updates { id: updates; gaming: root.gaming }
     AppThemes { accent: topBar.accentRaw; accent2: topBar.accent2Raw }
-    BatteryWatch { store: notifs; onLow: (name, pct) => root.notice("Bluetooth", name, Tr.f("Merül az akkumulátor: %1%", pct), Theme.batteryLow) }
+    BatteryWatch { store: notifs; onLow: (name, pct) => root.notice("Bluetooth", name, Tr.f("Battery low: %1%", pct), Theme.batteryLow) }
     LinkWatch { onEvent: (app, summary, body, icon) => root.notice(app, summary, body, icon) }
     ScreenSetup {
         id: screenSetup
         onAskingChanged: if (asking) { root.closeOthers(""); root.expanded = false; topBar.activePopup = ""; keepCard.activeAsync = true; }
         onFinished: (kept, error) => {
             if (kept) wpLayer.resized();
-            if (error !== "") notifs.post("Monitor", Tr.t("Nem sikerült"), error, "󰍹");
+            if (error !== "") notifs.post("Monitor", Tr.t("Failed"), error, "󰍹");
         }
     }
     ClipWatch {}
@@ -255,9 +255,9 @@ ShellRoot {
     UsbWatch { id: usbWatch; onEvent: (summary, body, icon) => root.notice("USB", summary, body, icon) }
     Screenshots {
         id: shots
-        onTaken: (file, region) => notifs.post(Tr.t("Képernyőkép"), region ? Tr.t("Képmetszet") : "PrintScreen",
+        onTaken: (file, region) => notifs.post(Tr.t("Screenshot"), region ? Tr.t("Region") : "PrintScreen",
                                                file.replace(Quickshell.env("HOME") + "/", "~/"), "󰄀")
-        onFailed: notifs.post(Tr.t("Képernyőkép"), Tr.t("Nem sikerült"), Tr.t("A képet nem lehetett elmenteni."), "")
+        onFailed: notifs.post(Tr.t("Screenshot"), Tr.t("Failed"), Tr.t("The picture could not be saved."), "")
     }
 
     // --- Wallpaper ---

@@ -16,7 +16,7 @@ Column {
     Text {
         font.family: Theme.fontText
         visible: !bl.info.powered
-        text: !bl.info.ok && !bl.info.noController ? Tr.t("Betöltés…") : bl.info.noController ? Tr.t("Nincs Bluetooth vezérlő.") : Tr.t("Bluetooth kikapcsolva.")
+        text: !bl.info.ok && !bl.info.noController ? Tr.t("Loading…") : bl.info.noController ? Tr.t("No Bluetooth adapter.") : Tr.t("Bluetooth is off.")
         color: Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText
     }
 
@@ -28,8 +28,8 @@ Column {
         border.color: bl.bar.alphaColor(bl.bar.accentColor, 0.6)
         Column {
             x: 10; width: parent.width - 66; anchors.verticalCenter: parent.verticalCenter
-            Text { font.family: Theme.fontText; text: Tr.t("Látható és fogad"); color: Theme.c("#EAF2FB"); font.pixelSize: Theme.fsText }
-            Text { font.family: Theme.fontText; width: parent.width; elide: Text.ElideRight; text: bl.bar.bt.visibleOn ? Tr.t("Más eszközök most látják ezt a gépet") : Tr.t("Párosítás vagy fájlküldés telefonról"); color: Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText }
+            Text { font.family: Theme.fontText; text: Tr.t("Visible and receiving"); color: Theme.c("#EAF2FB"); font.pixelSize: Theme.fsText }
+            Text { font.family: Theme.fontText; width: parent.width; elide: Text.ElideRight; text: bl.bar.bt.visibleOn ? Tr.t("Other devices can see this computer now") : Tr.t("Pair or send files from a phone"); color: Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText }
         }
         Rectangle {
             anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
@@ -42,7 +42,7 @@ Column {
     }
 
     Repeater {
-        model: bl.info.powered ? [[Tr.t("Csatlakozva"), "connected"], [Tr.t("Párosított"), "paired"], [Tr.t("Talált eszközök"), "available"]] : []
+        model: bl.info.powered ? [[Tr.t("Connected"), "connected"], [Tr.t("Paired"), "paired"], [Tr.t("Devices found"), "available"]] : []
         Column {
             id: sec
             required property var modelData
@@ -71,9 +71,9 @@ Column {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
                             const d = row.modelData;
-                            if (row.on) bl.action(["bt-disconnect", d.mac], Tr.t("Leválasztva: ") + d.name);
-                            else if (sec.kind === "paired") bl.action(["bt-connect", d.mac], Tr.t("Csatlakoztatás: ") + d.name);
-                            else if (!bl.bar.bt.pairing) { bl.bar.bt.pair(d.mac); bl.action([], Tr.t("Párosítás: ") + d.name); }
+                            if (row.on) bl.action(["bt-disconnect", d.mac], Tr.t("Disconnected: ") + d.name);
+                            else if (sec.kind === "paired") bl.action(["bt-connect", d.mac], Tr.t("Connecting: ") + d.name);
+                            else if (!bl.bar.bt.pairing) { bl.bar.bt.pair(d.mac); bl.action([], Tr.t("Pairing: ") + d.name); }
                         }
                     }
                     Text { id: gl; x: 10; width: 20; horizontalAlignment: Text.AlignHCenter; anchors.verticalCenter: parent.verticalCenter; text: bl.bar.bt.glyph(row.modelData.icon); font.family: Theme.fontMono; font.pixelSize: Theme.fsIcon; color: row.on ? bl.bar.accentColor : Theme.c("#9EB2C8") }
@@ -86,7 +86,7 @@ Column {
                         Text { font.family: Theme.fontText; visible: row.pct >= 0; text: row.pct + "%"; color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; anchors.verticalCenter: parent.verticalCenter }
                         Text {
                             font.family: Theme.fontText
-                            text: row.on ? (ma.containsMouse ? Tr.t("Leválasztás") : Tr.t("Csatlakozva")) : (sec.kind === "paired" ? Tr.t("Csatlakoztatás") : Tr.t("Párosítás"))
+                            text: row.on ? (ma.containsMouse ? Tr.t("Disconnect") : Tr.t("Connected")) : (sec.kind === "paired" ? Tr.t("Connect") : Tr.t("Pair"))
                             color: row.on ? (ma.containsMouse ? Theme.c("#FF9AA4") : Theme.c("#7BE0A0")) : bl.bar.accentColor
                             font.pixelSize: Theme.fsText; anchors.verticalCenter: parent.verticalCenter
                         }
@@ -103,6 +103,6 @@ Column {
     Text {
         font.family: Theme.fontText
         visible: Boolean(bl.info.powered) && ["connected", "paired", "available"].every(k => (bl.info[k] || []).length === 0)
-        text: Tr.t("Nincs talált eszköz. Nyomj a Keresésre."); color: Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText
+        text: Tr.t("No devices found. Press Search."); color: Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText
     }
 }

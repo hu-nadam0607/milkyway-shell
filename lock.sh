@@ -20,4 +20,6 @@ if [ -s "$MILKYWAY_LOCK_MARK" ]; then
     rm -f "$MILKYWAY_LOCK_MARK"
     exit 0
 fi
-hyprlock -c "$HOME/.config/niri/hyprlock.conf"
+CONF=${XDG_CONFIG_HOME:-$HOME/.config}/niri
+[ ! -e "$CONF/milkyway/hyprlock.conf" ] || CONF=$CONF/milkyway
+hyprlock -c "$CONF/hyprlock.conf"

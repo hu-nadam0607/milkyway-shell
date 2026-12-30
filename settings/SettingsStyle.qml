@@ -9,23 +9,23 @@ Column {
     spacing: 9
 
     readonly property var palettes: [
-        { n: Tr.t("Tejút"), a: "#C07BFF", b: "#7BA8FF" }, { n: Tr.t("Neptunusz"), a: "#5AA9FF", b: "#5FE0E6" }, { n: "Aurora", a: "#5FE3A1", b: "#7BC8FF" },
-        { n: Tr.t("Nap"), a: "#FFC65C", b: "#FF8F5C" }, { n: "Mars", a: "#FF7E5F", b: "#FFB26B" }, { n: Tr.t("Rózsaköd"), a: "#FF7EB6", b: "#B78CFF" }, { n: Tr.t("Hold"), a: "#C8D2E0", b: "#91A0B8" }
+        { n: Tr.t("Milky Way"), a: "#C07BFF", b: "#7BA8FF" }, { n: Tr.t("Neptune"), a: "#5AA9FF", b: "#5FE0E6" }, { n: "Aurora", a: "#5FE3A1", b: "#7BC8FF" },
+        { n: Tr.t("Sunlight"), a: "#FFC65C", b: "#FF8F5C" }, { n: "Mars", a: "#FF7E5F", b: "#FFB26B" }, { n: Tr.t("Rose nebula"), a: "#FF7EB6", b: "#B78CFF" }, { n: Tr.t("Moon"), a: "#C8D2E0", b: "#91A0B8" }
     ]
     function pick(a, b) { win.style.setAccent([String(a), String(b)]); }
 
-    SetHead { bar: pg.bar; text: Tr.t("Téma és szöveg") }
+    SetHead { bar: pg.bar; text: Tr.t("Theme and text") }
     SetChoice {
-        bar: pg.bar; key: "scheme"; icon: Theme.wantLight ? "󰖙" : "󰖔"; title: Tr.t("Téma")
-        sub: Prefs.o.scheme !== "auto" ? Tr.t("Mindig ez marad, háttérváltáskor is") : (Prefs.o.wpLight ? Tr.t("A háttérképhez igazodik, most világos") : Tr.t("A háttérképhez igazodik, most sötét"))
-        options: [{ v: "auto", t: Tr.t("Automata") }, { v: "light", t: Tr.t("Világos") }, { v: "dark", t: Tr.t("Sötét") }]
+        bar: pg.bar; key: "scheme"; icon: Theme.wantLight ? "󰖙" : "󰖔"; title: Tr.t("Theme")
+        sub: Prefs.o.scheme !== "auto" ? Tr.t("Stays this way when the wallpaper changes") : (Prefs.o.wpLight ? Tr.t("Follows the wallpaper, light right now") : Tr.t("Follows the wallpaper, dark right now"))
+        options: [{ v: "auto", t: Tr.t("Auto") }, { v: "light", t: Tr.t("Light") }, { v: "dark", t: Tr.t("Dark") }]
     }
-    SetChoice { bar: pg.bar; key: "fontStep"; icon: "󰛖"; title: Tr.t("Betűméret"); sub: Tr.t("Az egész shellben"); options: [{ v: -1, t: Tr.t("Kisebb") }, { v: 0, t: Tr.t("Normál") }, { v: 1, t: Tr.t("Nagyobb") }] }
+    SetChoice { bar: pg.bar; key: "fontStep"; icon: "󰛖"; title: Tr.t("Font size"); sub: Tr.t("In the whole shell"); options: [{ v: -1, t: Tr.t("Smaller") }, { v: 0, t: Tr.t("Normal") }, { v: 1, t: Tr.t("Larger") }] }
 
-    SetHead { bar: pg.bar; text: Tr.t("Kiemelőszín") }
+    SetHead { bar: pg.bar; text: Tr.t("Accent colour") }
     SetRow {
-        bar: pg.bar; icon: "󰸉"; title: Tr.t("Szín a háttérképből"); clickable: true; on: !pg.bar.accentFixed
-        sub: Tr.t("Kikapcsolva a választott szín háttérváltáskor is marad")
+        bar: pg.bar; icon: "󰸉"; title: Tr.t("Wallpaper colour"); clickable: true; on: !pg.bar.accentFixed
+        sub: Tr.t("When off, your colour stays when the wallpaper changes")
         function flip() { if (pg.bar.accentFixed) pg.win.style.setAccent(["auto"]); else pg.pick(pg.bar.accentRaw, pg.bar.accent2Raw); }
         onClicked: flip()
         Toggle { bar: pg.bar; on: !pg.bar.accentFixed; anchors.verticalCenter: parent.verticalCenter; onToggled: parent.parent.flip() }
@@ -84,7 +84,7 @@ Column {
         }
     }
 
-    SetHead { bar: pg.bar; text: Tr.t("Ikonok és kurzor") }
-    SetSwitch { bar: pg.bar; key: "ownIcons"; icon: "󰀻"; title: Tr.t("Milkyway-ikonok"); sub: Tr.t("Bolygós programok és mappák, a kiemelőszínnel") }
-    SetSwitch { bar: pg.bar; key: "ownCursor"; icon: "󰇀"; title: Tr.t("Milkyway-kurzor"); sub: Tr.t("Kikapcsolva a korábbi kurzor jön vissza") }
+    SetHead { bar: pg.bar; text: Tr.t("Icons and cursor") }
+    SetSwitch { bar: pg.bar; key: "ownIcons"; icon: "󰀻"; title: Tr.t("Milkyway icons"); sub: Tr.t("Programs and folders as planets, in the accent colour") }
+    SetSwitch { bar: pg.bar; key: "ownCursor"; icon: "󰇀"; title: Tr.t("Milkyway cursor"); sub: Tr.t("Switched off, the earlier cursor comes back") }
 }

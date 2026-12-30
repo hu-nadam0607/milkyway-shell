@@ -5,7 +5,7 @@ import qs.core
 Row {
     spacing: 22
     Repeater {
-        model: [["← →", Tr.t("lapozás")], ["Enter", Tr.t("beállítás")], ["Tab", Tr.t("szűrő")], ["Ctrl+R", Tr.t("véletlen")], ["Esc", Tr.t("bezárás")]]
+        model: [["← →", Tr.t("browse")], ["Enter", Tr.t("apply")], ["Tab", Tr.t("filter")], ["Ctrl+R", Tr.t("random")], ["Esc", Tr.t("close")]]
         delegate: Row {
             required property var modelData
             spacing: 7

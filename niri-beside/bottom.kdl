@@ -1,0 +1,18 @@
+// milkyway-shell, the part that has to come after your own configuration
+spawn-at-startup "~/.local/bin/milkyway" "start"
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+include "modules/frame.kdl"
+
+// Written by the shell: what you change in Settings, its mouse cursor
+include "modules/input.kdl"
+include "modules/outputs.kdl"
+include optional=true "modules/cursor.kdl"
+// Only there if the shell colours Qt programs too
+include optional=true "modules/qt.kdl"
+
+// Written by the shell: game mode, which has the final say while it is on
+include optional=true "modules/game.kdl"

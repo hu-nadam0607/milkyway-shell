@@ -1,31 +1,40 @@
 # milkyway-shell
 
-A desktop shell for [Niri](https://github.com/YaLTeR/niri), written in [Quickshell](https://quickshell.org): a bar and frame that panels
-grow out of, an island with dashboard, media, performance and weather, launcher, notifications, wallpapers, lock screen, settings,
-quick switches, administrator password prompt (polkit), idle handling, screen, keyboard and mouse setup, default programs, clipboard history, a list of all shortcuts, and colours that follow the wallpaper in GTK, Qt and terminal programs too.
+**Milkyway morphing shell, built on Niri.**
 
-It speaks Hungarian and English. Private and unfinished: so far used on one Arch Linux machine with a single 2560×1080 screen.
+> **BETA.** It works and is in daily use, but on one computer so far (Arch Linux, an AMD card, a single screen). Expect rough edges, and please
+> [report them](#when-something-is-wrong). It can be removed at any time, and everything it replaced comes back.
 
-## Layout
+A desktop shell for [Niri](https://github.com/YaLTeR/niri), written in [Quickshell](https://quickshell.org): a bar and a frame that the panels
+grow out of, with colours that follow the wallpaper, in GTK, Qt and terminal programs too.
 
-| Folder | What |
+![Desktop](assets/readme/desktop.jpg)
+
+| | |
 |---|---|
-| `shell.qml`, `core/`, `components/` | entry point; settings, theme, springs and translation; shared parts |
-| `bar/`, `frame/`, `island/`, `popups/`, `quick/`, `launcher/`, `notifications/`, `settings/`, `wallpaper/`, `welcome/`, `connect/`, `screenshot/`, `auth/`, `clipboard/`, `help/` | one folder per surface |
-| `lock.qml`, `lock.sh`, `lock/` | lock screen, a process of its own |
-| `services/`, `scripts/` | what works in the background; Python and shell helpers |
-| `themes/` | colours for other programs, see its README |
-| `niri/` | the Niri configuration that goes with the shell |
-| `niri-user/` | what the user's own `user.kdl` starts out as, in both languages |
-| `install.sh`, `scripts/setup.py` | installer, update and removal |
-| `bin/milkyway` | starts the shell and calls its functions |
-| `dev/check.sh` | checks to run before a commit |
+| ![Island](assets/readme/dashboard.jpg) | ![Wallpapers](assets/readme/wallpapers.jpg) |
+| ![Light theme](assets/readme/light.jpg) | ![Settings](assets/readme/settings.jpg) |
+| ![Notifications](assets/readme/notifications.jpg) | ![Lock screen](assets/readme/lock.jpg) |
 
-Nothing personal is stored here. Settings live in `~/.config/milkyway-shell`, state in `~/.local/state/milkyway-shell`.
+[Demo video, a minute and twenty seconds, 1080p](assets/readme/demo.mp4)
+
+**What is in it:** an island with dashboard, media, performance and weather; launcher, notifications, clipboard history, wallpapers (moving ones
+too), quick switches, power menu, lock screen, idle handling, administrator password prompt (polkit), a list of all shortcuts, and settings for
+network, Bluetooth, sound, screens, keyboard, mouse, colours and default programs. It speaks English and Hungarian.
+
+## What it runs on
+
+**Arch Linux and systems based on it only**, such as EndeavourOS, CachyOS or Manjaro. The installer refuses anything else.
+
+- It is made and tried on Arch Linux itself. The others should work, because they have the same packages, but nobody has tried them yet.
+- Manjaro gets its packages some weeks later, so Niri or Quickshell may still be too old there. Needed are Niri 26.04 or newer and Quickshell 0.3.
+- Not SteamOS (its system is read-only) and not Artix (no systemd).
+- Any desktop may be there already: KDE Plasma, GNOME, Hyprland, COSMIC, Sway, Xfce… **Niri is installed next to it as a dependency**, and you choose
+  between them when logging in.
 
 ## Installing
 
-For Arch Linux with Niri (made with 26.12). As your own user, not as root:
+As your own user, not as root:
 
 ```sh
 git clone https://github.com/hu-nadam0607/milkyway-shell ~/.config/quickshell/milkyway-shell
@@ -33,27 +42,54 @@ git clone https://github.com/hu-nadam0607/milkyway-shell ~/.config/quickshell/mi
 ~/.config/quickshell/milkyway-shell/install.sh
 ```
 
-Then log out and choose Niri. The installer works in your home folder only. It never installs packages: if something is missing it says which,
-with the `pacman` command, and stops. Before anything changes it lists what it is going to do and asks.
+Then log out and choose Niri. The installer first lists what it is going to do, and asks. Missing packages, Niri among them, are installed with
+`pacman` after a question of its own; what is only in the AUR it names and leaves to you. Everything else happens in your home folder.
 
-- Your `~/.config/niri` is put aside and replaced. Screen, keyboard and mouse settings are carried over; shortcuts and window rules aren't.
-- `~/.config/niri/user.kdl` is for you, see below.
-- Shortcuts for programs you don't have are pointed at ones you do have (the terminal) or left out; browser and file manager are the ones picked in Settings.
-- After another question GTK, Qt and terminal programs take the colours of the shell. What that means is in `themes/README.md`.
+**If you use Niri already**, your configuration stays yours: `config.kdl` gets one line at the top and one at the end, and the files of the shell go to
+`~/.config/niri/milkyway/`. Your own shortcuts, rules and screens win. Bars and notification programs that do the same as the shell are
+kept from starting until it is removed. `--replace` puts your configuration aside and uses the shell's instead.
+
+**If you use another desktop**, that one stays the way it is:
+
+- Waybar, Mako and the like that start as services are switched off in Niri only.
+- Colours of GTK, Qt and terminal programs, icons and cursor are shared by all desktops, so with another desktop around the answer offered for them is no.
+- The installer says so when something is set up in a way that gets in the way of Niri, e.g. another desktop started from `~/.zprofile`.
 
 | Command | What |
 |---|---|
-| `milkyway update` | fetches the new version and merges it with your changes in `~/.config/niri`; where both changed the same lines yours stay |
+| `milkyway update` | fetches the new version and merges it with your changes in the Niri configuration; where both changed the same lines yours stay |
 | `milkyway restart` | starts the shell again |
 | `milkyway check` | lists missing packages |
-| `milkyway remove` | puts everything back the way it was before installing |
+| `milkyway report` | writes down what helps to find a bug |
+| `milkyway remove` | takes the shell off again, see below |
 
-What was replaced is kept in `~/.local/state/milkyway-shell/setup/originals`.
+## Removing
 
-### Your own changes: `~/.config/niri/user.kdl`
+```sh
+milkyway remove --dry-run     # shows what would happen
+milkyway remove               # or uninstall.sh in the folder of the shell
+```
+
+Everything the shell brought goes, and what it had replaced comes back from `~/.local/state/milkyway-shell/setup/originals`. Files you changed
+since then aren't thrown away but put aside, and it says where. Then it asks, each on its own:
+
+- whether your settings and the folder of the shell should go too,
+- **whether Niri should be removed as well**. It says which other desktops you can still log in to, and warns if there is none.
+- whether the packages that were installed for the shell should go. Those that something else needs stay in any case.
+
+The answer offered to all three is no. If the folder of the shell is already gone, there is a copy of the uninstaller:
+`~/.local/state/milkyway-shell/setup/uninstaller/uninstall.sh`.
+
+## When something is wrong
+
+Run `milkyway report`. It collects versions, graphics card, screens, settings of the shell and its error messages into a file and shows it; names,
+networks, addresses and your place are left out, and nothing is sent anywhere. Read it through, then paste it into a
+[new issue](https://github.com/hu-nadam0607/milkyway-shell/issues/new/choose).
+
+## Your own changes: `~/.config/niri/user.kdl`
 
 Shortcuts, startup programs, window rules: write them here instead of changing the files of the shell. It is read after those, so yours counts,
-and **no update ever touches it**. It comes with an explanation and examples to switch on, in Hungarian or English.
+and **no update ever touches it**. With a Niri configuration of your own you don't need it: just use that. The file comes with an explanation and examples to switch on, in Hungarian or English.
 
 ```kdl
 binds {
@@ -66,11 +102,11 @@ binds {
 With a mistake in it Niri keeps the settings it had and the shell says which line is wrong. Screens, keyboard, mouse and default programs belong in
 Settings (Mod+I). Only game mode comes after this file.
 
-Worth knowing:
+## Worth knowing
 
 - With several screens each gets wallpaper, frame and a bar with its own workspaces; the panels open on the main one, chosen in Settings.
   Tested with simulated screens only.
-- The Monitor page of Settings writes `~/.config/niri/modules/outputs.kdl`, and only the lines that were changed.
+- The Monitor page of Settings writes `modules/outputs.kdl` in the Niri configuration of the shell, and only the lines that were changed.
 - The Keyboard and Mouse pages do the same with `modules/input.kdl`. Default programs go to `~/.config/mimeapps.list`, startup programs to
   `~/.config/autostart`; entries of the system are switched off by one of your own on top, never changed.
 - The list of shortcuts (Mod+F1) is read from your Niri configuration; `hotkey-overlay-title="..."` on a bind gives it a text of your own.
@@ -85,6 +121,35 @@ Worth knowing:
   `~/.config/xdg-desktop-portal` overrides it, so check that it doesn't name another desktop.
 - The shell answers polkit's password requests itself. If another agent is already running, that one stays in charge.
 
+## Packages
+
 Needs `niri`, `quickshell` 0.3, `python`, `python-pillow`, `python-gobject`, `networkmanager`, `bluez-utils`, `pipewire` with `wireplumber` and `libpulse`, `awww`, `polkit`,
 `xdg-desktop-portal-gnome`, `grim`, `slurp`, `wl-clipboard`, `cliphist`, `ffmpeg`, `libnotify`, `curl`, `playerctl`, `inter-font` and JetBrainsMono Nerd Font. Optional: `mpvpaper` (live wallpapers), `sawari` (visualiser),
 `hyprlock` (stand-in should the lock screen fail), `fastfetch`, and what `themes/README.md` lists.
+
+## Layout
+
+| Folder | What |
+|---|---|
+| `shell.qml`, `core/`, `components/` | entry point; settings, theme, springs and translation; shared parts |
+| `bar/`, `frame/`, `island/`, `popups/`, `quick/`, `launcher/`, `notifications/`, `settings/`, `wallpaper/`, `welcome/`, `connect/`, `screenshot/`, `auth/`, `clipboard/`, `help/` | one folder per surface |
+| `lock.qml`, `lock.sh`, `lock/` | lock screen, a process of its own |
+| `services/`, `scripts/` | what works in the background; Python and shell helpers |
+| `themes/` | colours for other programs, see its README |
+| `niri/` | the Niri configuration that goes with the shell |
+| `niri-user/` | what the user's own `user.kdl` starts out as, in both languages |
+| `niri-beside/` | the same for next to a configuration of your own |
+| `install.sh`, `uninstall.sh`, `scripts/setup.py` | installer, update and removal |
+| `lang/` | Hungarian translation |
+| `wallpapers/`, `assets/readme/` | three pictures to start with; pictures and video for this page |
+| `bin/milkyway` | starts the shell and calls its functions |
+| `dev/check.sh` | checks to run before a commit |
+
+Nothing personal is stored in this folder. Settings live in `~/.config/milkyway-shell`, state in `~/.local/state/milkyway-shell`.
+
+## Licence
+
+[GPL-3.0-or-later](LICENSE), © 2026 hu-nadam0607. It comes without any warranty.
+
+The signs on the folder icons (`themes/icons/glyphs.json`) are from [Material Design Icons](https://pictogrammers.com/library/mdi/), Apache License 2.0
+([text](themes/icons/LICENSE-glyphs)). Weather data by [Open-Meteo](https://open-meteo.com) (CC BY 4.0). The wallpapers, in `wallpapers/` and in the pictures, and the music of the video were made for this project.

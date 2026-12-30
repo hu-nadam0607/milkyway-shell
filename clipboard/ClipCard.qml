@@ -52,13 +52,13 @@ DropCard {
     }
 
     DropCardHead {
-        bar: win.bar; icon: "󰆒"; title: Tr.t("Vágólap")
-        text: !Prefs.o.clipOn ? Tr.t("Most nem jegyzi meg, amit másolsz (Beállítások, Programok, Vágólap).") : Tr.t("Enter: vissza a vágólapra, utána Ctrl+V. Delete: elfelejti.")
+        bar: win.bar; icon: "󰆒"; title: Tr.t("Clipboard")
+        text: !Prefs.o.clipOn ? Tr.t("What you copy isn't being remembered now (Settings, Programs, Clipboard).") : Tr.t("Enter: back on the clipboard, then Ctrl+V. Delete: forgets it.")
     }
     SearchField {
         id: field
         width: parent.width
-        bar: win.bar; hint: Tr.t("Keresés")
+        bar: win.bar; hint: Tr.t("Search")
         onEdited: win.look(false)
         input.Keys.onDownPressed: rows.move(1)
         input.Keys.onUpPressed: rows.move(-1)
@@ -82,7 +82,7 @@ DropCard {
     Text {
         visible: win.loaded && win.hits.length === 0
         font.family: Theme.fontText; font.pixelSize: Theme.fsText; color: Theme.c("#9FB2C6")
-        text: win.items.length === 0 ? Tr.t("Még üres.") : Tr.t("Nincs találat")
+        text: win.items.length === 0 ? Tr.t("Still empty.") : Tr.t("No results")
     }
     Row {
         visible: win.items.length > 0
@@ -92,7 +92,7 @@ DropCard {
             id: wipe
             property bool sure: false
             bar: win.bar; lit: sure
-            text: sure ? Tr.t("Biztosan mindet?") : Tr.t("Összes törlése")
+            text: sure ? Tr.t("Really all of them?") : Tr.t("Clear all")
             onClicked: {
                 if (!sure) { sure = true; calm.restart(); return; }
                 Quickshell.execDetached(win.script.concat(["wipe"]));

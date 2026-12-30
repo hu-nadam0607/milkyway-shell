@@ -38,21 +38,21 @@ Column {
         Text { font.family: Theme.fontText; anchors.horizontalCenter: parent.horizontalCenter; text: When.date(clock.date); color: pg.bar.accentColor; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
     }
 
-    SetHead { bar: pg.bar; text: Tr.t("Idő") }
-    SetChoice { bar: pg.bar; key: "hour12"; icon: "󰥔"; title: Tr.t("Óra"); sub: Tr.t("A sávon, az Islandben és a képernyőzáron is"); options: [{ v: false, t: Tr.t("24 órás") }, { v: true, t: Tr.t("12 órás") }] }
+    SetHead { bar: pg.bar; text: Tr.t("Time") }
+    SetChoice { bar: pg.bar; key: "hour12"; icon: "󰥔"; title: Tr.t("Clock"); sub: Tr.t("On the bar, in the island and on the lock screen"); options: [{ v: false, t: Tr.t("24 hour") }, { v: true, t: Tr.t("12 hour") }] }
 
-    SetHead { bar: pg.bar; text: Tr.t("Dátum") }
+    SetHead { bar: pg.bar; text: Tr.t("Date") }
     Wide {
-        icon: "󰃭"; title: Tr.t("Sorrend"); sub: Tr.t("Nyelv szerint: magyarul az év, angolul a hónap van elöl")
-        options: [{ v: "auto", t: Tr.t("Nyelv szerint") }, { v: "ymd", t: Tr.t("Év, hónap, nap") }, { v: "dmy", t: Tr.t("Nap, hónap, év") }, { v: "mdy", t: Tr.t("Hónap, nap, év") }]
+        icon: "󰃭"; title: Tr.t("Order"); sub: Tr.t("By language: year first in Hungarian, month first in English")
+        options: [{ v: "auto", t: Tr.t("By language") }, { v: "ymd", t: Tr.t("Year, month, day") }, { v: "dmy", t: Tr.t("Day, month, year") }, { v: "mdy", t: Tr.t("Month, day, year") }]
         isLit: v => Prefs.o.dateOrder === v
         onPicked: v => Prefs.o.dateOrder = v
     }
-    SetChoice { bar: pg.bar; key: "dateNames"; icon: "󰸗"; title: Tr.t("Hónap"); sub: Tr.t("Kiírva vagy számmal"); options: [{ v: true, t: Tr.t("Névvel") }, { v: false, t: Tr.t("Számmal") }] }
-    SetSwitch { bar: pg.bar; key: "dateDay"; icon: "󰃶"; title: Tr.t("A hét napja"); sub: Tr.t("A dátum mellett") }
+    SetChoice { bar: pg.bar; key: "dateNames"; icon: "󰸗"; title: Tr.t("Month"); sub: Tr.t("Written out or as a number"); options: [{ v: true, t: Tr.t("Name") }, { v: false, t: Tr.t("Number") }] }
+    SetSwitch { bar: pg.bar; key: "dateDay"; icon: "󰃶"; title: Tr.t("Day of the week"); sub: Tr.t("Next to the date") }
     Wide {
-        icon: "󱂩"; title: Tr.t("Dátum a csukott Islandben"); sub: Tr.t("Az óra mellett, rövidített hónappal; a rövid az évet is elhagyja")
-        options: [{ v: 0, t: Tr.t("Nincs") }, { v: 1, t: Tr.t("Rövid") }, { v: 2, t: Tr.t("Teljes") }]
+        icon: "󱂩"; title: Tr.t("Date in the closed island"); sub: Tr.t("Next to the clock, with the month cut short; the short one also leaves out the year")
+        options: [{ v: 0, t: Tr.t("None") }, { v: 1, t: Tr.t("Short") }, { v: 2, t: Tr.t("Full") }]
         isLit: v => (!Prefs.o.clockDate ? 0 : Prefs.o.clockLong ? 2 : 1) === v
         onPicked: v => { if (v > 0) Prefs.o.clockLong = v === 2; Prefs.o.clockDate = v > 0; }
     }

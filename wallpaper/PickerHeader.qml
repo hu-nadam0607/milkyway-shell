@@ -12,12 +12,12 @@ Item {
         Text { text: "󰸉"; font.family: Theme.fontMono; font.pixelSize: Theme.fsIconL; color: ph.picker.c1; anchors.verticalCenter: parent.verticalCenter }
         Column {
             anchors.verticalCenter: parent.verticalCenter
-            Text { font.family: Theme.fontText; text: ph.picker.item ? ph.picker.item.name : Tr.t("Nincs találat"); color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold; elide: Text.ElideMiddle; width: Math.min(implicitWidth, 460) }
+            Text { font.family: Theme.fontText; text: ph.picker.item ? ph.picker.item.name : Tr.t("No results"); color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold; elide: Text.ElideMiddle; width: Math.min(implicitWidth, 460) }
             Text {
                 font.family: Theme.fontText
                 text: (ph.picker.count > 0 ? (ph.picker.selected + 1) + " / " + ph.picker.count : "0 / " + ph.picker.all.length)
-                    + (ph.picker.item && ph.picker.item.video ? Tr.t("  •  élő háttér") : "")
-                    + (ph.picker.item && ph.picker.item.path === ph.picker.active ? Tr.t("  •  most ez van beállítva") : "")
+                    + (ph.picker.item && ph.picker.item.video ? Tr.t("  •  live wallpaper") : "")
+                    + (ph.picker.item && ph.picker.item.path === ph.picker.active ? Tr.t("  •  currently in use") : "")
                 color: Theme.c("#9FB2C6"); font.pixelSize: Theme.fsText
             }
         }
@@ -46,14 +46,14 @@ Item {
                 Text {
                     font.family: Theme.fontText
                     width: parent.width - 24; elide: Text.ElideLeft
-                    text: ph.picker.query !== "" ? ph.picker.query : Tr.t("Gépelj a kereséshez")
+                    text: ph.picker.query !== "" ? ph.picker.query : Tr.t("Type to search")
                     color: ph.picker.query !== "" ? Theme.c("#FFFFFF") : Theme.c("#7F92A8"); font.pixelSize: Theme.fsText
                     anchors.verticalCenter: parent.verticalCenter
                 }
             }
         }
         Repeater {
-            model: [["all", Tr.t("Mind")], ["image", Tr.t("Képek")], ["video", Tr.t("Élő")]]
+            model: [["all", Tr.t("All")], ["image", Tr.t("Images")], ["video", Tr.t("Live")]]
             delegate: Rectangle {
                 id: pill
                 required property var modelData
@@ -76,7 +76,7 @@ Item {
                 id: rndRow
                 anchors.centerIn: parent; spacing: 7
                 Text { text: "󰒝"; font.family: Theme.fontMono; font.pixelSize: Theme.fsIcon; color: Theme.c("#FFFFFF"); anchors.verticalCenter: parent.verticalCenter }
-                Text { font.family: Theme.fontText; text: Tr.t("Véletlen"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold; color: Theme.c("#FFFFFF"); anchors.verticalCenter: parent.verticalCenter }
+                Text { font.family: Theme.fontText; text: Tr.t("Random"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold; color: Theme.c("#FFFFFF"); anchors.verticalCenter: parent.verticalCenter }
             }
             MouseArea { id: rndMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: ph.randomClicked() }
         }

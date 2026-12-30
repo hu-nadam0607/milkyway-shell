@@ -22,6 +22,7 @@ import socket
 import subprocess
 import time
 
+import paths
 from backend import cursors, icons as drawn
 
 HOME = os.path.expanduser("~")
@@ -167,7 +168,7 @@ def own_icons(p, on, write):
 
 
 def own_cursor(p, on, write):
-    niri = os.path.join(CONFIG, "niri/modules")
+    niri = paths.MODULES
     head = "// Written by milkyway-shell (Settings, Appearance, Icons and cursor)\n"
     if on:
         try:

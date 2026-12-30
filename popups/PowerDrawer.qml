@@ -61,19 +61,19 @@ PanelWindow {
 
     readonly property var actions: [
         {
-            label: Tr.t("Kijelentkezés"),
+            label: Tr.t("Log out"),
             icon: "󰍃",
             hoverColor: "#7FC8FF",
             cmd: "niri msg action quit --skip-confirmation 2>/dev/null || niri msg action quit 2>/dev/null || loginctl terminate-session \"$XDG_SESSION_ID\""
         },
         {
-            label: Tr.t("Újraindítás"),
+            label: Tr.t("Restart"),
             icon: "󰜉",
             hoverColor: "#FFD166",
             cmd: "systemctl reboot"
         },
         {
-            label: Tr.t("Leállítás"),
+            label: Tr.t("Shut down"),
             icon: "󰐥",
             hoverColor: "#FF5D6C",
             cmd: "systemctl poweroff"

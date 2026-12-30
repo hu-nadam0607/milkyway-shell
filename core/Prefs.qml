@@ -43,7 +43,7 @@ Singleton {
         onAdapterUpdated: save.restart()
         JsonAdapter {
             id: a
-            property string lang: "hu"          // "hu" or "en"
+            property string lang: "en"          // "en" or "hu"
             property string scheme: "auto"      // "auto", "light" or "dark"
             property bool wpLight: false        // is the wallpaper mostly light? (measured by wallpapers.py)
             property string mainScreen: ""      // name of the screen with the panels; empty: the first

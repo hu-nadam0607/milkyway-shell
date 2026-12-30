@@ -1,4 +1,4 @@
-"""t("magyar szöveg") in the language chosen in Settings; the dictionary is the shell's own lang/en.json."""
+"""t() gives a text in the language chosen in Settings; the dictionary is the shell's own lang/hu.json."""
 import json
 import os
 
@@ -14,8 +14,8 @@ def _load(path):
 
 
 def english():
-    return _load(paths.PREFS).get("lang") == "en"
+    return _load(paths.PREFS).get("lang") != "hu"
 
 
 def t(s):
-    return _load(os.path.join(paths.ROOT, "lang/en.json")).get(s, s) if english() else s
+    return s if english() else _load(os.path.join(paths.ROOT, "lang/hu.json")).get(s, s)

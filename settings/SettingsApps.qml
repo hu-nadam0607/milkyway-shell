@@ -11,14 +11,14 @@ Column {
     property var defaults: []
     property string unfolded: ""
     readonly property var kinds: ({
-        web: ["󰖟", Tr.t("Böngésző")], files: ["󰉋", Tr.t("Fájlkezelő")], mail: ["󰇮", Tr.t("Levelező")], text: ["󰈙", Tr.t("Szövegszerkesztő")],
-        image: ["󰋩", Tr.t("Képnézegető")], video: ["󰕧", Tr.t("Videólejátszó")], audio: ["󰝚", Tr.t("Zenelejátszó")], pdf: ["󰈦", Tr.t("PDF-olvasó")]
+        web: ["󰖟", Tr.t("Browser")], files: ["󰉋", Tr.t("File manager")], mail: ["󰇮", Tr.t("Mail")], text: ["󰈙", Tr.t("Text editor")],
+        image: ["󰋩", Tr.t("Image viewer")], video: ["󰕧", Tr.t("Video player")], audio: ["󰝚", Tr.t("Music player")], pdf: ["󰈦", Tr.t("PDF reader")]
     })
     spacing: 9
 
     readonly property var script: ["python3", Quickshell.shellPath("scripts/programs.py")]
     function run(args) { if (action.running) return; action.command = script.concat(args); action.running = true; }
-    Process { id: action; onExited: code => { if (code !== 0) pg.win.sys.say(Tr.t("Nem sikerült elmenteni")); reader.running = true; } }
+    Process { id: action; onExited: code => { if (code !== 0) pg.win.sys.say(Tr.t("Could not be saved")); reader.running = true; } }
     Process {
         id: reader
         command: pg.script.concat(["get"])
@@ -32,7 +32,7 @@ Column {
             required property string modelData
             readonly property var d: pg.defaults.find(x => x.kind === modelData) || ({ now: "", name: "", apps: [] })
             bar: pg.bar; icon: pg.kinds[modelData][0]; title: pg.kinds[modelData][1]
-            sub: !d.name ? Tr.t("Nincs beállítva") : d.mixed ? Tr.f("%1, de néhány fájltípust más nyit meg", d.name) : d.name
+            sub: !d.name ? Tr.t("Not set") : d.mixed ? Tr.f("%1, but some file types open in another program", d.name) : d.name
             options: d.apps; value: d.now
             unfolded: pg.unfolded === modelData
             onToggled: pg.unfolded = unfolded ? "" : modelData

@@ -41,7 +41,7 @@ Rectangle {
         anchors.left: pw.left; anchors.right: pw.right
         anchors.verticalCenter: parent.verticalCenter
         visible: pw.text === ""
-        text: pwBox.view.auth.busy ? Tr.t("Ellenőrzés…") : (trouble || Tr.t("Jelszó"))
+        text: pwBox.view.auth.busy ? Tr.t("Checking…") : (trouble || Tr.t("Password"))
         color: trouble !== "" ? Theme.c("#FF8C98") : Theme.c("#8FA2B8")
         font.pixelSize: Theme.fsText; font.weight: trouble !== "" ? Font.Medium : Font.Normal
         fontSizeMode: Text.HorizontalFit; minimumPixelSize: 10; elide: Text.ElideRight

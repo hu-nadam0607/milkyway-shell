@@ -31,7 +31,7 @@ Column {
                 Text { font.family: Theme.fontText; id: sz; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: drive.modelData.size; color: Theme.c("#9FB2C6"); font.pixelSize: Theme.fsText }
             }
 
-            Text { font.family: Theme.fontText; visible: drive.modelData.parts.length === 0; text: Tr.t("Nincs rajta olvasható partíció."); color: Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText }
+            Text { font.family: Theme.fontText; visible: drive.modelData.parts.length === 0; text: Tr.t("No readable partition on it."); color: Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText }
             Repeater {
                 model: drive.modelData.parts
                 Rectangle {
@@ -56,7 +56,7 @@ Column {
                         Text {
                             font.family: Theme.fontText
                             width: parent.width; elide: Text.ElideRight
-                            text: [part.modelData.locked ? Tr.t("titkosított") : part.modelData.fs, part.on && part.modelData.free !== "" ? Tr.f("%1 szabad", part.modelData.free) : part.modelData.size].filter(x => x).join("  •  ")
+                            text: [part.modelData.locked ? Tr.t("encrypted") : part.modelData.fs, part.on && part.modelData.free !== "" ? Tr.f("%1 free", part.modelData.free) : part.modelData.size].filter(x => x).join("  •  ")
                             color: Theme.c("#9FB2C6"); font.pixelSize: Theme.fsText
                         }
                     }
@@ -68,7 +68,7 @@ Column {
                         bar: uv.bar
                         enabled: uv.usb.working === ""
                         opacity: enabled || part.working ? 1 : 0.45
-                        text: part.working ? Tr.t("Folyamatban…") : (part.on ? Tr.t("Lecsatolás") : Tr.t("Felcsatolás"))
+                        text: part.working ? Tr.t("Working…") : (part.on ? Tr.t("Unmount") : Tr.t("Mount"))
                         onClicked: if (part.on) uv.usb.unmount(part.modelData); else uv.usb.mount(part.modelData)
                     }
                 }
@@ -79,7 +79,7 @@ Column {
                 main: true
                 enabled: uv.usb.working === ""
                 opacity: enabled || drive.working ? 1 : 0.45
-                text: drive.working ? Tr.t("Írás befejezése, várj…") : Tr.t("Biztonságos eltávolítás")
+                text: drive.working ? Tr.t("Finishing writes, wait…") : Tr.t("Remove safely")
                 onClicked: uv.usb.eject(drive.modelData)
             }
         }

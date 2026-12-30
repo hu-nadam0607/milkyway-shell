@@ -20,7 +20,7 @@ Scope {
     Process {
         id: proc
         command: [Quickshell.shellPath("scripts/screenshot.sh"), shot.region ? "region" : "full",
-            shot.region ? Tr.t("Metszet") : "PrintScreen", String(Theme.accentBright).slice(-6)]
+            shot.region ? Tr.t("Crop") : "PrintScreen", String(Theme.accentBright).slice(-6)]
         stdout: StdioCollector { id: out }
         onExited: code => {
             if (code === 0) shot.taken(out.text.trim());

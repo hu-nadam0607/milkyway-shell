@@ -1,16 +1,26 @@
 #!/usr/bin/env python3
-"""Installs, updates and removes milkyway-shell for the current user. Works in the home folder only and never installs packages.
-  install [--dry-run] [--yes] [--no-themes] [--anyway]     --anyway: even if something needed is missing
-  update [--no-pull]     fetches the new version and merges it with what was changed in ~/.config/niri
-  remove [--yes]         puts everything back the way it was
+"""Installs, updates and removes milkyway-shell for the current user. For Arch Linux and systems based on it.
+  install [--dry-run] [--yes] [--beside | --replace] [--no-themes] [--anyway]
+          Installs the missing packages with pacman, Niri among them, after asking. Everything else happens in the home folder.
+          --beside    keep the Niri configuration there is and put the shell next to it (what --yes does if there is one)
+          --replace   put it aside and use the one of the shell
+          --anyway    even if a package that is needed is missing
+  update [--no-pull]     fetches the new version and merges it with what was changed in the shell's part of ~/.config/niri
+  remove [--dry-run] [--yes] [--all] [--niri] [--packages]
+          Puts everything back the way it was, and asks what else should go. With --yes nothing else does, unless told to:
+          --all       the settings and the folder of the shell
+          --niri      Niri itself
+          --packages  the packages the installer brought along
   check                  only says which packages are missing
 What gets replaced is kept in ~/.local/state/milkyway-shell/setup/originals; journal.json there says where it belongs.
 """
+import configparser
 import glob
 import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -23,28 +33,40 @@ HOME = os.path.expanduser("~")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG = os.path.join(HOME, ".config")
 NIRI = os.path.join(CONFIG, "niri")
-SETUP = os.path.join(HOME, ".local/state/milkyway-shell/setup")
-JOURNAL, ORIGINALS, BASE = (os.path.join(SETUP, n) for n in ("journal.json", "originals", "niri-base"))
+OURS = os.path.join(NIRI, "milkyway")          # the shell's own folder in there, if it lives next to another configuration
+STATE = os.path.join(HOME, ".local/state/milkyway-shell")
+SETUP = os.path.join(STATE, "setup")
+JOURNAL, ORIGINALS, PLACED, BASE = (os.path.join(SETUP, n) for n in ("journal.json", "originals", "placed", "niri-base"))
+BROUGHT = os.path.join(STATE, "packages.json")          # what the installer had pacman install
 HU = (os.environ.get("LC_ALL") or os.environ.get("LC_MESSAGES") or os.environ.get("LANG") or "").startswith("hu")
+WORDS = {}
+if HU:
+    with open(os.path.join(ROOT, "lang/hu-setup.json"), encoding="utf-8") as _f:
+        WORDS = json.load(_f)
 INTERFACE = "org.gnome.desktop.interface"
 
 
-def say(hu, en=None):
-    print(hu if HU or en is None else en)
+def tr(text, *args):
+    text = WORDS.get(text, text)
+    return text % args if args else text
 
 
-def stop(hu, en):
-    sys.exit(hu if HU else en)
+def say(text, *args):
+    print(tr(text, *args))
 
 
-def ask(hu, en, default=False):
+def stop(text, *args):
+    sys.exit(tr(text, *args))
+
+
+def ask(text, default=False, *args):
     if "--yes" in sys.argv:
-        return True
+        return default
     if not sys.stdin.isatty():
-        stop("Nincs kit megkérdezni; --yes kapcsolóval kérdés nélkül fut.", "Nobody to ask; run it with --yes to go without questions.")
+        stop("Nobody to ask; run it with --yes to go without questions.")
     yes, no = ("i", "n") if HU else ("y", "n")
     hint = f"[{yes.upper()}/{no}]" if default else f"[{yes}/{no.upper()}]"
-    answer = input(f"{hu if HU else en} {hint} ").strip().lower()
+    answer = input(f"{tr(text, *args)} {hint} ").strip().lower()
     return answer[:1] in ("i", "y") if answer else default
 
 
@@ -59,7 +81,47 @@ def short(path):
     return path.replace(HOME, "~", 1)
 
 
+def write(path, text):
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+def rewrite(path, text):
+    """In one step and with the rights it had; where the path is a link, the file it leads to"""
+    path = os.path.realpath(path)
+    write(path + ".milkyway-tmp", text)
+    shutil.copymode(path, path + ".milkyway-tmp")
+    os.replace(path + ".milkyway-tmp", path)
+
+
 # --- What it takes ---
+
+def unfit():
+    """What makes this the wrong computer, or None. It takes pacman with the packages of Arch, and systemd."""
+    release = dict(re.findall(r"""(?m)^(ID|ID_LIKE)=["']?([^"'\n]*)""", kdl.read("/etc/os-release")))
+    if release.get("ID") == "steamos":
+        return tr("SteamOS keeps its system read-only, so packages can't be installed there for good. Nothing was changed.")
+    if "arch" not in " ".join(release.values()).split() or not shutil.which("pacman"):
+        return tr("milkyway-shell can only be installed on Arch Linux and systems based on it. Nothing was changed.")
+    if not shutil.which("systemctl"):
+        return tr("milkyway-shell needs systemd, which this system doesn't have. Nothing was changed.")
+    return None
+
+
+def desktops():
+    """The other desktops one can log in to here, whichever they are"""
+    found = []
+    for path in sorted(glob.glob("/usr/share/wayland-sessions/*.desktop") + glob.glob("/usr/share/xsessions/*.desktop")
+                       + glob.glob("/usr/local/share/wayland-sessions/*.desktop")):
+        text = kdl.read(path)
+        name, start = (re.search(rf"(?m)^{k}=(.*)$", text) for k in ("Name", "(?:Try)?Exec"))
+        words = start[1].split() if start else []
+        if not name or not words or not shutil.which(words[0]) or os.path.basename(words[0]).startswith("niri") or re.search(r"(?mi)^(Hidden|NoDisplay)=true", text):
+            continue
+        if name[1] not in found:
+            found.append(name[1])
+    return found
+
 
 def font(name):
     return lambda: name in out("fc-list", ":", "family")
@@ -78,30 +140,34 @@ def plugin(kind, name):
     return lambda: bool(glob.glob(f"/usr/lib/qt6/plugins/{kind}/*{name}*"))
 
 
-# package, how to tell that it's there (a command, or a function), is it in the AUR
+# package, how to tell that it's there (a command, or a function)
 NEEDED = [
-    ("niri", "niri", False), ("quickshell", quickshell, False), ("python-pillow", module("PIL"), False), ("python-gobject", module("gi"), False),
-    ("networkmanager", "nmcli", False), ("bluez-utils", "bluetoothctl", False), ("wireplumber", "wpctl", False), ("libpulse", "pactl", False),
-    ("awww", "awww", False), ("polkit", "pkexec", False), ("grim", "grim", False), ("slurp", "slurp", False), ("wl-clipboard", "wl-copy", False),
-    ("cliphist", "cliphist", False), ("ffmpeg", "ffmpeg", False), ("libnotify", "notify-send", False), ("curl", "curl", False), ("playerctl", "playerctl", False),
-    ("inter-font", font("Inter"), False), ("ttf-jetbrains-mono-nerd", font("JetBrainsMono Nerd Font"), False),
+    ("niri", "niri"), ("quickshell", quickshell), ("python-pillow", module("PIL")), ("python-gobject", module("gi")), ("python-dbus", module("dbus")),
+    ("gsettings-desktop-schemas", lambda: os.path.exists("/usr/share/glib-2.0/schemas/org.gnome.desktop.interface.gschema.xml")),
+    ("networkmanager", "nmcli"), ("bluez", lambda: os.path.exists("/usr/lib/bluetooth/bluetoothd")), ("bluez-utils", "bluetoothctl"), ("pipewire", "pipewire"), ("wireplumber", "wpctl"), ("libpulse", "pactl"),
+    ("awww", "awww"), ("polkit", "pkexec"), ("grim", "grim"), ("slurp", "slurp"), ("wl-clipboard", "wl-copy"),
+    ("cliphist", "cliphist"), ("ffmpeg", "ffmpeg"), ("libnotify", "notify-send"), ("curl", "curl"), ("playerctl", "playerctl"),
+    ("inter-font", font("Inter")), ("ttf-jetbrains-mono-nerd", font("JetBrainsMono Nerd Font")),
 ]
+# the same, is it in the AUR, and what it is good for
 NICE = [
-    ("xdg-desktop-portal-gnome", lambda: os.path.exists("/usr/lib/xdg-desktop-portal-gnome"), False, "képernyőmegosztás", "screen sharing"),
-    ("xwayland-satellite", "xwayland-satellite", False, "X11-es programok", "X11 programs"),
-    ("udisks2", "udisksctl", False, "pendrive-ok", "USB drives"),
-    ("bluez-obex", "obexctl", False, "fájlküldés Bluetoothon", "sending files over Bluetooth"),
-    ("hyprlock", "hyprlock", False, "tartalék képernyőzár", "stand-in for the lock screen"),
-    ("git", "git", False, "frissítés", "updates"),
-    ("pacman-contrib", "checkupdates", False, "frissítések figyelése", "looking for updates"),
-    ("fastfetch", "fastfetch", False, "milkyway-fetch", "milkyway-fetch"),
-    ("adw-gtk-theme", lambda: os.path.isdir("/usr/share/themes/adw-gtk3"), False, "GTK-programok színei", "colours of GTK programs"),
-    ("qtengine", plugin("platformthemes", "engine"), True, "Qt-programok színei", "colours of Qt programs"),
-    ("darkly-bin", plugin("styles", "arkly"), True, "Qt-programok színei", "colours of Qt programs"),
-    ("mpvpaper", "mpvpaper", True, "mozgó háttérképek", "live wallpapers"),
-    ("sawari-git", "sawari", True, "hangsávok", "visualiser"),
-    ("papirus-icon-theme", lambda: os.path.isdir("/usr/share/icons/Papirus"), False, "a programok ikonjai", "pictures of the programs"),
-    ("python-cairo", module("cairo"), False, "saját egérkurzor", "mouse cursor of its own"),
+    ("xdg-desktop-portal-gnome", lambda: os.path.exists("/usr/lib/xdg-desktop-portal-gnome"), False, "screen sharing"),
+    ("xwayland-satellite", "xwayland-satellite", False, "X11 programs"),
+    ("udisks2", "udisksctl", False, "USB drives"),
+    ("bluez-obex", "obexctl", False, "sending files over Bluetooth"),
+    ("zenity", "zenity", False, "choosing the files to send"),
+    ("hyprlock", "hyprlock", False, "stand-in for the lock screen"),
+    ("git", "git", False, "updates"),
+    ("pacman-contrib", "checkupdates", False, "looking for updates"),
+    ("fastfetch", "fastfetch", False, "milkyway-fetch"),
+    ("adw-gtk-theme", lambda: os.path.isdir("/usr/share/themes/adw-gtk3"), False, "colours of GTK programs"),
+    ("qtengine", plugin("platformthemes", "engine"), True, "colours of Qt programs"),
+    ("darkly-bin", plugin("styles", "arkly"), True, "colours of Qt programs"),
+    ("mpvpaper", "mpvpaper", True, "live wallpapers"),
+    ("sawari-git", "sawari", True, "visualiser"),
+    ("papirus-icon-theme", lambda: os.path.isdir("/usr/share/icons/Papirus"), False, "pictures of the programs"),
+    ("python-cairo", module("cairo"), False, "mouse cursor of its own"),
+    ("librsvg", lambda: bool(glob.glob("/usr/lib/girepository-1.0/Rsvg-2.0.typelib")), False, "icons and mouse cursor of its own"),
 ]
 
 
@@ -109,20 +175,99 @@ def there(test):
     return test() if callable(test) else shutil.which(test) is not None
 
 
+TERMINALS = ["ghostty", "kitty", "alacritty", "foot", "wezterm", "konsole", "ptyxis", "gnome-terminal", "xfce4-terminal", "xterm"]
+
+
+def missing():
+    """(needed, optional ones that pacman has, optional ones from the AUR)"""
+    needed = [p for p, test in NEEDED if not there(test)]
+    if not any(shutil.which(t) for t in TERMINALS):
+        needed.append("ghostty")
+    nice = [(p, aur, tr(why)) for p, test, aur, why in NICE if not there(test)]
+    return needed, [(p, why) for p, aur, why in nice if not aur], [(p, why) for p, aur, why in nice if aur]
+
+
+def installed(packages):
+    """Which of these pacman has on this computer"""
+    return set(out("pacman", "-Qq", *packages).split()) & set(packages) if packages else set()
+
+
+def brought():
+    try:
+        with open(BROUGHT, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return []
+
+
+def pacman(*args):
+    """Its own question comes on top of ours, unless --yes was given. True if it went well."""
+    command = [shutil.which("sudo") or "sudo", "pacman", *args] + (["--noconfirm"] if "--yes" in sys.argv else [])
+    print("  " + " ".join(["sudo"] + command[1:]))
+    try:
+        return subprocess.run(command, check=False).returncode == 0
+    except OSError:
+        return False
+
+
+def fetch(packages):
+    """Installs packages, and writes down which of them weren't there"""
+    before = installed(packages)
+    good = pacman("-S", "--needed", *packages)
+    new = sorted(installed(packages) - before)
+    if new:
+        os.makedirs(STATE, exist_ok=True)
+        write(BROUGHT, json.dumps(sorted(set(brought()) | set(new))))
+    return good
+
+
+def provide(dry):
+    """What is missing gets installed, Niri in the first place"""
+    needed, nice, aur = missing()
+    if "niri" in needed:
+        say("\nThe shell runs on Niri, which isn't here yet. It is installed as an ordinary package, next to the desktop you have.")
+    if needed:
+        say("\nMissing, and needed:")
+        print("  " + " ".join(needed))
+        if dry:
+            say("  These would be installed with pacman, after a question.")
+        elif ask("Install them with pacman? It asks for your password.", True):
+            if not fetch(needed):
+                say("\npacman could not install them. If it didn't find some of them, bring the system up to date first: sudo pacman -Syu")
+    if nice:
+        say("\nOptional, but something is left out without them:")
+        for p, why in nice:
+            print(f"  {p}: {why}")
+        if not dry and not [p for p, _ in NEEDED if p in needed and not there(dict(NEEDED)[p])] and ask("Install these as well?", True):
+            fetch([p for p, _ in nice])
+    if aur:
+        say("\nThese are in the AUR, so they are left to you; the shell works without them:")
+        for p, why in aur:
+            print(f"  {p}: {why}")
+    left = missing()[0]
+    if left and not dry and "--anyway" not in sys.argv:
+        stop("\nStill missing: %s. Run this again once they are there. Nothing else was changed.", " ".join(left))
+
+
+def has(package):
+    return there(next(n[1] for n in NICE if n[0] == package))
+
+
 def check():
     """Prints what is missing; True if all that is needed is there"""
-    missing = [p for p, test, _ in NEEDED if not there(test)]
-    nice = [(p, aur, hu if HU else en) for p, test, aur, hu, en in NICE if not there(test)]
-    if missing:
-        say("\nHiányzik, és szükség van rá:", "\nMissing, and needed:")
-        print("  sudo pacman -S --needed " + " ".join(missing))
-    if nice:
-        say("\nNem kötelező, de ezek nélkül kimarad valami:", "\nOptional, but something is left out without them:")
-        for p, aur, why in nice:
-            print(f"  {p}{' (AUR)' if aur else ''}: {why}")
-    if not missing and not nice:
-        say("Minden szükséges csomag megvan.", "All packages are there.")
-    return not missing
+    needed, nice, aur = missing()
+    if needed:
+        say("\nMissing, and needed:")
+        print("  sudo pacman -S --needed " + " ".join(needed))
+    if nice or aur:
+        say("\nOptional, but something is left out without them:")
+        for p, why in nice:
+            print(f"  {p}: {why}")
+        for p, why in aur:
+            print(f"  {p} (AUR): {why}")
+    if not needed and not nice and not aur:
+        say("All packages are there.")
+    return not needed
 
 
 # --- The journal: what was there before ---
@@ -137,8 +282,7 @@ def read_journal():
 
 def write_journal(j):
     os.makedirs(SETUP, exist_ok=True)
-    with open(JOURNAL + ".tmp", "w", encoding="utf-8") as f:
-        json.dump(j, f, indent=1)
+    write(JOURNAL + ".tmp", json.dumps(j, indent=1))
     os.replace(JOURNAL + ".tmp", JOURNAL)
 
 
@@ -153,8 +297,9 @@ def make_folder(j, path):
 
 def sweep():
     """Half-made configurations of an installation that was cut short"""
-    for left in glob.glob(os.path.join(CONFIG, ".milkyway-niri-*")):
-        shutil.rmtree(left, ignore_errors=True)
+    for folder in {CONFIG, os.path.dirname(os.path.realpath(NIRI))}:
+        for left in glob.glob(os.path.join(folder, ".milkyway-niri-*")):
+            shutil.rmtree(left, ignore_errors=True)
 
 
 def claim(j, path):
@@ -173,8 +318,17 @@ def claim(j, path):
 
 def place(j, path, text):
     claim(j, path)
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(text)
+    write(path, text)
+    copy = os.path.join(PLACED, os.path.relpath(path, HOME))         # to tell later what was changed since
+    os.makedirs(os.path.dirname(copy), exist_ok=True)
+    write(copy, text)
+
+
+def note(folder, path):
+    """The same for a whole folder that goes, or is, at the path"""
+    copy = os.path.join(PLACED, os.path.relpath(path, HOME))
+    shutil.rmtree(copy, ignore_errors=True)
+    shutil.copytree(folder, copy)
 
 
 def link(j, path, target):
@@ -193,25 +347,24 @@ def valid(folder):
     return "" if res.returncode == 0 else re.sub(r"\x1b\[[0-9;]*m", "", res.stderr).strip()[-1500:]
 
 
-def collect(path, words, seen=None):
-    """The top-level blocks of these names from a configuration and everything it includes"""
+def walk(path, seen=None):
+    """(file, its text, statement) for a configuration and everything it includes"""
     seen = set() if seen is None else seen
     path = os.path.realpath(path)
     if path in seen:
-        return []
+        return
     seen.add(path)
-    text, found = kdl.read(path), []
+    text = kdl.read(path)
     for n in kdl.nodes(text):
         if name := kdl.included(text, n):
-            found += collect(os.path.join(os.path.dirname(path), name), words, seen)
-        elif n.word in words and n.a is not None:
-            found.append((n.word, text[n.start:n.end]))
-    return found
+            yield from walk(os.path.join(os.path.dirname(path), name), seen)
+        else:
+            yield path, text, n
 
 
 # Which program a shortcut starts depends on what is installed; the first one found is taken
 CHOICES = {
-    "ghostty": ["ghostty", "kitty", "alacritty", "foot", "wezterm", "konsole", "ptyxis", "gnome-terminal", "xfce4-terminal", "xterm"],
+    "ghostty": TERMINALS,
 }
 
 
@@ -236,11 +389,6 @@ def own_keyboard(text):
     return kdl.put(text, ["input", "keyboard", "xkb"], {w.lower(): f'{w.lower()} "{found[w]}"' if w in found else None for w in ("Layout", "Variant")})
 
 
-def write(path, text):
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(text)
-
-
 def give_user_file(folder):
     """The file for the user's own changes. Written once; from then on it is theirs. It isn't among the files of niri/,
     so that merging an update cannot get at it even by mistake."""
@@ -251,13 +399,24 @@ def give_user_file(folder):
     return True
 
 
-def build_niri(folder):
+def tree(beside, folder):
+    """The files of the shell as they come with it: a whole configuration, or the part that goes next to another one"""
+    if not beside:
+        shutil.copytree(os.path.join(ROOT, "niri"), folder, dirs_exist_ok=True)
+        return
+    shutil.copytree(os.path.join(ROOT, "niri-beside"), folder, dirs_exist_ok=True)
+    for name in ("hyprlock.conf", "modules/rules.kdl", "modules/rules-true-colour.kdl", "modules/qt.kdl", "modules/binds/shell.kdl"):
+        os.makedirs(os.path.dirname(os.path.join(folder, name)), exist_ok=True)
+        shutil.copy(os.path.join(ROOT, "niri", name), os.path.join(folder, name))
+
+
+def build_whole(folder):
     """Our configuration, with the screens, keyboard and mouse of the one that was there"""
-    shutil.copytree(os.path.join(ROOT, "niri"), folder, dirs_exist_ok=True)
+    tree(False, folder)
     mod = os.path.join(folder, "modules")
     apps, inputs, outputs = (os.path.join(mod, n) for n in ("binds/apps.kdl", "input.kdl", "outputs.kdl"))
     write(apps, own_programs(kdl.read(apps)))
-    old = collect(os.path.join(NIRI, "config.kdl"), ("input", "output")) if os.path.exists(os.path.join(NIRI, "config.kdl")) else []
+    old = [(n.word, text[n.start:n.end]) for _, text, n in walk(os.path.join(NIRI, "config.kdl")) if n.word in ("input", "output") and n.a is not None]
     kept = []
     for word, path in (("input", inputs), ("output", outputs)):
         blocks = [text for w, text in old if w == word]
@@ -273,6 +432,76 @@ def build_niri(folder):
         write(inputs, own_keyboard(kdl.read(inputs)))
     give_user_file(folder)
     return kept
+
+
+# --- Next to a configuration of the user's own ---
+# It gets two lines, and nothing in it is moved or taken out. "optional" keeps Niri going even if somebody deletes the folder by hand.
+
+MARK = "// milkyway-shell"
+OFF = "// milkyway-shell keeps this off: "
+
+
+def weave(text, folder):
+    line = f'include optional=true "{folder}/%s.kdl" {MARK}\n'
+    return line % "top" + text.rstrip("\n") + "\n" + line % "bottom"
+
+
+def unweave(text):
+    text = re.sub(rf'(?m)^include optional=true "[^"\n]*/(?:top|bottom)\.kdl" {re.escape(MARK)}\n?', "", text)
+    return re.sub(rf"(?m)^([ \t]*){re.escape(OFF)}", r"\1", text)
+
+
+# Bars, notifications and wallpapers: two of a kind get in each other's way
+RIVALS = {"waybar", "ironbar", "yambar", "sfwbar", "gbar", "ags", "eww", "hyprpanel", "nwg-panel", "nwg-dock", "mako", "dunst", "swaync", "fnott",
+          "swaybg", "hyprpaper", "wpaperd", "swww-daemon", "swww", "dms", "noctalia-shell", "quickshell", "qs"}
+
+
+def rivals():
+    """[(file, start, end, program)] of the startup lines that do what the shell does too; only those with a line to themselves"""
+    found = []
+    for path, text, n in walk(os.path.join(NIRI, "config.kdl")):
+        if n.word not in ("spawn-at-startup", "spawn-sh-at-startup") or not n.arg:
+            continue
+        program = os.path.basename(n.arg.split()[0]) if n.arg.split() else ""
+        first, last = text.rfind("\n", 0, n.start) + 1, (text.find("\n", n.end) + 1 or len(text) + 1) - 1
+        if program in RIVALS and "\n" not in text[n.start:n.end] and not text[first:n.start].strip() and re.fullmatch(r"\s*;?\s*(//.*)?", text[n.end:last]):
+            found.append((path, n.start, n.end, program))
+    return found
+
+
+def services():
+    """The same as services of the user, which start in every desktop"""
+    units = [line.split()[0] for line in out("systemctl", "--user", "list-unit-files", "--type=service", "--state=enabled", "--no-legend", "--plain").splitlines() if line.split()]
+    return [u for u in units if u.removesuffix(".service") in RIVALS | {"noctalia"}]
+
+
+def switch_off(text, path, found):
+    for p, start, _, _ in reversed(found):
+        if p == path:
+            text = text[:start] + OFF + text[start:]
+    return text
+
+
+def trial(folder, changes=None):
+    """A copy of the user's configuration with the shell in it, for Niri to judge. changes: other texts for some of its files"""
+    shutil.copytree(NIRI, folder, symlinks=True, dirs_exist_ok=True, ignore=shutil.ignore_patterns(".git"))
+    for path, text in (changes or {}).items():
+        rel = os.path.relpath(path, os.path.realpath(NIRI))
+        if not rel.startswith(".."):
+            target = os.path.join(folder, rel)
+            if os.path.lexists(target):
+                os.unlink(target)              # never through a link into the real file
+            write(target, text.replace(short(OURS), os.path.join(folder, "milkyway")))
+    return folder
+
+
+def taken():
+    """Shortcuts of the shell that already do something else here: [(keys, what the shell would do with them)]"""
+    import shortcuts
+    mine, theirs = {}, {}
+    shortcuts.binds(os.path.join(NIRI, "config.kdl"), set(), theirs)
+    shortcuts.binds(os.path.join(ROOT, "niri/modules/binds/shell.kdl"), set(), mine)
+    return [(b[0], b[3][-1][0]) for k, b in mine.items() if k in theirs and "/milkyway" not in str(theirs[k][3])]
 
 
 # --- Other programs ---
@@ -296,9 +525,9 @@ def themes():
         return os.path.join(CONFIG, *p)
 
     found = []
-    if there(NICE[7][1]):
+    if has("adw-gtk-theme"):
         found.append(("GTK", [(c("gtk-3.0/gtk.css"), ours("gtk/gtk-3.css")), (c("gtk-3.0/thunar.css"), ours("gtk/thunar.css")), (c("gtk-4.0/gtk.css"), ours("gtk/gtk-4.css"))]))
-    if there(NICE[8][1]) and there(NICE[9][1]):
+    if has("qtengine") and has("darkly-bin"):
         found.append(("Qt", [(c("qtengine/config.json"), ours("qt/qtengine.json")), (c("kdeglobals"), kdeglobals)]))
     if shutil.which("ghostty"):
         found.append(("Ghostty", [(c("ghostty/config"), ghostty)]))
@@ -319,6 +548,59 @@ def themes():
     return found
 
 
+def wallpaper():
+    """Something to look at for the first login: a picture there is, or one of ours"""
+    folder, chosen = os.path.join(HOME, "Pictures/Wallpapers"), os.path.join(CONFIG, "milkyway-shell/last_wallpaper")
+    if os.path.exists(chosen):
+        return
+    def pictures():
+        return sorted(p for p in glob.glob(glob.escape(folder) + "/*") if p.lower().endswith((".jpg", ".jpeg", ".png", ".webp")))
+    if not pictures():
+        os.makedirs(folder, exist_ok=True)
+        for path in glob.glob(os.path.join(ROOT, "wallpapers/*.jpg")):
+            shutil.copy(path, folder)
+    nice = os.path.join(folder, "milkyway-nebula.jpg")
+    if found := pictures():
+        write(chosen, nice if nice in found else found[0])
+
+
+def neighbours(j, units):
+    """What other desktops left in the settings all of them share. Theirs stays as it is; Niri gets files of its own beside it."""
+    for unit in units:
+        place(j, os.path.join(CONFIG, "systemd/user", unit + ".d/milkyway-shell.conf"),
+              "# Written by the installer of milkyway-shell, which does the same. In other desktops this starts as before.\n"
+              "[Unit]\nConditionEnvironment=!XDG_CURRENT_DESKTOP=niri\n")
+    if units:
+        out("systemctl", "--user", "daemon-reload")
+    # A portals.conf written for one desktop counts in all of them, and would take screen sharing away from Niri
+    theirs, mine = (os.path.join(CONFIG, "xdg-desktop-portal", n) for n in ("portals.conf", "niri-portals.conf"))
+    packaged = kdl.read("/usr/share/xdg-desktop-portal/niri-portals.conf")
+    if packaged and os.path.exists(theirs) and not os.path.exists(mine):
+        place(j, mine, packaged)
+
+
+def advice(others):
+    """What to know before the first login"""
+    if not os.path.exists("/etc/systemd/system/display-manager.service"):
+        say("  There is no login screen on this computer: log in to the text console and type niri-session.")
+    for name in (".bash_profile", ".zprofile", ".zlogin", ".profile", ".config/fish/config.fish"):
+        start = re.search(r"(?m)^[^#\n]*\bexec\s+(?!niri)(?:uwsm|Hyprland|start-?hyprland|sway|river|labwc|wayfire|startx|startplasma|start-cosmic|dbus-run-session)\b.*$",
+                          kdl.read(os.path.join(HOME, name)), re.I)
+        if start:
+            say("  ~/%s starts another desktop as soon as you log in: %s", name, start[0].strip())
+    for path in glob.glob(os.path.join(CONFIG, "environment.d/*.conf")):
+        if re.search(r"(?m)^XDG_(CURRENT|SESSION)_DESKTOP=(?!niri)", kdl.read(path)):
+            say("  %s tells every desktop that it is another one. Take XDG_CURRENT_DESKTOP out of it, or programs won't know they are in Niri.", short(path))
+    if out("systemctl", "is-active", "NetworkManager") == "inactive":
+        busy = [n for n in ("iwd", "systemd-networkd", "connman", "dhcpcd") if out("systemctl", "is-active", n) == "active"]
+        if busy:
+            say("  The network is looked after by %s here. The network page of the shell needs NetworkManager; everything else works without it.", ", ".join(busy))
+        else:
+            say("  The network page of the shell needs a service that isn't running. To switch it on: %s", "sudo systemctl enable --now NetworkManager")
+    if out("systemctl", "is-active", "bluetooth") == "inactive":
+        say("  For Bluetooth its service has to run. To switch it on: %s", "sudo systemctl enable --now bluetooth")
+
+
 def put_themes(j, chosen):
     for name, files in chosen:
         for path, make in files:
@@ -327,89 +609,206 @@ def put_themes(j, chosen):
             if new != text:
                 place(j, path, new)
         if name == "GTK":
-            j["gsettings"] = {"gtk-theme": out("gsettings", "get", INTERFACE, "gtk-theme")}
-            write_journal(j)
             subprocess.run(["gsettings", "set", INTERFACE, "gtk-theme", "milkyway-a"], check=False)
+
+
+# What the shell writes while it runs. All of it is made by the shell alone, so it can go without asking.
+MADE = [
+    ".local/share/themes/milkyway-[ab]", ".local/share/icons/milkyway-[ab]", ".local/share/icons/milkyway-cursor-[ab]",
+    ".config/gtk-4.0/milkyway.css", ".config/qtengine/milkyway.colors", ".config/ghostty/themes/milkyway", ".config/yazi/flavors/milkyway-[ab].yazi",
+    ".config/qutebrowser/startpage/milkyway.css", ".cache/milkyway_colors.json", ".cache/milkyway_wallpaper", ".cache/milkyway_thumbs",
+    ".cache/milkyway_wp_*", ".cache/milkyway-updates", ".cache/milkyway-fetch", ".cache/milkyway-shell",
+    ".local/state/milkyway-shell/icons.json", ".local/state/milkyway-shell/palette.json*", ".local/state/milkyway-shell/look-before.json",
+    ".local/state/milkyway-shell/notifs.json", ".config/systemd/user/*.service.d/milkyway-shell.conf",
+    "Pictures/Wallpapers/milkyway-*.jpg",
+]
+LOOK = {"gtk-theme": "Adwaita", "icon-theme": "Adwaita", "cursor-theme": "default", "color-scheme": "default", "accent-color": "blue"}
+# One line in the settings of programs with a light and a dark look of their own
+LINES = {".config/luciole/config.toml": r"^color_scheme\s*=.*$", ".config/QtProject/QtCreator.ini": r"^CreatorTheme=.*$", ".config/Meltytech/Shotcut.conf": r"^theme=.*$"}
+
+
+def remember(j):
+    """How the desktop looked before"""
+    j["gsettings"] = {k: out("gsettings", "get", INTERFACE, k) for k in LOOK}
+    j["lines"] = {p: m[0] if (m := re.search(r, kdl.read(os.path.join(HOME, p)), re.M)) else None for p, r in LINES.items() if os.path.exists(os.path.join(HOME, p))}
+    # Folders the shell will make when it writes the files above
+    homes = set()
+    for path in MADE:
+        while path := os.path.dirname(path):
+            homes.add(path)
+    j["empty"] = sorted((p for p in homes if not os.path.isdir(os.path.join(HOME, p))), key=len, reverse=True)
+    write_journal(j)
+
+
+# Lines the shell has in files that belong to somebody else, for a removal without a journal
+STRIP = {".config/ghostty/config": r"^theme\s*=\s*milkyway\s*\n?", ".config/kdeglobals": r"^ColorScheme=milkyway\n?",
+         ".config/qutebrowser/config.py": r"^config\.source\([\"']milkyway\.py[\"']\)\n?", ".config/yazi/theme.toml": r"^(?:dark|light)\s*=\s*\"milkyway-[ab]\"\n?"}
 
 
 # --- The commands ---
 
+def default_config():
+    """Has nobody changed the configuration Niri itself writes at its first start?"""
+    try:
+        with open(os.path.join(NIRI, "config.kdl"), encoding="utf-8") as f, open("/usr/share/doc/niri/default-config.kdl", encoding="utf-8") as g:
+            return f.read() == g.read()
+    except OSError:
+        return False
+
+
 def install():
     dry = "--dry-run" in sys.argv
     if os.environ.get("XDG_CONFIG_HOME", CONFIG).rstrip("/") != CONFIG:
-        stop("Az XDG_CONFIG_HOME máshová mutat, ezt még nem tudom kezelni.", "XDG_CONFIG_HOME points elsewhere; that isn't supported yet.")
+        stop("XDG_CONFIG_HOME points elsewhere; that isn't supported yet.")
     if read_journal() is not None:
-        stop("Már telepítve van. Frissítés: milkyway update, eltávolítás: milkyway remove", "Already installed. To update: milkyway update, to remove: milkyway remove")
-    if os.path.exists(os.path.join(NIRI, "modules/binds/shell.kdl")):
-        stop("A ~/.config/niri már a milkyway-shellé, tehát kézzel lett telepítve. Nem nyúltam semmihez.",
-             "~/.config/niri is that of milkyway-shell already, so it was set up by hand. Nothing was changed.")
-    if not check() and not dry and "--anyway" not in sys.argv:
-        stop("\nTelepítsd ezeket, majd indítsd újra. Nem nyúltam semmihez.", "\nInstall these, then run this again. Nothing was changed.")
+        stop("Already installed. To update: milkyway update, to remove: milkyway remove")
+    if os.path.exists(os.path.join(NIRI, "modules/binds/shell.kdl")) or os.path.isdir(OURS):
+        stop("~/.config/niri has the files of milkyway-shell already, so it was set up by hand. Nothing was changed.")
+    provide(dry)
+
+    existing = os.path.exists(os.path.join(NIRI, "config.kdl"))
+    if existing:
+        problem = valid(NIRI)
+        if problem:
+            stop("There is a mistake in your present Niri configuration; correct it first. Nothing was changed.\n%s", problem)
+    if not existing or "--replace" in sys.argv:
+        beside = False
+    elif "--beside" in sys.argv or "--yes" in sys.argv or (dry and not sys.stdin.isatty()):
+        beside = True
+    else:
+        say("\nYou have a Niri configuration already.")
+        beside = not default_config()
+        beside = ask("Keep it, and put the shell next to it? (no: it is put aside and the shell brings its own)", beside)
 
     os.makedirs(CONFIG, exist_ok=True)
     sweep()
-    folder = tempfile.mkdtemp(prefix=".milkyway-niri-", dir=CONFIG)
+    main = os.path.realpath(os.path.join(NIRI, "config.kdl"))
+    folder = tempfile.mkdtemp(prefix=".milkyway-niri-", dir=os.path.dirname(os.path.realpath(NIRI)) if beside else CONFIG)
+    part = os.path.join(folder, "milkyway") if beside else folder
+    j = {"mode": "beside" if beside else "whole", "root": ROOT, "files": [], "folders": [], "edits": []}
+    begun = False
     try:
         os.chmod(folder, 0o755)
-        kept = build_niri(folder)
+        kept, off, edits = [], [], {}
+        if beside:
+            off = rivals()
+            for path in {main} | {o[0] for o in off}:
+                edits[path] = switch_off(kdl.read(path), path, off)
+            edits[main] = weave(edits[main], short(OURS))
+            for path in edits:
+                if not os.access(path, os.W_OK) or not os.access(os.path.dirname(path), os.W_OK):
+                    stop("%s cannot be written, so the shell cannot be put next to it. Nothing was changed.", short(path))
+            trial(folder, {**edits, os.path.join(os.path.realpath(NIRI), "config.kdl"): edits[main]})
+            tree(True, part)
+        else:
+            kept = build_whole(folder)
         problem = valid(folder)
         if problem:
-            stop("A Niri nem fogadja el a beállításokat; valószínűleg túl régi (26.12-vel készült). Nem nyúltam semmihez.\n" + problem,
-                 "Niri doesn't accept the configuration; it is probably too old (this was made with 26.12). Nothing was changed.\n" + problem)
+            stop("Niri doesn't accept the configuration; it is probably too old (this was made with 26.12). Nothing was changed.\n%s", problem)
         look = themes() if "--no-themes" not in sys.argv else []
 
-        say("\nEz fog történni:", "\nThis is what will happen:")
+        say("\nThis is what will happen:")
         bins = os.path.join(HOME, ".local/bin")
-        if os.path.lexists(NIRI):
-            say(f"  - {short(NIRI)} félrekerül, helyére a milkyway-shell beállításai jönnek", f"  - {short(NIRI)} is put aside and replaced by the one of milkyway-shell")
+        if beside:
+            say("  - the shell's part of the Niri configuration goes to %s", short(OURS))
+            say("  - %s gets one line at the top and one at the end that include it; the rest stays as it is", short(main))
+            if off:
+                say("  - these do what the shell does too, so they are kept from starting until it is removed: %s", ", ".join(dict.fromkeys(o[3] for o in off)))
+            busy = taken()
+            if busy:
+                say("  - these shortcuts are yours already and stay so; the shell would have used them for: %s", ", ".join(f"{k} ({what})" for k, what in busy))
+        elif os.path.lexists(NIRI):
+            say("  - %s is put aside and replaced by the one of milkyway-shell", short(NIRI))
             if kept:
-                say("    (a monitor-, billentyűzet- és egérbeállításaid megmaradnak; a saját billentyűid és ablakszabályaid nem)",
-                    "    (your screen, keyboard and mouse settings are kept; your own shortcuts and window rules aren't)")
+                say("    (your screen, keyboard and mouse settings are kept; your own shortcuts and window rules aren't)")
         else:
-            say(f"  - {short(NIRI)} létrejön", f"  - {short(NIRI)} is created")
-        say(f"  - a milkyway parancs a {short(bins)} mappába kerül", f"  - the milkyway command goes to {short(bins)}")
+            say("  - %s is created", short(NIRI))
+        say("  - the milkyway command goes to %s", short(bins))
+        others, units = desktops(), services()
+        if units:
+            say("  - these services do what the shell does too, so they no longer start in Niri (in other desktops they do): %s", ", ".join(units))
         if look:
-            say("  - külön kérdés után a shell színeit kapja: " + ", ".join(n for n, _ in look), "  - after another question these take the colours of the shell: " + ", ".join(n for n, _ in look))
-        say(f"  - amit lecserélek, az ide kerül: {short(ORIGINALS)}; a „milkyway remove” mindent visszatesz",
-            f"  - what gets replaced is kept in {short(ORIGINALS)}; \"milkyway remove\" puts it all back")
+            say("  - after another question these take the colours of the shell: %s", ", ".join(n for n, _ in look))
+        say("  - what gets replaced is kept in %s; \"milkyway remove\" puts it all back", short(ORIGINALS))
         if dry:
-            say("\nCsak próba volt, nem nyúltam semmihez.", "\nThis was a dry run; nothing was changed.")
+            say("\nThis was a dry run; nothing was changed.")
             return
-        if not ask("\nMehet?", "\nGo ahead?", True):
-            stop("Rendben, nem nyúltam semmihez.", "All right, nothing was changed.")
-        chosen = look if look and ask("A felsorolt programok színeit is átvegye a shell?", "Should the shell colour those programs too?", True) else []
+        if not ask("\nGo ahead?", True):
+            stop("All right, nothing was changed.")
+        if look and others:
+            say("\nThose programs would wear the colours of the shell in %s too, not only in Niri.", ", ".join(others))
+        chosen = look if look and ask("Should the shell colour those programs too?", not others) else []
+        if not any(n == "Qt" for n, _ in chosen):
+            os.unlink(os.path.join(part, "modules/qt.kdl"))
 
-        j = {"files": [], "folders": [], "gsettings": {}}
-        os.makedirs(SETUP, exist_ok=True)
-        shutil.copytree(os.path.join(ROOT, "niri"), BASE, dirs_exist_ok=True)
-        claim(j, NIRI)
-        os.rename(folder, NIRI)
+        begun = True
+        write_journal(j)
+        remember(j)
+        tree(beside, BASE)
+        note(part if beside else folder, OURS if beside else NIRI)
+        if beside:
+            claim(j, OURS)
+            shutil.move(part, OURS)
+            for path, text in edits.items():
+                keep = os.path.join(ORIGINALS, "edited", os.path.relpath(path, "/"))
+                os.makedirs(os.path.dirname(keep), exist_ok=True)
+                shutil.copy2(path, keep)
+                j["edits"].append(path)
+                write_journal(j)
+                rewrite(path, text)
+        else:
+            claim(j, NIRI)
+            os.rename(folder, NIRI)
+        spare()
+        link(j, os.path.join(CONFIG, "quickshell/milkyway-shell"), ROOT)
+        link(j, os.path.join(bins, "milkyway"), os.path.join(ROOT, "bin/milkyway"))
+        if shutil.which("fastfetch"):
+            link(j, os.path.join(bins, "milkyway-fetch"), os.path.join(ROOT, "fastfetch/milkyway-fetch"))
+        prefs = os.path.join(CONFIG, "milkyway-shell/prefs.json")
+        if not os.path.exists(prefs):
+            os.makedirs(os.path.dirname(prefs), exist_ok=True)
+            # Icons and cursor are settings of all desktops together, so where there are others they wait to be switched on
+            write(prefs, json.dumps({"lang": "hu" if HU else "en", **({"ownIcons": False, "ownCursor": False} if others and not chosen else {})}))
+        wallpaper()
+        neighbours(j, units)
+        put_themes(j, chosen)
+    except (OSError, shutil.Error, KeyboardInterrupt) as e:
+        if begun:
+            say("\nSomething went wrong (%s), so everything is put back.", str(e) or type(e).__name__)
+            failed = undo(j)[0]
+            if failed:           # the originals have to stay then
+                say("\nThese could not be put back:")
+                print("  " + "\n  ".join(failed))
+                stop("The originals are still in %s. Run \"milkyway remove\" once that is sorted out.", short(ORIGINALS))
+            shutil.rmtree(SETUP, ignore_errors=True)
+        sys.exit(1)
     finally:
         shutil.rmtree(folder, ignore_errors=True)
-    link(j, os.path.join(CONFIG, "quickshell/milkyway-shell"), ROOT)
-    link(j, os.path.join(bins, "milkyway"), os.path.join(ROOT, "bin/milkyway"))
-    if shutil.which("fastfetch"):
-        link(j, os.path.join(bins, "milkyway-fetch"), os.path.join(ROOT, "fastfetch/milkyway-fetch"))
-    prefs = os.path.join(CONFIG, "milkyway-shell/prefs.json")
-    if not os.path.exists(prefs):
-        os.makedirs(os.path.dirname(prefs), exist_ok=True)
-        write(prefs, json.dumps({"lang": "hu" if HU else "en"}))
-    put_themes(j, chosen)
 
-    say("\nKész. Jelentkezz ki, és a belépésnél válaszd a Nirit.", "\nDone. Log out and choose Niri when logging in.")
-    say("  Minden billentyű: Mod+F1, beállítások: Mod+I. A háttérképeidet a ~/Pictures/Wallpapers mappába tedd.",
-        "  All shortcuts: Mod+F1, settings: Mod+I. Put your wallpapers in ~/Pictures/Wallpapers.")
-    say("  Saját billentyűk, induló programok, ablakszabályok: ~/.config/niri/user.kdl. Ezt a frissítés soha nem írja át.",
-        "  Shortcuts, startup programs and window rules of your own: ~/.config/niri/user.kdl. Updates never touch it.")
-    others = [p for p in ("waybar", "mako", "dunst", "swaync", "fnott", "hyprpaper", "swww-daemon", "swayidle", "hypridle", "polkit-gnome-au", "gammastep", "wlsunset") if out("pgrep", "-x", p)]
-    if others:
-        say("  Ezek most futnak, és ütközhetnek a shellel, ha maguktól indulnak: " + ", ".join(others), "  These are running and may clash with the shell if they start by themselves: " + ", ".join(others))
+    say("\nDone. Log out and choose Niri when logging in.")
+    say("  All shortcuts: Mod+F1, settings: Mod+I. Put your wallpapers in ~/Pictures/Wallpapers.")
+    if not beside:
+        say("  Shortcuts, startup programs and window rules of your own: ~/.config/niri/user.kdl. Updates never touch it.")
+    clash = [p for p in ("waybar", "mako", "dunst", "swaync", "fnott", "hyprpaper", "swww-daemon", "swayidle", "hypridle", "polkit-gnome-au", "gammastep", "wlsunset") if out("pgrep", "-x", p)]
+    if clash:
+        say("  These are running and may clash with the shell if they start by themselves: %s", ", ".join(clash))
+    advice(others)
     if bins not in os.environ.get("PATH", "").split(":"):
-        say(f"  A milkyway parancshoz a {short(bins)} legyen a PATH-ban.", f"  For the milkyway command {short(bins)} has to be on your PATH.")
+        say("  For the milkyway command %s has to be on your PATH.", short(bins))
+
+
+def spare():
+    """A copy of the uninstaller, in case the folder of the shell is deleted by hand"""
+    folder = os.path.join(SETUP, "uninstaller")
+    for name in ("scripts/setup.py", "scripts/kdl.py", "lang/hu-setup.json", "uninstall.sh"):
+        os.makedirs(os.path.dirname(os.path.join(folder, name)), exist_ok=True)
+        shutil.copy(os.path.join(ROOT, name), os.path.join(folder, name))
 
 
 def merge(mine, base, new):
     """Three-way: their changes and ours; None where both changed the same lines"""
+    if not shutil.which("git"):
+        return None
     with tempfile.TemporaryDirectory() as d:
         names = [os.path.join(d, n) for n in ("mine", "base", "new")]
         for n, text in zip(names, (mine, base, new)):
@@ -421,128 +820,395 @@ def merge(mine, base, new):
 def update():
     if "--no-pull" not in sys.argv and os.path.isdir(os.path.join(ROOT, ".git")):
         if out("git", "-C", ROOT, "status", "--porcelain"):
-            stop("A shell mappájában saját módosításaid vannak; előbb mentsd el őket (git commit vagy git stash).", "You changed files of the shell itself; commit or stash that first.")
+            stop("You changed files of the shell itself; commit or stash that first.")
         if subprocess.run(["git", "-C", ROOT, "pull", "--ff-only"], check=False).returncode:
-            stop("Nem sikerült letölteni az új változatot. Nem nyúltam semmihez.", "The new version could not be fetched. Nothing was changed.")
+            stop("The new version could not be fetched. Nothing was changed.")
         os.execv(sys.executable, [sys.executable, os.path.join(ROOT, "scripts/setup.py"), "update", "--no-pull"])
-    source = os.path.join(ROOT, "niri")
-    if not os.path.isdir(BASE):
-        # Set up by hand: from here on we know what the files looked like
-        os.makedirs(SETUP, exist_ok=True)
-        shutil.copytree(source, BASE)
-        say("A Niri beállításait most nem egyeztettem, mert kézi telepítésnél nem tudom, melyik változatból indultál. A következő frissítéstől igen.",
-            "The Niri configuration wasn't merged this time: with a manual setup there is no telling which version you started from. From the next update on it will be.")
-        check()
-        return
-    wrong = valid(NIRI)
-    if wrong:
-        stop("Hiba van a jelenlegi Niri-beállításaidban; javítsd ki, aztán frissíts újra. Nem írtam felül semmit.\n" + wrong,
-             "There is a mistake in your present Niri configuration; correct it, then update again. Nothing was overwritten.\n" + wrong)
-    change, clash = {}, []
-    for path in sorted(glob.glob(source + "/**", recursive=True)):
-        if not os.path.isfile(path):
-            continue
-        rel = os.path.relpath(path, source)
-        if rel == "user.kdl":
-            continue             # never ours to touch
-        new, base, mine = kdl.read(path), kdl.read(os.path.join(BASE, rel)), kdl.read(os.path.join(NIRI, rel))
-        known, present = os.path.exists(os.path.join(BASE, rel)), os.path.exists(os.path.join(NIRI, rel))
-        if new == base or new == mine or (known and not present):
-            continue
-        text = new if not present or mine == base else (merge(mine, base, new) if known else None)
-        if text is None:
-            clash.append(rel)
-        elif text != mine:
-            change[rel] = text
-    if change:
-        with tempfile.TemporaryDirectory() as d:
-            trial = os.path.join(d, "niri")
-            shutil.copytree(NIRI, trial)
+    beside = os.path.isdir(OURS)
+    here = OURS if beside else NIRI
+    as_it_came = untouched(here)
+    with tempfile.TemporaryDirectory() as fresh:
+        tree(beside, fresh)
+        if not os.path.isdir(BASE):
+            # Set up by hand: from here on we know what the files looked like
+            os.makedirs(SETUP, exist_ok=True)
+            shutil.copytree(fresh, BASE)
+            say("The Niri configuration wasn't merged this time: with a manual setup there is no telling which version you started from. From the next update on it will be.")
+            check()
+            return
+        wrong = valid(NIRI)
+        if wrong:
+            stop("There is a mistake in your present Niri configuration; correct it, then update again. Nothing was overwritten.\n%s", wrong)
+        change, clash = {}, []
+        for path in sorted(glob.glob(fresh + "/**", recursive=True)):
+            rel = os.path.relpath(path, fresh)
+            if not os.path.isfile(path) or rel == "user.kdl":           # the latter is never ours to touch
+                continue
+            new, base, mine = kdl.read(path), kdl.read(os.path.join(BASE, rel)), kdl.read(os.path.join(here, rel))
+            known, present = os.path.exists(os.path.join(BASE, rel)), os.path.exists(os.path.join(here, rel))
+            if new == base or new == mine or (known and not present):
+                continue
+            text = new if not present or mine == base else (merge(mine, base, new) if known else None)
+            if text is None:
+                clash.append(rel)
+            elif text != mine:
+                change[rel] = text
+        if change:
+            with tempfile.TemporaryDirectory() as d:
+                copy = trial(os.path.join(d, "niri"), {p: kdl.read(p) for p in {os.path.join(os.path.realpath(NIRI), "config.kdl")}} if beside else None)
+                for rel, text in change.items():
+                    target = os.path.join(copy, "milkyway", rel) if beside else os.path.join(copy, rel)
+                    os.makedirs(os.path.dirname(target), exist_ok=True)
+                    write(target, text)
+                problem = valid(copy)
+            if problem:
+                stop("The merged Niri configuration would be invalid, so nothing was overwritten:\n%s", problem)
+            kept = os.path.join(SETUP, "before-update-" + time.strftime("%Y%m%d-%H%M%S"))
             for rel, text in change.items():
-                os.makedirs(os.path.dirname(os.path.join(trial, rel)), exist_ok=True)
-                write(os.path.join(trial, rel), text)
-            problem = valid(trial)
-        if problem:
-            stop("Az egyeztetett Niri-beállítás hibás lenne, ezért nem írtam felül semmit:\n" + problem, "The merged Niri configuration would be invalid, so nothing was overwritten:\n" + problem)
-        kept = os.path.join(SETUP, "before-update-" + time.strftime("%Y%m%d-%H%M%S"))
-        for rel, text in change.items():
-            target = os.path.join(NIRI, rel)
-            os.makedirs(os.path.dirname(target), exist_ok=True)
-            if os.path.exists(target):
-                os.makedirs(os.path.dirname(os.path.join(kept, rel)), exist_ok=True)
-                shutil.copy2(target, os.path.join(kept, rel))
-            write(target + ".milkyway-tmp", text)
-            if os.path.exists(os.path.join(source, rel)):
-                shutil.copymode(os.path.join(source, rel), target + ".milkyway-tmp")
-            os.replace(target + ".milkyway-tmp", target)
-        say("Frissült a Niri beállításaiból: " + ", ".join(change) + f"\n  az előző változatuk: {short(kept)}", "Updated in the Niri configuration: " + ", ".join(change) + f"\n  what they were before: {short(kept)}")
-    if give_user_file(NIRI):
-        say("Új fájl a saját beállításaidnak: ~/.config/niri/user.kdl (a leírás benne van; ezt a frissítés soha nem írja át)",
-            "A new file for changes of your own: ~/.config/niri/user.kdl (it explains itself; updates never touch it)")
-    for rel in clash:
-        shutil.copy2(os.path.join(source, rel), os.path.join(NIRI, rel + ".new"))
-        say(f"Ezt te is módosítottad ugyanott, ezért a tiéd maradt: {rel}; az új változat mellette van: {rel}.new",
-            f"You changed the same lines here, so yours stayed: {rel}; the new version is next to it: {rel}.new")
-    shutil.rmtree(BASE)
-    shutil.copytree(source, BASE)
+                target = os.path.join(here, rel)
+                os.makedirs(os.path.dirname(target), exist_ok=True)
+                if os.path.exists(target):
+                    os.makedirs(os.path.dirname(os.path.join(kept, rel)), exist_ok=True)
+                    shutil.copy2(target, os.path.join(kept, rel))
+                write(target + ".milkyway-tmp", text)
+                shutil.copymode(os.path.join(fresh, rel), target + ".milkyway-tmp")
+                os.replace(target + ".milkyway-tmp", target)
+            say("Updated in the Niri configuration: %s\n  what they were before: %s", ", ".join(change), short(kept))
+        if not beside and give_user_file(NIRI):
+            say("A new file for changes of your own: ~/.config/niri/user.kdl (it explains itself; updates never touch it)")
+        for rel in clash:
+            shutil.copy2(os.path.join(fresh, rel), os.path.join(here, rel + ".new"))
+            say("You changed the same lines here, so yours stayed: %s; the new version is next to it: %s", rel, rel + ".new")
+        shutil.rmtree(BASE)
+        shutil.copytree(fresh, BASE)
+        if as_it_came:
+            note(here, here)
+        if read_journal() is not None:
+            spare()
     check()
-    say("\nKész. Az új változat a „milkyway restart” után vagy a következő belépéskor indul.", "\nDone. The new version starts after \"milkyway restart\" or at the next login.")
+    say("\nDone. The new version starts after \"milkyway restart\" or at the next login.")
 
 
-def remove():
-    j = read_journal()
-    if j is None:
-        stop("Nincs nyoma telepítésnek, így nem tudom, mi volt előtte. Nem nyúltam semmihez.", "There is no record of an installation, so what was there before is unknown. Nothing was changed.")
-    say("Ezek kerülnek vissza, vagy tűnnek el, ha előtte nem voltak:", "These are put back, or go away if they weren't there before:")
-    for e in j["files"]:
-        print("  ~/" + e["path"])
-    if not ask("Mehet?", "Go ahead?"):
-        stop("Rendben, nem nyúltam semmihez.", "All right, nothing was changed.")
-    aside = os.path.join(HOME, ".local/state/milkyway-shell", "removed-" + time.strftime("%Y%m%d-%H%M%S"))
+def quit_shell(root):
+    """Otherwise it would write its files again right after they are gone"""
+    path = os.path.join(root, "shell.qml")
+    pids, pid = [], None
+    for line in out("quickshell", "list", "--all").splitlines():
+        if m := re.match(r"\s*Process ID: (\d+)", line):
+            pid = int(m[1])
+        elif (m := re.match(r"\s*Config path: (.*)", line)) and pid and os.path.realpath(m[1]) == os.path.realpath(path):
+            pids.append(pid)
+    for pid in pids:
+        try:
+            os.kill(pid, signal.SIGTERM)
+        except OSError:
+            pass
+    for _ in range(40):
+        if not any(os.path.exists(f"/proc/{p}") for p in pids):
+            break
+        time.sleep(0.1)
+
+
+def same_but_for_colours(a, b):
+    """The shell itself keeps some of the files it was given up to date"""
+    a, b = (re.sub(r'("iconTheme":\s*")[^"]*', r"\1", re.sub(r"milkyway-[ab]\b", "milkyway", t)) for t in (a, b))
+    return a == b
+
+
+def untouched(folder):
+    """Is there nothing in this folder of the Niri configuration but what was installed, and what the shell itself writes into it?"""
+    def look(path):
+        return re.sub(r"#[0-9A-Fa-f]{6,8}\b|(?<=opacity )[\d.]+|(?<=blur )\w+", "", kdl.read(path))
+    for path in glob.glob(folder + "/**", recursive=True):
+        first = os.path.join(PLACED, os.path.relpath(path, HOME))
+        if not os.path.isfile(path) or path.endswith((".sync.bak", "/modules/cursor.kdl", "/modules/game.kdl")):
+            continue
+        if not os.path.exists(first) or look(path) != look(first):
+            return False
+    return True
+
+
+def kde_parts(text):
+    """kdeglobals taken apart: what the shell sets in there, and the rest"""
+    ini = configparser.RawConfigParser(strict=False, delimiters=("=",))
+    ini.optionxform = str
+    ini.read_string(text)
+    ours, rest = {}, {}
+    for name in ini.sections():
+        for k, v in ini[name].items():
+            mine = name.startswith("Colors:") or (name, k) in (("General", "ColorScheme"), ("Icons", "Theme"))
+            (ours if mine else rest).setdefault(name, {})[k] = v
+    return ours, rest
+
+
+def take_out(rel, now, then, original):
+    """A file that was changed since it was put there, without what came from the shell. None if that can't be told apart."""
+    if rel == ".config/ghostty/config":
+        line = re.search(r"(?m)^\s*theme\s*=.*$", original)
+        return re.sub(r"(?m)^theme = milkyway\n?", lambda _: line[0] + "\n" if line else "", now)
+    if rel == ".config/kdeglobals":
+        try:
+            (_, rest), (theirs, before) = kde_parts(now), kde_parts(original)
+        except configparser.Error:
+            return None
+        if rest == before:
+            return original
+        for name, keys in theirs.items():
+            rest.setdefault(name, {}).update(keys)
+        return "\n".join(f"[{name}]\n" + "".join(f"{k}={v}\n" for k, v in keys.items()) for name, keys in rest.items())
+    return merge(now, then, original) if original else None
+
+
+def undo(j):
+    """Everything back to how it was. Returns what couldn't be done, and where the files went that were changed since."""
+    failed, saved = [], []
+    aside = os.path.join(STATE, "removed-" + time.strftime("%Y%m%d-%H%M%S"))
+    while os.path.exists(aside):
+        aside += "-2"
+
+    def keep(path):
+        target = os.path.join(aside, os.path.relpath(path, HOME))
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        shutil.move(path, target)
+        saved.append(path)
+
+    for path in list(j.get("edits", [])):
+        try:
+            if os.path.exists(path):
+                text = kdl.read(path)
+                if unweave(text) != text:
+                    rewrite(path, unweave(text))
+            j["edits"].remove(path)
+            write_journal(j)
+        except OSError as e:
+            failed.append(f"{short(path)}: {e.strerror}")
     for e in reversed(list(j["files"])):
-        path, original = os.path.join(HOME, e["path"]), os.path.join(ORIGINALS, e["path"])
-        # Interrupted before it was put away? Then what is there is still the original
-        if not (e["had"] and not os.path.lexists(original)):
-            if os.path.lexists(path):
-                os.makedirs(os.path.dirname(os.path.join(aside, e["path"])), exist_ok=True)
-                shutil.move(path, os.path.join(aside, e["path"]))
-            if e["had"]:
-                shutil.move(original, path)
-        j["files"].remove(e)
-        write_journal(j)
-    for path in reversed(j["folders"]):
+        path, original, copy = (os.path.join(d, e["path"]) for d in (HOME, ORIGINALS, PLACED))
+        try:
+            # Interrupted before it was put away? Then what is there is still the original
+            if not (e["had"] and not os.path.lexists(original)):
+                merged = None
+                if os.path.islink(path):
+                    if (os.path.realpath(path) + "/").startswith(os.path.realpath(j.get("root", ROOT)) + "/"):
+                        os.unlink(path)
+                    else:
+                        keep(path)
+                elif os.path.isdir(path):
+                    ours = untouched(path)
+                    if ours:
+                        shutil.rmtree(path)
+                    else:
+                        keep(path)
+                elif os.path.lexists(path):
+                    now = kdl.read(path)
+                    then = now if e.get("same") else kdl.read(copy)
+                    if same_but_for_colours(now, then):
+                        os.unlink(path)
+                    else:
+                        # Changed since: what the user added stays, what came from here goes
+                        first = kdl.read(original) if e["had"] else ""
+                        merged = take_out(e["path"], now, then, first)
+                        if merged == first:
+                            os.unlink(path)
+                        else:
+                            keep(path)
+                if e["had"]:
+                    shutil.move(original, path)
+                    if merged is not None and merged != first:
+                        rewrite(path, merged)
+                elif merged:
+                    write(path, merged)
+            j["files"].remove(e)
+            write_journal(j)
+        except (OSError, shutil.Error) as err:
+            failed.append(f"~/{e['path']}: {getattr(err, 'strerror', None) or err}")
+    for pattern in MADE:
+        for path in glob.glob(os.path.join(HOME, pattern)):
+            shutil.rmtree(path, ignore_errors=True) if os.path.isdir(path) and not os.path.islink(path) else os.unlink(path)
+    for path in glob.glob(os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/nowhere", "milkyway-*")):
+        if os.path.isfile(path):
+            os.unlink(path)
+    for rel in j.get("strip", []):
+        path = os.path.join(HOME, rel)
+        rewrite(path, re.sub(STRIP[rel], "", kdl.read(path), flags=re.M))
+    for rel, line in j.get("lines", {}).items():
+        path, rule = os.path.join(HOME, rel), LINES.get(rel)
+        text = kdl.read(path)
+        if rule and re.search(rule, text, re.M):
+            new = re.sub(rule, lambda _: line, text, count=1, flags=re.M) if line else re.sub(rule + r"\n?", "", text, count=1, flags=re.M)
+            if new != text:
+                rewrite(path, new)
+    for key, value in j.get("gsettings", {}).items():
+        now = out("gsettings", "get", INTERFACE, key)
+        # A theme that was picked meanwhile is the user's own choice
+        if value and now != value and (key in ("color-scheme", "accent-color") or now.startswith("'milkyway")):
+            subprocess.run(["gsettings", "set", INTERFACE, key, LOOK[key] if value.startswith("'milkyway") else value], check=False)
+    out("systemctl", "--user", "daemon-reload")          # some of the files may have been about services
+    for path in sorted({*j["folders"], *j.get("empty", [])}, key=len, reverse=True):
         try:
             os.rmdir(os.path.join(HOME, path))
         except OSError:
-            pass                 # something else lives there by now
+            pass                 # something else lives there by now, or it was never made
     sweep()
-    for key, value in j.get("gsettings", {}).items():
-        if value:
-            subprocess.run(["gsettings", "set", INTERFACE, key, value], check=False)
-    # Our icons and cursor are only named in the settings of the desktop
-    for key, other in (("icon-theme", "Adwaita"), ("cursor-theme", "default")):
-        if re.fullmatch(r"'milkyway(-cursor)?-[ab]'", out("gsettings", "get", INTERFACE, key).strip()):
-            try:
-                with open(os.path.join(HOME, ".local/state/milkyway-shell/look-before.json"), encoding="utf-8") as f:
-                    other = json.load(f).get(key) or other
-            except (OSError, ValueError):
-                pass
-            subprocess.run(["gsettings", "set", INTERFACE, key, other], check=False)
-    shutil.rmtree(SETUP)
-    say(f"\nKész. Amit a shell használt, ide került: {short(aside)}", f"\nDone. What the shell was using is now in {short(aside)}")
-    say(f"  Megmaradt: a shell mappája ({short(ROOT)}), a beállításai (~/.config/milkyway-shell) és a gyorsítótárai (~/.cache/milkyway*). Ezeket kézzel törölheted.",
-        f"  Still there: the folder of the shell ({short(ROOT)}), its settings (~/.config/milkyway-shell) and caches (~/.cache/milkyway*). Delete them by hand if you like.")
+    return failed, saved, aside
+
+
+def disposable(root):
+    """May the folder of the shell go? Not if there is work in it that exists nowhere else."""
+    if not os.path.isfile(os.path.join(root, "shell.qml")) or not os.path.isdir(os.path.join(root, ".git")):
+        return False
+    ahead = subprocess.run(["git", "-C", root, "log", "--branches", "--not", "--remotes", "--oneline"], capture_output=True, text=True, check=False)
+    return ahead.returncode == 0 and not ahead.stdout and not out("git", "-C", root, "status", "--porcelain") and not out("git", "-C", root, "stash", "list")
+
+
+def by_hand():
+    """What a journal would say, for a shell that was set up without the installer: only what can be told to be the shell's"""
+    j = {"mode": "unknown", "root": ROOT, "files": [], "folders": [], "edits": []}
+
+    def add(path):
+        j["files"].append({"path": os.path.relpath(path, HOME), "had": False})
+    if os.path.isdir(OURS):
+        add(OURS)
+    elif os.path.exists(os.path.join(NIRI, "modules/binds/shell.kdl")):
+        add(NIRI)
+    j["edits"] = [p for p in {p for p, _, _ in walk(os.path.join(NIRI, "config.kdl"))} | {os.path.realpath(os.path.join(NIRI, "config.kdl"))}
+                  if os.path.exists(p) and unweave(kdl.read(p)) != kdl.read(p)]
+    for path in (os.path.join(CONFIG, "quickshell/milkyway-shell"), os.path.join(HOME, ".local/bin/milkyway"), os.path.join(HOME, ".local/bin/milkyway-fetch")):
+        if os.path.islink(path) and ("milkyway-shell" in os.path.realpath(path) or os.path.realpath(path).startswith(ROOT)):
+            add(path)
+    for theirs, ours in ((".config/gtk-3.0/gtk.css", "gtk/gtk-3.css"), (".config/gtk-3.0/thunar.css", "gtk/thunar.css"), (".config/gtk-4.0/gtk.css", "gtk/gtk-4.css"),
+                         (".config/starship.toml", "starship.toml"), (".config/nvim/lua/plugins/milkyway.lua", "nvim/lazyvim.lua"),
+                         (".config/qutebrowser/milkyway.py", "qutebrowser/milkyway.py")):
+        text = kdl.read(os.path.join(HOME, theirs))
+        if text and text == kdl.read(os.path.join(ROOT, "themes", ours)):
+            add(os.path.join(HOME, theirs))
+            j["files"][-1]["same"] = True
+    for path in glob.glob(os.path.join(CONFIG, "blender/*/scripts/startup/milkyway.py")):
+        add(path)
+    j["gsettings"] = {k: f"'{v}'" for k, v in LOOK.items() if out("gsettings", "get", INTERFACE, k).startswith("'milkyway")}
+    # Single lines in files that are otherwise the user's
+    j["strip"] = [p for p, r in STRIP.items() if re.search(r, kdl.read(os.path.join(HOME, p)), re.M)]
+    return j
+
+
+def drop_niri(dry):
+    """Niri isn't ours to take along without being told to"""
+    if not installed(["niri"]):
+        return
+    others = desktops()
+    print()
+    if "niri" in brought():
+        say("Niri was installed together with the shell.")
+    else:
+        say("Niri was here before the shell.")
+    if others:
+        say("Without it you can still log in to: %s", ", ".join(others))
+    else:
+        say("CAREFUL: no other desktop to log in to was found on this computer. Without Niri only the text console may be left.")
+    if dry:
+        say("  There would be a question whether Niri should go as well.")
+    elif "--niri" in sys.argv or ask("Remove Niri itself too?"):
+        if pacman("-Rs", "niri"):
+            if os.environ.get("NIRI_SOCKET"):
+                say("Niri goes on running until you log out.")
+        else:
+            say("Niri stays: pacman didn't remove it.")
+
+
+def drop_packages(dry):
+    rest = sorted(installed([p for p in brought() if p != "niri"]))
+    if not rest:
+        return
+    say("\nThese packages were installed for the shell. Other programs may have come to use them since; what a package needs is never removed:")
+    print("  " + " ".join(rest))
+    if not dry and ("--packages" in sys.argv or ask("Remove them too?")):
+        pacman("-Rsu", *rest)
+
+
+def finish(dry, made=()):
+    """Niri and the packages, then the folders that weren't there before and are empty by now"""
+    drop_niri(dry)
+    drop_packages(dry)
+    if dry:
+        return
+    if os.path.exists(BROUGHT):
+        os.unlink(BROUGHT)
+    for path in (STATE, os.path.join(CONFIG, "quickshell"), *sorted((os.path.join(HOME, p) for p in made), key=len, reverse=True)):
+        try:
+            os.rmdir(path)
+        except OSError:
+            pass
+
+
+def remove():
+    dry = "--dry-run" in sys.argv
+    j = read_journal()
+    if j is None:
+        j = by_hand()
+        if not j["files"] and not j["edits"]:
+            if brought():               # the installation was called off after the packages
+                finish(dry)
+                return
+            stop("milkyway-shell isn't installed here. Nothing was changed.")
+        say("The shell was set up without its installer, so what was there before is unknown. What belongs to the shell goes; your changes are kept aside.")
+    root = j.get("root", ROOT)
+    say("\nThese are put back, or go away if they weren't there before:")
+    for e in j["files"]:
+        print("  ~/" + e["path"])
+    for path in j.get("edits", []):
+        print("  " + tr("%s (only the lines of the shell)", short(path)))
+    for path in j.get("strip", []):
+        print("  " + tr("%s (only the lines of the shell)", "~/" + path))
+    say("The themes, icons and caches the shell has made go too, its clipboard history among them.")
+    settings = os.path.join(CONFIG, "milkyway-shell")
+    if dry:
+        drop_niri(True)
+        drop_packages(True)
+        say("\nThis was a dry run; nothing was changed.")
+        return
+    if not ask("Go ahead?", True):
+        stop("All right, nothing was changed.")
+    everything = "--all" in sys.argv or ask("Delete the settings and the folder of the shell as well?")
+    quit_shell(root)
+    failed, saved, aside = undo(j)
+    if failed:
+        say("\nThese could not be put back:")
+        print("  " + "\n  ".join(failed))
+        stop("The originals are still in %s. Run it again once that is sorted out.", short(ORIGINALS))
+    shutil.rmtree(SETUP, ignore_errors=True)
+    problem = valid(NIRI) if os.path.exists(os.path.join(NIRI, "config.kdl")) else ""
+    if problem:
+        say("\nNiri finds a mistake in the configuration that is in place now:\n%s", problem)
+    say("\nThe shell is removed.")
+    if saved:
+        say("  What was changed in these since is kept in %s: %s", short(aside), ", ".join(short(p) for p in saved))
+    if everything:
+        shutil.rmtree(settings, ignore_errors=True)
+        if disposable(root):
+            os.chdir(HOME)
+            shutil.rmtree(root)
+        elif os.path.isdir(root):
+            say("  The folder of the shell stays, because it has changes that exist nowhere else: %s", short(root))
+    else:
+        say("  Still there, delete them if you like: %s", ", ".join(short(p) for p in (root, settings) if os.path.isdir(p)))
+    say("  Default programs and startup programs you picked in Settings stay as well; they are settings of the desktop.")
+    finish(False, {*j["folders"], *j.get("empty", [])})
+    say("\nDone. Log out and in again, so that everything starts the way it did before.")
 
 
 if __name__ == "__main__":
     if os.geteuid() == 0:
-        stop("Ne rendszergazdaként futtasd.", "Don't run this as root.")
+        stop("Don't run this as root; it asks for your password when it needs it.")
     command = sys.argv[1] if len(sys.argv) > 1 else ""
-    known = {"install": {"--dry-run", "--yes", "--no-themes", "--anyway"}, "update": {"--no-pull"}, "remove": {"--yes"}, "check": set()}
+    known = {"install": {"--dry-run", "--yes", "--beside", "--replace", "--no-themes", "--anyway"}, "update": {"--no-pull"},
+             "remove": {"--dry-run", "--yes", "--all", "--niri", "--packages"}, "check": set()}
     if command not in known or set(sys.argv[2:]) - known[command]:
         sys.exit(__doc__)
+    if command in ("install", "check") and (reason := unfit()):
+        print(reason)
+        sys.exit(1)
     try:
         code = {"install": install, "update": update, "remove": remove, "check": check}[command]()
     except (KeyboardInterrupt, EOFError):
-        stop("\nMegszakítva.", "\nInterrupted.")
+        stop("\nInterrupted.")
     sys.exit(1 if command == "check" and not code else 0)

@@ -63,24 +63,24 @@ Column {
 
     SetRow {
         bar: pg.bar; icon: pg.dirty ? "󰏫" : "󰄬"; on: pg.dirty
-        title: pg.dirty ? Tr.t("A módosítások még nincsenek alkalmazva") : Tr.t("Nincs módosítás")
-        sub: pg.dirty ? Tr.t("Alkalmazás után 15 másodperced van dönteni") : (pg.onCount > 1 ? Tr.t("Húzd a helyére a monitorokat, ahogy az asztalon állnak") : "")
-        PillButton { visible: pg.dirty; anchors.verticalCenter: parent.verticalCenter; bar: pg.bar; text: Tr.t("Elvetem"); onClicked: pg.list = pg.base }
-        PillButton { visible: pg.dirty; anchors.verticalCenter: parent.verticalCenter; bar: pg.bar; main: true; text: pg.bar.screenSetup.busy ? Tr.t("Alkalmazás…") : Tr.t("Alkalmazom"); onClicked: pg.bar.screenSetup.tryOut(pg.pending) }
+        title: pg.dirty ? Tr.t("The changes haven't been applied yet") : Tr.t("No changes")
+        sub: pg.dirty ? Tr.t("After applying you have 15 seconds to decide") : (pg.onCount > 1 ? Tr.t("Drag the screens to where they stand on your desk") : "")
+        PillButton { visible: pg.dirty; anchors.verticalCenter: parent.verticalCenter; bar: pg.bar; text: Tr.t("Discard"); onClicked: pg.list = pg.base }
+        PillButton { visible: pg.dirty; anchors.verticalCenter: parent.verticalCenter; bar: pg.bar; main: true; text: pg.bar.screenSetup.busy ? Tr.t("Applying…") : Tr.t("Apply"); onClicked: pg.bar.screenSetup.tryOut(pg.pending) }
     }
 
     // Screens that are off have no place on the map
     Row {
         visible: pg.several && pg.onCount < pg.list.length
         spacing: 7
-        Text { font.family: Theme.fontText; anchors.verticalCenter: parent.verticalCenter; text: Tr.t("Kikapcsolva") + ":"; color: Theme.c("#9FB2C6"); font.pixelSize: Theme.fsText }
+        Text { font.family: Theme.fontText; anchors.verticalCenter: parent.verticalCenter; text: Tr.t("Switched off") + ":"; color: Theme.c("#9FB2C6"); font.pixelSize: Theme.fsText }
         Repeater {
             model: pg.list.filter(o => !o.on)
             PillButton { required property var modelData; bar: pg.bar; text: modelData.name; lit: pg.selected === modelData.name; onClicked: pg.selected = modelData.name }
         }
     }
 
-    Text { font.family: Theme.fontText; visible: pg.list.length === 0 && !load.running; text: Tr.t("A monitorok adatai nem érhetők el."); color: Theme.c("#FFD166"); font.pixelSize: Theme.fsText }
+    Text { font.family: Theme.fontText; visible: pg.list.length === 0 && !load.running; text: Tr.t("Could not get the details of the screens."); color: Theme.c("#FFD166"); font.pixelSize: Theme.fsText }
 
     Loader {
         width: parent.width
@@ -93,15 +93,15 @@ Column {
                 visible: pg.several && pg.cur.on
                 readonly property bool val: pg.bar.output === pg.cur.name
                 function pick() { if (!val && pg.base.some(o => o.name === pg.cur.name && o.on)) Prefs.o.mainScreen = pg.cur.name; }
-                bar: pg.bar; icon: "󰓎"; title: Tr.t("Fő monitor"); sub: Tr.t("Itt nyílnak a panelek és az értesítések; azonnal vált"); on: val; clickable: !val
+                bar: pg.bar; icon: "󰓎"; title: Tr.t("Main screen"); sub: Tr.t("Panels and notifications open here; switches at once"); on: val; clickable: !val
                 onClicked: pick()
                 Toggle { bar: pg.bar; on: parent.parent.val; anchors.verticalCenter: parent.verticalCenter; onToggled: parent.parent.pick() }
             }
             SetRow {
                 visible: pg.several
                 readonly property bool last: pg.cur.on && pg.onCount === 1
-                bar: pg.bar; icon: "󰐥"; title: Tr.t("Monitor használata"); on: pg.cur.on; clickable: !last
-                sub: last ? Tr.t("Ez az egyetlen bekapcsolt monitor") : Tr.t("Kikapcsolva a helye is eltűnik az asztalról")
+                bar: pg.bar; icon: "󰐥"; title: Tr.t("Use this screen"); on: pg.cur.on; clickable: !last
+                sub: last ? Tr.t("This is the only screen that is on") : Tr.t("When off, its part of the desktop goes too")
                 onClicked: pg.put({ on: !pg.cur.on })
                 Toggle { bar: pg.bar; on: pg.cur.on; anchors.verticalCenter: parent.verticalCenter; onToggled: if (!(pg.cur.on && pg.onCount === 1)) pg.put({ on: !pg.cur.on }) }
             }
@@ -112,34 +112,34 @@ Column {
                 spacing: 9
                 SetFlow {
                     readonly property var m: pg.cur.modes[pg.cur.mode]
-                    bar: pg.bar; icon: "󰹑"; title: Tr.t("Felbontás")
-                    options: Calc.sizes(pg.cur).map(s => ({ v: s.w + "x" + s.h, t: s.w + " × " + s.h + (s.best ? "  (" + Tr.t("ajánlott") + ")" : "") }))
+                    bar: pg.bar; icon: "󰹑"; title: Tr.t("Resolution")
+                    options: Calc.sizes(pg.cur).map(s => ({ v: s.w + "x" + s.h, t: s.w + " × " + s.h + (s.best ? "  (" + Tr.t("best") + ")" : "") }))
                     value: m.w + "x" + m.h
                     onPicked: v => { if (v !== value) { const s = v.split("x"); pg.put({ mode: Calc.bestMode(pg.cur, Number(s[0]), Number(s[1])) }); } }
                 }
                 SetFlow {
-                    bar: pg.bar; icon: "󰓅"; title: Tr.t("Frissítés")
+                    bar: pg.bar; icon: "󰓅"; title: Tr.t("Refresh rate")
                     options: Calc.rates(pg.cur).map(r => ({ v: r.i, t: r.t.replace(".", Tr.comma) + " Hz" }))
                     value: pg.cur.mode
                     onPicked: v => pg.put({ mode: v })
                 }
                 SetFlow {
                     readonly property var steps: [1, 1.25, 1.5, 1.75, 2, 2.5, 3]
-                    bar: pg.bar; icon: "󰍉"; title: Tr.t("Nagyítás")
+                    bar: pg.bar; icon: "󰍉"; title: Tr.t("Scale")
                     options: (steps.includes(pg.cur.scale) ? steps : steps.concat([pg.cur.scale]).sort((a, b) => a - b)).map(s => ({ v: s, t: Math.round(s * 100) + "%" }))
                     value: pg.cur.scale
                     onPicked: v => pg.put({ scale: v })
                 }
                 SetFlow {
-                    readonly property var steps: [{ v: "normal", t: Tr.t("Nincs") }, { v: "90", t: "90°" }, { v: "180", t: "180°" }, { v: "270", t: "270°" }]
-                    bar: pg.bar; icon: "󰑵"; title: Tr.t("Elforgatás")
+                    readonly property var steps: [{ v: "normal", t: Tr.t("None") }, { v: "90", t: "90°" }, { v: "180", t: "180°" }, { v: "270", t: "270°" }]
+                    bar: pg.bar; icon: "󰑵"; title: Tr.t("Rotation")
                     options: steps.some(s => s.v === pg.cur.transform) ? steps : steps.concat([{ v: pg.cur.transform, t: pg.cur.transform }])
                     value: pg.cur.transform
                     onPicked: v => pg.put({ transform: v })
                 }
                 SetRow {
                     visible: pg.cur.vrrOk
-                    bar: pg.bar; icon: "󰓫"; title: Tr.t("Változó képfrissítés"); sub: Tr.t("Játékoknál simább kép, ha a monitor tudja (VRR, FreeSync, G-Sync)"); on: pg.cur.vrr; clickable: true
+                    bar: pg.bar; icon: "󰓫"; title: Tr.t("Variable refresh rate"); sub: Tr.t("Smoother games on screens that can do it (VRR, FreeSync, G-Sync)"); on: pg.cur.vrr; clickable: true
                     onClicked: pg.put({ vrr: !pg.cur.vrr })
                     Toggle { bar: pg.bar; on: pg.cur.vrr; anchors.verticalCenter: parent.verticalCenter; onToggled: pg.put({ vrr: !pg.cur.vrr }) }
                 }
