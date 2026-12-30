@@ -21,6 +21,7 @@ Item {
         bar: ip.bar
         hot: ma.containsMouse || ip.bar.expanded
         pulse: ip.bar.wsPulse
+        rest: ip.closedW
         anchors.centerIn: parent
         height: 28
         width: Math.max(108, row.implicitWidth + 32)       // follows the title as it folds away

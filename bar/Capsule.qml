@@ -10,6 +10,7 @@ Item {
     property bool hot: false         // lit up by something lying on top of it
     property real pad: 6
     default property alias content: slot.data
+    property real stretched: 0       // how much wider than at rest it is right now
     property real inset: shown ? pad : 0
 
     width: slot.childrenRect.width + 2 * inset
@@ -19,6 +20,7 @@ Item {
     CapsuleGlass {
         anchors.fill: parent
         bar: cap.bar
+        rest: width - cap.stretched
         hot: hover.hovered || cap.hot
         opacity: cap.shown ? 1 : 0
         visible: opacity > 0

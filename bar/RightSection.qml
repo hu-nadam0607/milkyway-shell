@@ -30,6 +30,7 @@ Row {
         bar: rs.bar
         shown: Prefs.o.capTray
         pad: 4
+        stretched: tray.stretched
         Row {
             height: parent.height
             spacing: 6
