@@ -31,6 +31,8 @@ These change while running as well (`scripts/backend/toolkits.py`). Transparency
 - **Shotcut, Qt Creator:** have themes of their own; the shell sets the light or dark one for their next start.
 - **qutebrowser:** copy `qutebrowser/milkyway.py` to `~/.config/qutebrowser/` and add `config.source("milkyway.py")` near the end of `config.py`.
   A start page in `startpage/index.html` gets the colours in `startpage/milkyway.css`, if it links to that.
+- **Blender:** copy `blender/milkyway.py` to `~/.config/blender/<version>/scripts/startup/` and restart Blender; a new version of Blender needs a new copy.
+  The saved theme stays as it is: "Follow Milkyway" under Preferences, Themes switches between the two.
 - **Icons and cursor:** nothing to do, they are switched on in Settings, Appearance (`icons/README.md`). `papirus-icon-theme` has the pictures of most programs,
   `python-cairo` is needed for the cursor. The Niri config has to include `modules/cursor.kdl`, as the one in `niri/` does.
 - **No window buttons:** `gsettings set org.gnome.desktop.wm.preferences button-layout ''` for GTK; for Qt `prefer-no-csd` in the Niri config is enough.

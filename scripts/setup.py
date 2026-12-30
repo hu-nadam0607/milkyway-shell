@@ -302,6 +302,11 @@ def themes():
     if shutil.which("qutebrowser") and os.path.exists(c("qutebrowser/config.py")):
         found.append(("qutebrowser", [(c("qutebrowser/milkyway.py"), ours("qutebrowser/milkyway.py")),
                                       (c("qutebrowser/config.py"), lambda old: old if "milkyway.py" in old else old.rstrip() + '\nconfig.source("milkyway.py")\n')]))
+    # Every version of Blender has a folder of its own, there once it has been started
+    versions = [v for v in (os.listdir(c("blender")) if os.path.isdir(c("blender")) else []) if re.fullmatch(r"\d+\.\d+", v) and os.path.isdir(c("blender", v, "config"))]
+    if shutil.which("blender") and versions:
+        newest = max(versions, key=lambda v: [int(n) for n in v.split(".")])
+        found.append(("Blender", [(c("blender", newest, "scripts/startup/milkyway.py"), ours("blender/milkyway.py"))]))
     return found
 
 
