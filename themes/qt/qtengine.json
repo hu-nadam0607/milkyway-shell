@@ -1,0 +1,22 @@
+{
+    "theme": {
+        "colorScheme": "~/.config/qtengine/milkyway.colors",
+        "iconTheme": "Papirus-Dark",
+        "style": "Darkly",
+        "font": {
+            "family": "Inter",
+            "size": 11,
+            "weight": -1
+        },
+        "fontFixed": {
+            "family": "Adwaita Mono",
+            "size": 11,
+            "weight": -1
+        }
+    },
+    "misc": {
+        "menusHaveIcons": true,
+        "singleClickActivate": false,
+        "shortcutsForContextMenus": true
+    }
+}

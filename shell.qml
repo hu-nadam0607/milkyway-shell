@@ -1,0 +1,300 @@
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Services.Mpris
+import Quickshell.Services.Pipewire
+import qs.bar
+import qs.core
+import qs.lock
+import qs.notifications
+import qs.quick
+import qs.screenshot
+import qs.services
+import qs.welcome
+import qs.wallpaper
+
+// Entry point. Holds the open/closed state of the big panels and wires the modules together;
+// how each of them looks and works is up to the folder it lives in.
+ShellRoot {
+    id: root
+
+    property bool expanded: false
+    property bool launcherOpen: false
+    property bool powerMenuOpen: false
+    property bool settingsOpen: false
+    property string settingsTab: "wifi"
+    property bool notifPanelOpen: false
+    property bool quickOpen: false
+    property bool volumeOsdVisible: false
+    property bool notifVisible: false
+    property var toast: ({ app: "", summary: "", body: "", icon: "" })
+
+    // --- Only one panel at a time ---
+    function closeOthers(keep) {
+        if (keep !== "launcher") root.launcherOpen = false;
+        if (keep !== "power") root.powerMenuOpen = false;
+        if (keep !== "settings") root.settingsOpen = false;
+        if (keep !== "notifs") root.notifPanelOpen = false;
+        if (keep !== "quick") root.quickOpen = false;
+        if (keep !== "wallpapers") wpPicker.closePicker();
+        if (keep !== "welcome") welcome.close();
+    }
+    function toggleLauncher() {
+        root.closeOthers("launcher");
+        root.expanded = false;
+        root.volumeOsdVisible = false;
+        root.notifVisible = false;
+        root.launcherOpen = !root.launcherOpen;
+        if (root.launcherOpen) topBar.focusLauncher();
+    }
+    function togglePower() { root.closeOthers("power"); root.powerMenuOpen = !root.powerMenuOpen; }
+    function toggleSettings() { root.closeOthers("settings"); root.settingsOpen = !root.settingsOpen; }
+    function openSettings(page) {
+        root.closeOthers("settings");
+        root.settingsTab = page || "wifi";
+        root.settingsOpen = true;
+    }
+    function toggleNotifPanel() {
+        if (!root.notifPanelOpen) {
+            root.closeOthers("notifs");
+            root.expanded = false;
+            root.notifVisible = false;
+            topBar.activePopup = "";
+        }
+        root.notifPanelOpen = !root.notifPanelOpen;
+    }
+    function toggleQuick() {
+        if (!root.quickOpen) { root.closeOthers("quick"); topBar.activePopup = ""; }
+        root.quickOpen = !root.quickOpen;
+    }
+    function showWeather(fx) {
+        root.launcherOpen = false;
+        root.volumeOsdVisible = false;
+        root.notifVisible = false;
+        root.expanded = true;
+        topBar.showWeather(fx);
+    }
+    function takeScreenshot(region, wait) {
+        wpPicker.closePicker();
+        root.launcherOpen = false;
+        root.expanded = false;
+        shots.take(region, wait);
+    }
+
+    // quickshell ipc -p shell.qml call milkyway <function>
+    IpcHandler {
+        target: "milkyway"
+        function toggleLauncher(): void { root.toggleLauncher(); }
+        function togglePower(): void { root.togglePower(); }
+        function toggleNotifs(): void { root.toggleNotifPanel(); }
+        function toggleQuick(): void { root.toggleQuick(); }
+        function toggleGameMode(): void { gameMode.toggle(); }
+        function toggleDnd(): void { Prefs.o.dnd = !Prefs.o.dnd; }
+        function toggleNightShift(): void { Night.toggle(); }
+        function toggleWallpapers(): void { wpPicker.toggle(); }
+        function openWelcome(): void { welcome.show(); }
+        function setScheme(s: string): void { if (["auto", "light", "dark"].includes(s)) Prefs.o.scheme = s; }
+        function setLanguage(l: string): void { if (["hu", "en"].includes(l)) Prefs.o.lang = l; }
+        function randomWallpaper(): void { wpLayer.random(22, 18); }
+
+        function toggleSettings(): void { root.toggleSettings(); }
+        function openSettingsPage(page: string): void { root.openSettings(page); }
+        function openSettingsWifi(): void { root.openSettings("wifi"); }
+        function openSettingsBt(): void { root.openSettings("bt"); }
+        function openSettingsAudio(): void { root.openSettings("audio"); }
+        function openSettingsStyle(): void { root.openSettings("style"); }
+        function openSettingsAbout(): void { root.openSettings("about"); }
+
+        function screenshotFull(): void { root.takeScreenshot(false, 0); }
+        function screenshotRegion(): void { root.takeScreenshot(true, 0); }
+
+        // Called by the lock screen: get the reveal ready underneath it, then play it
+        function unlockPrepare(): void { lockReveal.prepare(); }
+        function unlockGo(): void { lockReveal.go(); }
+
+        // For trying things out. Weather: sun, partly, cloudy, fog, drizzle, rain, thunder, wind, snow
+        function openWeather(): void { root.showWeather(""); }
+        function weatherPreview(fx: string): void { root.showWeather(fx); }
+        function testPulse(): void { topBar.triggerWsPulse(); }
+    }
+
+    // --- Volume display ---
+    property var sink: Pipewire.defaultAudioSink
+    property bool osdReady: false        // the first readings after startup aren't changes
+    onSinkChanged: { root.osdReady = false; sinkSettle.restart(); }      // another device brings its own volume, nobody turned it
+    PwObjectTracker { objects: root.sink ? [root.sink] : [] }
+    Timer { id: sinkSettle; interval: 600; running: true; onTriggered: root.osdReady = true }
+    Timer { id: osdHide; interval: Prefs.o.osdMs; onTriggered: root.volumeOsdVisible = false }
+    function showVolume() {
+        if (!Prefs.o.osd || !root.osdReady || root.expanded || wpPicker.open) return;
+        root.notifVisible = false;
+        root.hintVisible = false;          // turning the volume wants an answer at once
+        root.hintQueue = [];
+        root.volumeOsdVisible = true;
+        osdHide.restart();
+    }
+    Connections {
+        target: root.sink ? root.sink.audio : null
+        function onVolumeChanged() { root.showVolume(); }
+        function onMutedChanged() { root.showVolume(); }
+    }
+
+    // --- Short hints in the island; the notification list never hears of them ---
+    property var hint: ({ icon: "", title: "", text: "", on: false })
+    property bool hintVisible: false
+    property var hintQueue: []
+    function showHint(kind, icon, title, text, on) {
+        if (root.expanded || wpPicker.open) return;
+        // News of the same kind replaces what is still waiting, or on screen
+        const h = { kind: kind, icon: icon, title: title, text: text, on: on };
+        if (root.hintVisible && root.hint.kind !== kind) { root.hintQueue = root.hintQueue.filter(x => x.kind !== kind).concat([h]); return; }
+        root.hint = h;
+        root.volumeOsdVisible = false;
+        root.hintVisible = true;
+        hintHide.restart();
+    }
+    Timer {
+        id: hintHide
+        interval: Prefs.o.osdMs
+        onTriggered: {
+            if (root.hintQueue.length === 0) { root.hintVisible = false; return; }
+            root.hint = root.hintQueue[0];
+            root.hintQueue = root.hintQueue.slice(1);
+            restart();
+        }
+    }
+    LockKeys {
+        enabled: Prefs.o.hintKeys
+        onSwitched: (key, on) => root.showHint(key, key === "caps" ? "󰪛" : "󰎠", key === "caps" ? "Caps Lock" : "Num Lock", on ? Tr.t("Be") : Tr.t("Ki"), on)
+    }
+    AudioWatch { onSwitched: (kind, name, icon) => { if (Prefs.o.hintAudio) root.showHint(kind, icon, kind === "out" ? Tr.t("Kimenet") : Tr.t("Bemenet"), name, true); } }
+    GameMode { id: gameMode; onSwitched: on => root.showHint("game", "󰊗", Tr.t("Játékmód"), on ? Tr.t("Be") : Tr.t("Ki"), on) }
+
+    // --- Services ---
+    Component.onCompleted: Night.check()      // the timer and the saved state apply from the start
+    NiriState { id: niri; onSwitched: topBar.triggerWsPulse() }
+    NotifStore {
+        id: notifs
+        onWithdrawn: root.notifVisible = false
+        onArrived: (item, critical) => {
+            root.toast = item;
+            if ((Prefs.o.dnd && !critical) || root.expanded || wpPicker.open || root.notifPanelOpen) return;
+            root.volumeOsdVisible = false;
+            root.notifVisible = true;
+            toastHide.restart();
+        }
+    }
+    Timer { id: toastHide; interval: Prefs.o.notifSecs * 1000; onTriggered: root.notifVisible = false }
+    // Several can come at once (a drive and its partitions), so each gets its moment in the island
+    property var noticeQueue: []
+    function notice(app, summary, body, icon) {
+        root.noticeQueue = root.noticeQueue.concat([[app, summary, body, icon]]);
+        if (!noticeGap.running) root.nextNotice();
+    }
+    function nextNotice() {
+        if (root.noticeQueue.length === 0) return;
+        const n = root.noticeQueue[0];
+        root.noticeQueue = root.noticeQueue.slice(1);
+        notifs.post(n[0], n[1], n[2], n[3]);
+        noticeGap.restart();
+    }
+    Timer { id: noticeGap; interval: 1900; onTriggered: root.nextNotice() }
+    AppThemes { accent: topBar.accentRaw; accent2: topBar.accent2Raw }
+    LinkWatch { onEvent: (app, summary, body, icon) => root.notice(app, summary, body, icon) }
+    UsbWatch { id: usbWatch; onEvent: (summary, body, icon) => root.notice("USB", summary, body, icon) }
+    Screenshots {
+        id: shots
+        onTaken: (file, region) => notifs.post(Tr.t("Képernyőkép"), region ? Tr.t("Képmetszet") : "PrintScreen",
+                                               file.replace(Quickshell.env("HOME") + "/", "~/"), "󰄀")
+        onFailed: notifs.post(Tr.t("Képernyőkép"), Tr.t("Nem sikerült"), Tr.t("A képet nem lehetett elmenteni."), "")
+    }
+
+    // --- Wallpaper ---
+    WallpaperLayer {
+        id: wpLayer
+        bar: topBar
+        onAccentsChanged: (a, b) => { topBar.accentRaw = a; topBar.accent2Raw = b; }
+    }
+    WallpaperPicker {
+        id: wpPicker
+        bar: topBar
+        active: wpLayer.target
+        onApplyRequested: (path, ox, oy) => wpLayer.apply(path, ox, oy)
+        onRandomRequested: (ox, oy) => wpLayer.random(ox, oy)
+        onOpened: { root.closeOthers("wallpapers"); root.expanded = false; }
+    }
+
+    // --- Bar, frame, island and the panels hanging off them ---
+    TopBar {
+        id: topBar
+        workspaces: niri.workspaces
+        activeWindowTitle: niri.title
+        expanded: root.expanded
+        launcherOpen: root.launcherOpen
+        powerMenuOpen: root.powerMenuOpen
+        settingsOpen: root.settingsOpen
+        settingsTab: root.settingsTab
+        volumeOsdVisible: root.volumeOsdVisible
+        notifVisible: root.notifVisible
+        notifApp: root.toast.app
+        notifSummary: root.toast.summary
+        notifBody: root.toast.body
+        notifIcon: root.toast.icon
+        notifCount: notifs.history.length
+        hintVisible: root.hintVisible
+        hint: root.hint
+        gameMode: gameMode.active
+        usb: usbWatch
+        sink: root.sink
+        activePlayer: Mpris.players.values.find(p => p.isPlaying) || Mpris.players.values[0] || null
+
+        onActivePopupChanged: if (activePopup !== "") { root.notifPanelOpen = false; root.quickOpen = false; }
+        onToggleLauncherRequested: root.toggleLauncher()
+        onScreenshotRequested: region => root.takeScreenshot(region, 450)
+        onCloseLauncherRequested: root.launcherOpen = false
+        onTogglePowerRequested: root.togglePower()
+        onClosePowerRequested: root.powerMenuOpen = false
+        onToggleNotifsRequested: root.toggleNotifPanel()
+        onToggleQuickRequested: root.toggleQuick()
+        onCloseSettingsRequested: root.settingsOpen = false
+        onOpenSettingsTabRequested: tab => root.openSettings(tab)
+        onSettingsTabSelected: tab => root.settingsTab = tab
+        onExternalWallpaper: path => wpLayer.external(path)
+        onWorkspaceClicked: idx => niri.focusWorkspace(idx)
+        onExpandRequested: open => {
+            root.volumeOsdVisible = false;
+            root.notifVisible = false;
+            root.expanded = open;
+        }
+        onDismissNotifRequested: { root.notifVisible = false; notifs.activate(notifs.activeKey); }   // it stays in the list
+    }
+
+    NotifPanel {
+        bar: topBar
+        open: root.notifPanelOpen
+        items: notifs.history
+        hoverAllowed: !root.launcherOpen && !root.powerMenuOpen && !root.settingsOpen && !root.expanded && !wpPicker.open && topBar.activePopup === ""
+        onHoverOpenRequested: if (!root.notifPanelOpen) root.toggleNotifPanel()
+        onCloseRequested: root.notifPanelOpen = false
+        onRemoveRequested: key => notifs.remove(key)
+        onClearRequested: notifs.clear()
+        onActivateRequested: key => { if (notifs.activate(key)) root.notifPanelOpen = false; }
+    }
+
+    QuickPanel {
+        bar: topBar
+        game: gameMode
+        open: root.quickOpen
+        hoverAllowed: !root.launcherOpen && !root.powerMenuOpen && !root.settingsOpen && !root.notifPanelOpen && !wpPicker.open
+        onHoverOpenRequested: if (!root.quickOpen) root.toggleQuick()
+        onCloseRequested: root.quickOpen = false
+    }
+
+    Welcome {
+        id: welcome
+        bar: topBar
+        onOpening: { root.closeOthers("welcome"); root.expanded = false; topBar.activePopup = ""; }
+    }
+
+    LockReveal { id: lockReveal; bar: topBar }
+}

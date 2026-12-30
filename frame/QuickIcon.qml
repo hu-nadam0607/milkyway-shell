@@ -1,0 +1,12 @@
+import QtQuick
+import qs.core
+
+// The icon of the quick switches: on the tab at rest, carried along by the panel while open
+Text {
+    property var bar
+    property bool lit: false
+    text: bar.gameMode ? "󰊗" : "󰒓"
+    font.family: Theme.fontMono; font.pixelSize: 13
+    color: lit ? bar.accentColor : Theme.c("#8FA0B4")
+    Behavior on color { ColorAnimation { duration: 200 } }
+}

@@ -1,0 +1,17 @@
+# The island's mini visualiser: sawari runs with this in an invisible terminal (your own ~/.config/sawari is not touched)
+[general]
+fps = 30
+mode = "bars"
+hud = false
+[visual]
+bar_width = 1
+bar_gap = 0
+[dsp]
+# Lively even at this size: falls faster, less smoothing, quiet background cut off
+fft_size = 2048
+min_freq = 40
+max_freq = 12000
+noise_floor_db = -36
+smoothing = 0.4
+gravity = 0.9
+agc_target = 0.7

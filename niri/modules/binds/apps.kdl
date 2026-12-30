@@ -1,0 +1,11 @@
+// Programs and the session
+binds {
+    Mod+T { spawn "ghostty"; }
+    Mod+E { spawn "luciole"; }
+    Mod+B { spawn "blender"; }
+    Mod+W { spawn "qutebrowser"; }
+    Mod+D { spawn "discord"; }
+
+    Mod+Shift+E { quit; }
+    Mod+Shift+P { power-off-monitors; }
+}

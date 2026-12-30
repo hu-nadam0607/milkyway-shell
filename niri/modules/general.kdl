@@ -1,0 +1,12 @@
+prefer-no-csd
+
+// milkyway-shell greets with its own welcome screen instead of Niri's list of shortcuts
+hotkey-overlay {
+    skip-at-startup
+}
+
+// Qt programs take their colours and style from qtengine (~/.config/qtengine), which milkyway-shell keeps in step.
+// The shell itself does without it, see bin/milkyway.
+environment {
+    QT_QPA_PLATFORMTHEME "qtengine"
+}

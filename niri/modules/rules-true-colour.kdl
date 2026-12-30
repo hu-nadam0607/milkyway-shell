@@ -1,0 +1,25 @@
+// Apps where colours have to be right: no transparency, no blur
+window-rule {
+    match app-id=r#"(?i)^blender$"#
+    match app-id=r#"(?i)^gimp"#
+    match app-id=r#"(?i)^(mpv|vlc)$"#
+    match app-id=r#"(?i)^org\.gnome\.(Showtime|Loupe)$"#
+    match app-id=r#"(?i)shotcut$"#
+    match app-id=r#"(?i)^(obs|com\.obsproject\.Studio)$"#
+    match app-id=r#"(?i)^pureref$"#
+    match app-id=r#"(?i)usdview"#
+
+    opacity 1.0 // milkyway-ignore
+
+    background-effect {
+        blur false // milkyway-ignore
+    }
+
+    popups {
+        opacity 1.0 // milkyway-ignore
+
+        background-effect {
+            blur false // milkyway-ignore
+        }
+    }
+}

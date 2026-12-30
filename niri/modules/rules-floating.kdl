@@ -1,0 +1,5 @@
+// Every window opens floating, at the size it asks for. Mod+V puts one back into the tiling layout.
+// Mouse: Mod + left button moves a window, Mod + right button resizes it.
+window-rule {
+    open-floating true
+}

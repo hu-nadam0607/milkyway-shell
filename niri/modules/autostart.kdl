@@ -1,0 +1,2 @@
+// Niri starts xwayland-satellite on its own (since 25.08), so there's no need for it here.
+spawn-at-startup "~/.local/bin/milkyway" "start"

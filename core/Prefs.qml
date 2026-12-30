@@ -1,0 +1,90 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+// The user's settings (~/.config/milkyway-shell/prefs.json). Read and write Prefs.o.<key>; saving happens by itself.
+// The defaults are repeated per page in "def", which is what the reset button works from.
+Singleton {
+    id: root
+    readonly property alias o: a
+    readonly property var def: ({
+        style: { scheme: "auto", shadow: 100, fontStep: 0 },
+        bar: { capLeft: true, capMedia: true, capTray: true, capSystem: true, notifTab: true, quickTab: true, barWs: true, barTitle: true, barMedia: true, barBt: true, barWifi: true, barVolume: true, trayCollapse: true, viz: true,
+            islandHover: true, islandTab: -1, edgeLauncher: true, edgePower: true, edgeNotifs: true, edgeQuick: true, edgeWallpaper: true, hoverWait: 0 },
+        motion: { tempo: 100, bounce: 100, spinPace: 1, wsPulse: true, wpMs: 1500 },
+        notif: { dnd: false, notifSecs: 5, osd: true, osdMs: 1600, hintKeys: true, hintAudio: true, lockContent: true },
+        night: { nightK: 4500, nightAuto: false, nightFrom: 1260, nightTo: 420 },
+        clock: { clockDate: false, city: "Budapest", lat: 47.4979, lon: 19.0402 }
+    })
+    // Scales every spring: 1 at 100% tempo
+    readonly property real timeK: 100 / Math.max(25, a.tempo)
+
+    function changed(page) {
+        const d = root.def[page];
+        return d !== undefined && Object.keys(d).some(k => a[k] !== d[k]);
+    }
+    function reset(page) { const d = root.def[page]; for (const k in d) a[k] = d[k]; }
+
+    FileView {
+        id: file
+        path: Paths.prefs
+        blockLoading: true
+        printErrors: false
+        onAdapterUpdated: save.restart()
+        JsonAdapter {
+            id: a
+            property string lang: "hu"          // "hu" or "en"
+            property string scheme: "auto"      // "auto", "light" or "dark"
+            property bool wpLight: false        // is the wallpaper mostly light? (measured by wallpapers.py)
+            property int shadow: 100
+            property int fontStep: 0
+            property bool capLeft: true
+            property bool capMedia: true
+            property bool capTray: true
+            property bool capSystem: true
+            property bool notifTab: true
+            property bool quickTab: true
+            property bool barWs: true
+            property bool barTitle: true
+            property bool barMedia: true
+            property bool barBt: true
+            property bool barWifi: true
+            property bool barVolume: true
+            property bool trayCollapse: true
+            property bool viz: true
+            property bool islandHover: true
+            property int islandTab: -1          // -1: last used, 9: Media while playing, 0-3: always that tab
+            property bool edgeLauncher: true
+            property bool edgePower: true
+            property bool edgeNotifs: true
+            property bool edgeQuick: true
+            property bool edgeWallpaper: true
+            property int hoverWait: 0
+            property int tempo: 100
+            property int bounce: 100
+            property int spinPace: 1
+            property bool wsPulse: true
+            property int wpMs: 1500
+            property bool dnd: false
+            property int notifSecs: 5
+            property bool osd: true
+            property int osdMs: 1600
+            property bool hintKeys: true        // Caps Lock and Num Lock in the island
+            property bool hintAudio: true       // a change of speaker or microphone
+            property bool lockContent: true
+            property bool night: false
+            property int nightK: 4500           // in kelvin
+            property bool nightAuto: false
+            property int nightFrom: 1260        // minutes since midnight
+            property int nightTo: 420
+            property string nightMark: ""       // the last scheduled switch that was carried out
+            property bool welcome: true         // greet at every login
+            property bool clockDate: false
+            property string city: "Budapest"
+            property real lat: 47.4979
+            property real lon: 19.0402
+        }
+    }
+    Timer { id: save; interval: 400; onTriggered: file.writeAdapter() }
+}

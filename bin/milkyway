@@ -1,0 +1,20 @@
+#!/bin/sh
+# Starts milkyway-shell and talks to it. Link it into ~/.local/bin; the shell is found through the link.
+#   milkyway start        run the shell (Niri does this at login)
+#   milkyway lock         lock the screen
+#   milkyway <function>   anything the shell offers, e.g. toggleLauncher; "milkyway list" shows them all
+DIR=$(dirname "$(dirname "$(readlink -f "$0")")")
+case ${1:-} in
+start)
+    mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}/milkyway-shell"
+    # MALLOC_CONF keeps the shell's allocator frugal, which saves about 110 MB; apps started from the launcher don't inherit it.
+    # QT_QPA_PLATFORMTHEME is for the apps; the shell draws everything itself, so it needn't load a widget style.
+    unset QT_QPA_PLATFORMTHEME
+    export MALLOC_CONF=thp:never,narenas:4,dirty_decay_ms:2000,muzzy_decay_ms:2000
+    exec quickshell -p "$DIR/shell.qml"
+    ;;
+lock) exec "$DIR/lock.sh" ;;
+list) exec quickshell ipc -p "$DIR/shell.qml" show ;;
+"" | -h | --help) sed -n '2,5s/^# \{0,1\}//p' "$0" ;;
+*) exec quickshell ipc -p "$DIR/shell.qml" call milkyway "$@" ;;
+esac

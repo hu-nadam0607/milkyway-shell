@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.sync.bak
+*.tmp
+# The user's own files belong in ~/.config/milkyway-shell; these are here in case an old copy is left behind
+/prefs.json
+/style.json
+/last_wallpaper

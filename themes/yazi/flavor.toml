@@ -1,0 +1,121 @@
+# Milkyway for Yazi. scripts/app_themes.py fills in the $colours whenever the shell changes its own.
+
+[app]
+overall = { fg = "$fg", bg = "$bg" }
+
+[mgr]
+cwd = { fg = "$accent", bold = true }
+find_keyword  = { fg = "$ink", bg = "$accent", bold = true }
+find_position = { fg = "$purple", bold = true }
+symlink_target = { fg = "$muted", italic = true }
+marker_copied   = { fg = "$green", bg = "$green" }
+marker_cut      = { fg = "$red", bg = "$red" }
+marker_marked   = { fg = "$cyan", bg = "$cyan" }
+marker_selected = { fg = "$accent", bg = "$accent" }
+count_copied   = { fg = "$bg", bg = "$green", bold = true }
+count_cut      = { fg = "$bg", bg = "$red", bold = true }
+count_selected = { fg = "$ink", bg = "$accent", bold = true }
+border_symbol = "│"
+border_style  = { fg = "$line" }
+
+[tabs]
+active   = { fg = "$ink", bg = "$accent", bold = true }
+inactive = { fg = "$muted", bg = "$raised" }
+sep_inner = { open = "", close = "" }
+sep_outer = { open = "", close = "" }
+
+[mode]
+normal_main = { fg = "$ink", bg = "$accent", bold = true }
+normal_alt  = { fg = "$accent", bg = "$raised" }
+select_main = { fg = "$bg", bg = "$green", bold = true }
+select_alt  = { fg = "$green", bg = "$raised" }
+unset_main  = { fg = "$bg", bg = "$red", bold = true }
+unset_alt   = { fg = "$red", bg = "$raised" }
+
+# The rounded ends make the current row a capsule, like those of the bar
+[indicator]
+parent  = { fg = "$fg", bg = "$raised" }
+current = { fg = "$fg", bg = "$selection", bold = true }
+preview = { fg = "$fg", bg = "$raised" }
+padding = { open = "", close = "" }
+
+[status]
+overall   = { fg = "$soft", bg = "$panel" }
+sep_left  = { open = "", close = "" }
+sep_right = { open = "", close = "" }
+perm_sep   = { fg = "$faint" }
+perm_type  = { fg = "$accent" }
+perm_read  = { fg = "$green" }
+perm_write = { fg = "$yellow" }
+perm_exec  = { fg = "$red" }
+progress_label  = { fg = "$fg", bold = true }
+progress_normal = { fg = "$accent", bg = "$raised" }
+progress_error  = { fg = "$red", bg = "$raised" }
+
+[which]
+border = { fg = "$accent", bg = "$panel" }
+mask   = { fg = "$fg", bg = "$panel" }
+cand   = { fg = "$accent", bold = true }
+rest   = { fg = "$muted" }
+desc   = { fg = "$soft" }
+separator_style = { fg = "$faint" }
+
+[confirm]
+border  = { fg = "$accent", bg = "$panel" }
+title   = { fg = "$accent", bold = true, bg = "$panel" }
+body    = { fg = "$fg", bg = "$panel" }
+list    = { fg = "$soft", bg = "$panel" }
+btn_yes = { fg = "$ink", bg = "$accent", bold = true }
+btn_no  = { fg = "$soft", bg = "$raised" }
+
+[spot]
+border   = { fg = "$accent", bg = "$panel" }
+title    = { fg = "$accent", bold = true, bg = "$panel" }
+tbl_col  = { fg = "$accent", bg = "$panel" }
+tbl_cell = { fg = "$ink", bg = "$accent" }
+
+[notify]
+title_info  = { fg = "$accent", bg = "$panel" }
+title_warn  = { fg = "$yellow", bg = "$panel" }
+title_error = { fg = "$red", bg = "$panel" }
+
+[pick]
+border   = { fg = "$accent", bg = "$panel" }
+active   = { fg = "$accent", bold = true, bg = "$panel" }
+inactive = { fg = "$soft", bg = "$panel" }
+
+[input]
+border   = { fg = "$accent", bg = "$panel" }
+title    = { fg = "$accent", bold = true, bg = "$panel" }
+value    = { fg = "$fg", bg = "$panel" }
+selected = { bg = "$selection" }
+
+[cmp]
+border   = { fg = "$accent", bg = "$panel" }
+active   = { fg = "$fg", bg = "$selection" }
+inactive = { fg = "$soft", bg = "$panel" }
+
+[tasks]
+border  = { fg = "$accent", bg = "$panel" }
+title   = { fg = "$accent", bold = true, bg = "$panel" }
+hovered = { fg = "$accent", bold = true, bg = "$panel" }
+
+[help]
+border  = { fg = "$accent", bg = "$panel" }
+chord   = { fg = "$accent", bg = "$panel" }
+action  = { fg = "$soft", bg = "$panel" }
+hovered = { fg = "$fg", bg = "$selection", bold = true }
+
+[filetype]
+rules = [
+	{ mime = "**/image/*", fg = "$cyan" },
+	{ mime = "**/{audio,video}/*", fg = "$purple" },
+	{ mime = "**/application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "$orange" },
+	{ mime = "**/application/{pdf,doc,rtf}", fg = "$yellow" },
+	{ mime = "vfs/{absent,stale}", fg = "$faint" },
+	{ url = "*", is = "orphan", fg = "$red" },
+	{ url = "*", is = "exec", fg = "$green" },
+	{ url = "*", is = "dummy", fg = "$red" },
+	{ url = "*/", is = "dummy", fg = "$red" },
+	{ url = "*/", fg = "$accent" },
+]

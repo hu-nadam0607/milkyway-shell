@@ -1,0 +1,25 @@
+// Moving between windows and shaping them. With the mouse: Mod + left button moves, Mod + right button resizes.
+binds {
+    // Focus
+    Mod+Left  { focus-column-left; }
+    Mod+Right { focus-column-right; }
+    Mod+H     { focus-column-left; }
+
+    // Move a column
+    Mod+Shift+Left  { move-column-left; }
+    Mod+Shift+Right { move-column-right; }
+    Mod+Shift+H     { move-column-left; }
+    Mod+Shift+L     { move-column-right; }
+
+    // Size
+    Mod+R { switch-preset-column-width; }
+    Mod+F repeat=false { spawn "~/.config/niri/scripts/maximize.sh"; }
+    Mod+Shift+F { fullscreen-window; }
+
+    // Tiled or floating, and transparency on or off for the active window
+    Mod+V       { toggle-window-floating; }
+    Mod+Shift+V { switch-focus-between-floating-and-tiling; }
+    Mod+O repeat=false { toggle-window-rule-opacity; }
+
+    Mod+Q { close-window; }
+}

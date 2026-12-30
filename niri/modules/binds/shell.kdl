@@ -1,0 +1,13 @@
+// Panels of milkyway-shell
+binds {
+    Mod+Space repeat=false { spawn "~/.local/bin/milkyway" "toggleLauncher"; }
+    Mod+P repeat=false { spawn "~/.local/bin/milkyway" "togglePower"; }
+    Mod+I repeat=false { spawn "~/.local/bin/milkyway" "toggleSettings"; }
+    Mod+N repeat=false { spawn "~/.local/bin/milkyway" "toggleNotifs"; }
+    Mod+Shift+W repeat=false { spawn "~/.local/bin/milkyway" "toggleWallpapers"; }
+    Mod+L repeat=false { spawn "~/.local/bin/milkyway" "lock"; }
+
+    // Screenshots: whole screen, region. Saved to ~/Pictures/Screenshots
+    Mod+Print { spawn "~/.local/bin/milkyway" "screenshotFull"; }
+    Mod+Shift+S { spawn "~/.local/bin/milkyway" "screenshotRegion"; }
+}

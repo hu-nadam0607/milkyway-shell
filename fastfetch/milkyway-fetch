@@ -1,0 +1,442 @@
+#!/usr/bin/env python3
+"""milkyway-fetch: fastfetch in the look of milkyway-shell.
+
+Draws the shell's galaxy in the colours of the current wallpaper and hands the
+layout to fastfetch. Needs only Python 3 and fastfetch; every argument is passed
+on to fastfetch. Works without milkyway-shell too, in its default colours.
+
+  MILKYWAY_FETCH_LOGO=image|blocks|none   force a kind of logo (default: ask the terminal)
+  MILKYWAY_FETCH_LANG=hu|en               force the language (default: the shell's, then $LANG)
+  MILKYWAY_FETCH_ACCENT="#RRGGBB,#RRGGBB" force the two colours
+"""
+import array, fcntl, hashlib, json, math, os, re, select, shutil, struct, sys, tempfile, termios, time, tty, zlib
+
+VERSION = "1"                 # raise it when the drawing changes: it names the cached pictures
+# Width and height of the logo, width of the cards and of the labels, in cells
+FULL, COMPACT = (36, 18, 58, 15), (24, 12, 50, 14)
+FULL_LINES = 32               # shorter windows get the compact layout: one card, fewer rows
+GAP = 3
+ENV = os.environ
+HOME = os.path.expanduser("~")
+CONFIG = ENV.get("XDG_CONFIG_HOME") or HOME + "/.config"
+CACHE = (ENV.get("XDG_CACHE_HOME") or HOME + "/.cache") + "/milkyway-fetch"
+
+EN = {"Rendszer": "System", "Hardver": "Hardware", "Környezet": "Session", "Ablakkezelő": "Compositor",
+      "Csomagok": "Packages", "Üzemidő": "Uptime", "Processzor": "CPU", "Videokártya": "GPU", "Memória": "Memory",
+      "Tárhely": "Disk", "Kijelző": "Display", "Akku": "Battery", "Terminál": "Terminal", "Betűtípus": "Font",
+      "Héj": "Shell", "Most szól": "Playing", "nap": "d", "óra": "h", "perc": "min", "szál": "threads"}
+
+
+# ---------- milkyway-shell ----------
+def load(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def shell_root():
+    here = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+    for d in (here, CONFIG + "/quickshell/milkyway-shell"):
+        if os.path.isfile(d + "/shell.qml"):
+            return d
+    return None
+
+
+def rgb(s):
+    m = re.fullmatch(r"#?([0-9a-fA-F]{6})", str(s).strip())
+    return tuple(bytes.fromhex(m.group(1))) if m else None
+
+
+def accents(style):
+    forced = [rgb(x) for x in ENV.get("MILKYWAY_FETCH_ACCENT", "").split(",")]
+    a = forced[0] or rgb(style.get("accent")) or (127, 200, 255)
+    b = (forced[-1] if forced[0] else rgb(style.get("accent2"))) or (177, 140, 255)
+    return a, b
+
+
+# ---------- colours ----------
+def mix(a, b, t):
+    return tuple(round(x + (y - x) * t) for x, y in zip(a, b))
+
+
+def lum(c):
+    v = [x / 255 / 12.92 if x <= 10 else ((x / 255 + 0.055) / 1.055) ** 2.4 for x in c]
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]
+
+
+def readable(c, bg):
+    """Accents come from wallpapers: shift them until they can be read on the background."""
+    lb = lum(bg)
+    to = (255, 255, 255) if lb < 0.2 else (0, 0, 0)
+    for i in range(20):
+        d = mix(c, to, i / 20)
+        hi, lo = max(lum(d), lb), min(lum(d), lb)
+        if (hi + 0.05) / (lo + 0.05) >= 4.6:
+            return d
+    return to
+
+
+# ---------- terminal ----------
+def ask_terminal():
+    """(background colour or None, can it show pictures). Every terminal answers the last question (DA1)."""
+    try:
+        fd = os.open("/dev/tty", os.O_RDWR | os.O_NOCTTY)
+    except OSError:
+        return None, False
+    old, buf = None, b""
+    try:
+        if os.tcgetpgrp(fd) != os.getpgrp():
+            return None, False
+        old = termios.tcgetattr(fd)
+        tty.setcbreak(fd, termios.TCSANOW)
+        os.write(fd, b"\x1b]11;?\x1b\\" b"\x1b_Gi=31,s=1,v=1,a=q,t=d,f=24;AAAA\x1b\\" b"\x1b[c")
+        end = time.monotonic() + 0.4
+        while not re.search(rb"\x1b\[\?[\d;]*c", buf):
+            left = end - time.monotonic()
+            if left <= 0 or not select.select([fd], [], [], left)[0]:
+                break
+            buf += os.read(fd, 1024)
+    except (OSError, termios.error):
+        pass
+    finally:
+        if old:
+            termios.tcsetattr(fd, termios.TCSANOW, old)
+        os.close(fd)
+    m = re.search(rb"\]11;rgba?:([0-9a-fA-F]+)/([0-9a-fA-F]+)/([0-9a-fA-F]+)", buf)
+    bg = tuple(round(int(x, 16) * 255 / (16 ** len(x) - 1)) for x in m.groups()) if m else None
+    return bg, b"_Gi=31;OK" in buf
+
+
+def cell_size():
+    try:
+        r, c, x, y = struct.unpack("HHHH", fcntl.ioctl(1, termios.TIOCGWINSZ, bytes(8)))
+        if r and c and x and y:
+            return x / c, y / r
+    except OSError:
+        pass
+    return 10, 20
+
+
+# ---------- galaxy ----------
+def smooth(a, b, x):
+    t = min(1.0, max(0.0, (x - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+
+
+def noise_grid(seed, n=64):
+    out = []
+    for _ in range(n * n):
+        seed = (seed * 1103515245 + 12345) & 0x7FFFFFFF
+        out.append((seed >> 8 & 0xFFFF) / 65535)
+    return out
+
+
+NOISE = noise_grid(7)
+
+
+def noise(x, y):
+    xi, yi = math.floor(x), math.floor(y)
+    fx, fy = x - xi, y - yi
+    fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+    a, b, c, d = (NOISE[((yi + j) & 63) * 64 + ((xi + i) & 63)] for j in (0, 1) for i in (0, 1))
+    return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy
+
+
+def galaxy(x, y, c1, c2, ink, fine):
+    """The formula of shaders/galaxy.frag, with dust in the arms when there is room for it. x: -1..1"""
+    ca, sa = 0.9131, -0.4078
+    gx, gy = ca * x - sa * y, (sa * x + ca * y) / 0.62
+    r = math.hypot(gx, gy) * 1.02
+    if r > 1.0:
+        return 0.0, c1
+    ph = math.atan2(gy, gx) - 2.55 * math.log(r + 0.10) + 0.5
+    arm = (0.5 + 0.5 * math.cos(2 * ph)) ** 2.6
+    env = smooth(1.0, 0.62, r) * smooth(0.08, 0.30, r)
+    disk = 0.16 * smooth(1.0, 0.1, r)
+    if fine:
+        n = 0.62 * noise(gx * 7 + 20, gy * 7 + 20) + 0.38 * noise(gx * 17 + 9, gy * 17 + 9)
+        arm = arm * (0.42 + 1.05 * n) + 0.12 * n
+    core, bulge = math.exp(-r * r / 0.012), math.exp(-r * r / 0.075)
+    a = min(1.0, arm * env * 1.1 + disk + bulge * 0.75 + core)
+    k = min(1.0, core + bulge * 0.55 + arm * env * 0.26)
+    return a, mix(mix(c1, c2, smooth(0.25, 0.95, r)), ink, k)
+
+
+# x, y, size, brightness
+STARS = [(-.80, -.70, .017, 1.), (.84, .66, .016, .9), (.42, -.86, .012, .8), (-.52, .84, .012, .7), (.90, -.42, .009, .6),
+         (-.93, .30, .010, .7), (-.30, -.92, .008, .6), (.24, .92, .009, .6), (.68, -.70, .007, .5), (-.74, .62, .007, .5),
+         (-.95, -.34, .007, .5), (.95, .18, .008, .5), (.58, .86, .007, .5), (-.55, -.86, .006, .5)]
+
+
+def rows(y0, y1, w, h, half, c1, c2, ink):
+    px = array.array("B", bytes(w * (y1 - y0) * 4))
+    for y in range(y0, y1):
+        v = (y + 0.5 - h / 2) / half
+        for x in range(w):
+            a, c = galaxy((x + 0.5 - w / 2) / half, v, c1, c2, ink, True)
+            if a > 0.003:
+                i = ((y - y0) * w + x) * 4
+                px[i], px[i + 1], px[i + 2], px[i + 3] = *c, round(a * 255)
+    return px.tobytes()
+
+
+def render(w, h, c1, c2, ink):
+    half = min(w, h * 1.12) / 2
+    # The upper and lower parts are drawn side by side, on as many cores as there are
+    n = min(8, os.cpu_count() or 1)
+    parts = [(h * i // n, h * (i + 1) // n, w, h, half, c1, c2, ink) for i in range(n)]
+    try:
+        import multiprocessing as mp
+        with mp.get_context("fork").Pool(n) as pool:
+            px = array.array("B", b"".join(pool.starmap(rows, parts)))
+    except (ImportError, OSError, ValueError):
+        px = array.array("B", b"".join(rows(*p) for p in parts))
+
+    # Young stars, where the arms are
+    for i in range(900):
+        x, y, k = NOISE[i * 3 % 4096] * 2 - 1, NOISE[(i * 3 + 1) % 4096] * 2 - 1, NOISE[(i * 3 + 2) % 4096]
+        a, _ = galaxy(x, y, c1, c2, ink, False)
+        if a < 0.22 or a > 0.8 or k > a * 1.3:
+            continue
+        cx, cy, s = w / 2 + x * half, h / 2 + y * half, (0.0022 + 0.0030 * k * k) * w
+        for yy in range(max(0, int(cy - 3 * s)), min(h, int(cy + 3 * s) + 2)):
+            for xx in range(max(0, int(cx - 3 * s)), min(w, int(cx + 3 * s) + 2)):
+                g = 0.9 * math.exp(-((xx + .5 - cx) ** 2 + (yy + .5 - cy) ** 2) / (s * s))
+                j = (yy * w + xx) * 4
+                px[j:j + 3] = array.array("B", mix(tuple(px[j:j + 3]), ink, g))
+                px[j + 3] = max(px[j + 3], round(255 * (1 - (1 - px[j + 3] / 255) * (1 - g))))
+
+    for sx, sy, s, b in STARS:
+        cx, cy, s = (sx + 1) * w / 2, (sy + 1) * h / 2, s * w / 2 * 1.5
+        R = int(s * 7) + 1
+        for y in range(max(0, int(cy) - R), min(h, int(cy) + R + 1)):
+            for x in range(max(0, int(cx) - R), min(w, int(cx) + R + 1)):
+                dx, dy = abs(x + .5 - cx) / s, abs(y + .5 - cy) / s
+                # a point with four thin rays
+                a = b * min(1, math.exp(-(dx * dx + dy * dy)) + .55 * math.exp(-dx * .55 - dy * 5) + .55 * math.exp(-dy * .55 - dx * 5))
+                i = (y * w + x) * 4
+                if a > 0.01 and a * 255 > px[i + 3]:
+                    px[i], px[i + 1], px[i + 2], px[i + 3] = *mix(c2, ink, .8), round(a * 255)
+    return px
+
+
+def png(w, h, px):
+    raw = b"".join(b"\0" + px[y * w * 4:(y + 1) * w * 4].tobytes() for y in range(h))
+    def chunk(t, d):
+        return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw, 6)) + chunk(b"IEND", b"")
+
+
+def blocks(w, h, c1, c2, ink, bg):
+    """The same galaxy from half blocks, two pixels to a cell."""
+    def pixel(x, y):
+        acc, col = 0.0, [0.0, 0.0, 0.0]
+        for j in range(3):
+            for i in range(3):
+                a, c = galaxy((x + (i + .5) / 3 - w / 2) / (w / 2), (y + (j + .5) / 3 - h) / (w / 2), c1, c2, ink, False)
+                acc += a / 9
+                col = [p + q * a / 9 for p, q in zip(col, c)]
+        return None if acc < 0.07 else tuple(round(p + q * (1 - acc)) for p, q in zip(col, bg))
+    stars = {(round((x + 1) / 2 * (w - 1)), round((y + 1) / 2 * (h - 1))): "✦" if s > .011 else "·" for x, y, s, _ in STARS}
+    lines = []
+    for y in range(h):
+        s = ""
+        for x in range(w):
+            t, b = pixel(x, 2 * y), pixel(x, 2 * y + 1)
+            if t and b:
+                s += "\x1b[48;2;%d;%d;%dm" % b + "\x1b[38;2;%d;%d;%dm▀\x1b[0m" % t
+            elif t or b:
+                s += "\x1b[38;2;%d;%d;%dm" % (t or b) + ("▀" if t else "▄") + "\x1b[0m"
+            elif (x, y) in stars:
+                s += "\x1b[38;2;%d;%d;%dm" % mix(c2, ink, .6) + stars[x, y] + "\x1b[0m"
+            else:
+                s += " "
+        lines.append(s)
+    return ("\n".join(lines) + "\n").encode()
+
+
+def cached(kind, key, make):
+    os.makedirs(CACHE, exist_ok=True)
+    path = "%s/%s-%s" % (CACHE, hashlib.sha1(repr((VERSION, key)).encode()).hexdigest()[:16], kind)
+    if os.path.exists(path):
+        os.utime(path)
+    else:
+        save(path, make())
+        old = sorted((e for e in os.scandir(CACHE) if e.name.endswith(("galaxy.png", "galaxy.txt"))), key=lambda e: e.stat().st_mtime)
+        for e in old[:-12]:
+            os.unlink(e.path)
+    return path
+
+
+def save(path, data):
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path))
+    with os.fdopen(fd, "wb") as f:
+        f.write(data)
+    os.replace(tmp, path)
+
+
+# ---------- layout ----------
+def disks():
+    """/ and /home, the latter only when it is another file system (not a subvolume of the same one)."""
+    out = ["/"]
+    try:
+        a, b = os.statvfs("/"), os.statvfs("/home")
+        if os.path.ismount("/home") and (a.f_blocks * a.f_frsize, a.f_bfree) != (b.f_blocks * b.f_frsize, b.f_bfree):
+            out.append("/home")
+    except OSError:
+        pass
+    return out
+
+
+def build(root, tr, c1, c2, muted, left, size, plain):
+    """The modules. left: column where the cards start; plain: no colours or frames, for pipes."""
+    def fg(c):
+        return "\x1b[38;2;%d;%d;%dm" % c
+    def grad(s, a=c1, b=c2):
+        n = max(1, len(s) - 1)
+        return "".join(fg(mix(a, b, i / n)) + ch for i, ch in enumerate(s))
+    RST, DIM, BOLD = "\x1b[0m", fg(muted), "\x1b[1m"
+    CARD_W, LABEL_W = size[2:]
+    small = size is COMPACT and not plain
+    right = left + CARD_W - 1
+    mods = []
+
+    def text(s):
+        mods.append({"type": "custom", "format": s})
+
+    def top(title):
+        if not plain:
+            n = CARD_W - len(title) - 5
+            text(fg(c1) + "╭─ " + BOLD + title + RST + " " + grad("─" * n + "╮", mix(c1, c2, (len(title) + 4) / CARD_W)) + RST)
+
+    def bottom():
+        if not plain:
+            text(grad("╰" + "─" * (CARD_W - 2) + "╯") + RST)
+
+    def row(kind, icon, label, fmt, t=0.0, extra="", **kw):
+        if plain:
+            mods.append({"type": kind, "key": tr(label) + extra, "format": fmt, **kw})
+            return
+        label = tr(label) + extra
+        key = fg(c1) + "│ " + fg(mix(c1, c2, t)) + chr(icon) + "  " + RST + DIM + label + RST + " " * max(1, LABEL_W - len(label))
+        # The frame is drawn after the value and wipes whatever stuck out
+        mods.append({"type": kind, "key": key, "format": fmt + RST + "\x1b[%dG " % (right - 1) + fg(c2) + "│" + RST + "\x1b[K", **kw})
+
+    b, d, r = ("", "", "") if plain else (BOLD, DIM, RST)
+    if plain:
+        mods.append({"type": "title", "format": "{user-name}@{host-name}"})
+    else:
+        mods.append({"type": "title", "format": " " + BOLD + fg(c1) + "{user-name}" + RST + DIM + " @ " + RST + BOLD + fg(c2) + "{host-name}" + RST})
+        text(" " + grad("✦ milkyway" + ("-shell" if root else "")) + RST + DIM + "  ·  " + time.strftime("%Y. %m. %d.  %H:%M" if tr("nap") == "nap" else "%d %b %Y  %H:%M") + RST)
+        text("")
+
+    top(tr("Rendszer"))
+    row("os", 0xF08C7, "OS", b + "{pretty-name}" + r + d + " {arch}" + r)
+    row("kernel", 0xF033D, "Kernel", "{release}", .2)
+    row("wm", 0xF056E, "Ablakkezelő", "{pretty-name} {version}" + d + "  {protocol-name}" + r, .4)
+    if root:
+        row("custom", 0xF0018, "Desktop-shell", "milkyway-shell" + d + "  Quickshell" + r, .6)
+    if not small:
+        row("packages", 0xF03D7, "Csomagok", "{all}", .8)
+    row("uptime", 0xF0150, "Üzemidő", "{?days}{days} %s {?}{?hours}{hours} %s {?}{minutes} %s" % (tr("nap"), tr("óra"), tr("perc")), 1)
+    if not small:
+        bottom()
+        top(tr("Hardver"))
+
+    use = "{percentage}" if plain else "{percentage-bar} {percentage}"
+    of = lambda used, total: d + "  {%s}" % used + ("" if small else " / {%s}" % total) + r
+    row("cpu", 0xF0EE0, "Processzor", "{name}" + ("" if small else d + "  {cores-logical} %s" % tr("szál") + r))
+    row("gpu", 0xF08AE, "Videokártya", "{name}", .2)
+    if not small:
+        row("display", 0xF0379, "Kijelző", "{width}×{height}" + d + "  {refresh-rate} Hz  {name}" + r, .4)
+    row("memory", 0xF035B, "Memória", use + of("used", "total"), .6)
+    for p in disks():
+        row("disk", 0xF02CA, "Tárhely", use.replace("percentage", "size-percentage") + of("size-used", "size-total"), .8, extra=" " + p, folders=p)
+    row("battery", 0xF0079, "Akku", "{capacity-bar} {capacity}" if not plain else "{capacity}", 1)
+    bottom()
+
+    if not small:
+        top(tr("Környezet"))
+        row("terminal", 0xF018D, "Terminál", "{pretty-name}" + d + " {version}" + r)
+        row("terminalfont", 0xF06D6, "Betűtípus", "{combined}", .33)
+        prompt = d + "  + starship" + r if ENV.get("STARSHIP_SHELL") else ""
+        row("shell", 0xF07B7, "Héj", "{pretty-name}" + d + " {version}" + r + prompt, .66)
+        row("media", 0xF075A, "Most szól", "{?artist}{artist}" + d + " – " + r + "{?}{title}", 1)
+        bottom()
+
+    if not plain:
+        text("")
+        # The colours of the terminal, as planets between the two accents
+        text("   " + fg(c1) + "✦" + RST + "   " + "   ".join("\x1b[3%dm●" % i for i in range(1, 7)) + "   " + fg(c2) + "✦" + RST)
+    return mods
+
+
+def main():
+    if not shutil.which("fastfetch"):
+        sys.exit("milkyway-fetch: fastfetch is not installed")
+    root = shell_root()
+    style, prefs = (load(CONFIG + "/milkyway-shell/style.json"), load(CONFIG + "/milkyway-shell/prefs.json")) if root else ({}, {})
+    lang = ENV.get("MILKYWAY_FETCH_LANG") or prefs.get("lang") or (ENV.get("LC_ALL") or ENV.get("LC_MESSAGES") or ENV.get("LANG") or "")
+    tr = (lambda s: s) if str(lang).startswith("hu") else (lambda s: EN.get(s, s))
+    a1, a2 = accents(style)
+
+    plain = not sys.stdout.isatty() or "NO_COLOR" in ENV or ENV.get("TERM") == "dumb"
+    logo, left, size, bg = {"type": "none"}, 1, FULL, (0, 0, 0)
+    want = ENV.get("MILKYWAY_FETCH_LOGO", "")
+    if not plain:
+        answer, pictures = ask_terminal()
+        bg = answer or bg
+        light = lum(bg) > 0.2
+        ink = (23, 48, 92) if light else (255, 255, 255)
+        cols, lines = shutil.get_terminal_size()
+        fits = lambda s: cols >= s[0] + GAP + 1 + s[2]
+        size = FULL if lines >= FULL_LINES and (fits(FULL) or not fits(COMPACT)) else COMPACT
+        logo_w, logo_h = size[:2]
+        if want != "none" and fits(size):
+            # Pictures are handed over as a file, which a terminal at the other end of ssh cannot open
+            if want == "image" or (want != "blocks" and pictures and "SSH_CONNECTION" not in ENV):
+                cw, ch = cell_size()
+                k = min(2.0, 640 / (logo_w * cw))
+                w, h = round(logo_w * cw * k), round(logo_h * ch * k)
+                src = cached("galaxy.png", (w, h, a1, a2, ink), lambda: png(w, h, render(w, h, a1, a2, ink)))
+                logo = {"type": "kitty-direct", "source": src}
+            else:
+                src = cached("galaxy.txt", (logo_w, logo_h, a1, a2, ink, bg), lambda: blocks(logo_w, logo_h, a1, a2, ink, bg))
+                logo = {"type": "file-raw", "source": src}
+            logo.update(width=logo_w, height=logo_h, position="left", padding={"left": 1, "right": GAP, "top": 3})
+            left = logo_w + GAP + 2
+    c1, c2 = readable(a1, bg), readable(a2, bg)
+
+    sgr = "38;2;%d;%d;%d"
+    config = {
+        "logo": logo,
+        "display": {"size": {"ndigits": 1}, "separator": ": " if plain else "", 
+                    "bar": {"width": 10, "char": {"elapsed": "━", "total": "━"}, "border": {"left": "", "right": ""},
+                            "color": {"elapsed": sgr % c1, "total": sgr % mix(bg, c1, .28), "border": ""}},
+                    "percent": {"type": 3, "ndigits": 0,
+                                "color": {"green": sgr % c1, "yellow": sgr % c2, "red": "91"}}},
+        "modules": build(root, tr, c1, c2, readable((154, 165, 177), bg), left, size, plain)}
+    os.makedirs(CACHE, exist_ok=True)
+    path = CACHE + "/config.jsonc"
+    data = json.dumps(config, ensure_ascii=False, indent=1).encode()
+    try:
+        with open(path, "rb") as f:
+            same = f.read() == data
+    except OSError:
+        same = False
+    if not same:
+        save(path, data)
+    sys.stdout.flush()
+    os.execvp("fastfetch", ["fastfetch", "-c", path] + sys.argv[1:])
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except OSError as e:
+        sys.exit("milkyway-fetch: %s" % e)
+    except KeyboardInterrupt:
+        sys.exit(130)

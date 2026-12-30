@@ -1,0 +1,172 @@
+import QtQuick
+import Quickshell
+import Quickshell.Wayland
+import qs.components
+import qs.core
+
+PanelWindow {
+    id: powerWin
+
+    required property var bar
+
+    screen: powerWin.bar.screen
+    anchors {
+        top: true
+        right: true
+    }
+    margins {
+        top: powerWin.bar.barH - powerWin.bar.dropTopOffset
+    }
+    implicitWidth: 136
+    implicitHeight: 268
+    visible: powerWin.bar.powerMenuOpen || powerWin.p > 0
+    exclusiveZone: 0
+    color: "transparent"
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.namespace: "milkyway-power"
+    WlrLayershell.keyboardFocus: (powerWin.bar.powerMenuOpen && !powerWin.bar.powerByHover) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+
+    // Fixed input region: takes clicks as soon as it opens, lets everything through once closed
+    mask: Region {
+        x: powerWin.rightEdge - powerWin.targetW
+        y: powerWin.topY
+        width: powerWin.bar.powerMenuOpen ? powerWin.targetW + powerWin.bar.frameW : 0
+        height: powerWin.bar.powerMenuOpen ? powerWin.targetH : 0
+    }
+
+    readonly property bool hovered: drawerHover.hovered
+    HoverHandler { id: drawerHover }
+
+    readonly property real openProg: openM.value
+    Morph { id: openM; to: powerWin.bar.powerMenuOpen ? 1.0 : 0.0; response: to > 0 ? 0.44 : 0.34; damping: to > 0 ? 0.84 : 1.0 }
+
+    readonly property real p: Math.max(0.0, powerWin.openProg)
+    readonly property real targetW: 84
+    readonly property real targetH: 216
+    readonly property real dw: powerWin.bar.innerR + (powerWin.targetW - powerWin.bar.innerR) * powerWin.p
+    readonly property real dh: powerWin.targetH * powerWin.p
+    readonly property real srBot: powerWin.bar.innerR
+    readonly property real srTop: Math.min(18, powerWin.dw * 0.45, powerWin.dh * 0.45)
+    readonly property real br: Math.max(0, Math.min(18, powerWin.dw - powerWin.bar.innerR, powerWin.dh * 0.45))
+    readonly property real rightEdge: powerWin.width - powerWin.bar.frameW
+    readonly property real lx: powerWin.rightEdge - powerWin.dw
+    readonly property real topY: powerWin.bar.dropTopOffset
+
+    readonly property var actions: [
+        {
+            label: Tr.t("Kijelentkezés"),
+            icon: "󰍃",
+            hoverColor: "#7FC8FF",
+            cmd: "niri msg action quit --skip-confirmation 2>/dev/null || niri msg action quit 2>/dev/null || loginctl terminate-session \"$XDG_SESSION_ID\""
+        },
+        {
+            label: Tr.t("Újraindítás"),
+            icon: "󰜉",
+            hoverColor: "#FFD166",
+            cmd: "systemctl reboot"
+        },
+        {
+            label: Tr.t("Leállítás"),
+            icon: "󰐥",
+            hoverColor: "#FF5D6C",
+            cmd: "systemctl poweroff"
+        }
+    ]
+
+
+    onVisibleChanged: if (visible && powerWin.bar.powerMenuOpen) powerEscScope.forceActiveFocus()
+    Connections {
+        target: powerWin.bar
+        function onPowerMenuOpenChanged() {
+            if (powerWin.bar.powerMenuOpen) powerEscScope.forceActiveFocus();
+        }
+    }
+
+    FocusScope {
+        id: powerEscScope
+        anchors.fill: parent
+        focus: powerWin.bar.powerMenuOpen
+        Keys.onEscapePressed: function(event) {
+            event.accepted = true;
+            powerWin.bar.closePowerRequested();
+        }
+    }
+
+
+
+    MorphSurface {
+        anchors.fill: parent
+        bar: powerWin.bar
+        sx: powerWin.bar.scrW - powerWin.width
+        sy: powerWin.bar.barH - powerWin.bar.dropTopOffset
+        edgeTop: powerWin.topY
+        edgeRight: powerWin.rightEdge
+        box: Qt.rect(powerWin.lx, -300, powerWin.dw + 300, 300 + powerWin.topY + powerWin.dh)
+        fillet: powerWin.srTop
+        corner: powerWin.br
+        amount: Math.min(1, Math.max(0, (powerWin.dh - 0.5) / 20))
+    }
+
+    Item {
+        id: powerHit
+        x: powerWin.lx
+        y: powerWin.topY
+        width: powerWin.dw
+        height: powerWin.dh
+        clip: true
+        z: 3
+
+        Column {
+            anchors.top: parent.top
+            anchors.topMargin: 12
+            anchors.right: parent.right
+            anchors.rightMargin: 12
+            spacing: 6
+            opacity: Math.max(0.0, Math.min(1.0, (powerWin.openProg - 0.12) / 0.7))
+
+            Repeater {
+                model: powerWin.actions
+                delegate: Rectangle {
+                    id: btnRect
+                    required property var modelData
+
+                    width: 60
+                    height: 60
+                    radius: 16
+                    color: btnMouse.containsMouse
+                        ? powerWin.bar.alphaColor(Qt.color(btnRect.modelData.hoverColor), 0.22)
+                        : Theme.c("#14FFFFFF")
+                    border.width: 1
+                    border.color: btnMouse.containsMouse
+                        ? powerWin.bar.alphaColor(Qt.color(btnRect.modelData.hoverColor), 0.78)
+                        : Theme.c("#1EFFFFFF")
+                    scale: btnMouse.pressed ? 0.96 : 1.0
+
+                    Behavior on color { ColorAnimation { duration: 120 } }
+                    Behavior on border.color { ColorAnimation { duration: 120 } }
+                    Behavior on scale { NumberAnimation { duration: 80 } }
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: btnRect.modelData.icon
+                        font.family: Theme.fontMono
+                        font.pixelSize: 30
+                        color: btnMouse.containsMouse ? Theme.c(btnRect.modelData.hoverColor) : Theme.c("#E6F4FF")
+                        Behavior on color { ColorAnimation { duration: 120 } }
+                    }
+
+                    MouseArea {
+                        id: btnMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            Quickshell.execDetached(["sh", "-c", btnRect.modelData.cmd]);
+                            powerWin.bar.closePowerRequested();
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

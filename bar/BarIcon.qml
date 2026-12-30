@@ -1,0 +1,44 @@
+import QtQuick
+import qs.core
+
+// A bar icon (with an optional label) whose panel opens on hover
+Item {
+    id: bi
+    property var bar
+    property string kind: ""
+    property string icon: ""
+    property string label: ""
+    property bool lit: false
+    readonly property bool open: bar.activePopup === kind
+    width: label === "" ? 28 : row.implicitWidth + 14
+    height: 28
+
+    Rectangle {
+        anchors.fill: parent
+        anchors.margins: 2
+        radius: height / 2
+        color: bi.open ? bi.bar.alphaColor(bi.bar.accentColor, 0.24) : (zone.containsMouse ? Theme.c("#18FFFFFF") : "transparent")
+        border.width: 1
+        border.color: bi.open ? bi.bar.alphaColor(bi.bar.accentColor, 0.65) : "transparent"
+        Behavior on color { ColorAnimation { duration: 130 } }
+    }
+    Row {
+        id: row
+        anchors.centerIn: parent
+        spacing: 5
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: bi.icon
+            font.family: Theme.fontMono; font.pixelSize: Theme.fsIconL
+            color: bi.open || bi.lit ? bi.bar.accentColor : (zone.containsMouse ? Theme.c("#FFFFFF") : Theme.c("#A0AAB5"))
+            Behavior on color { ColorAnimation { duration: 120 } }
+        }
+        Text {
+            font.family: Theme.fontText
+            visible: text !== ""
+            anchors.verticalCenter: parent.verticalCenter
+            text: bi.label; color: Theme.c("#C4D0DE"); font.pixelSize: Theme.fsText; font.weight: Font.Medium
+        }
+    }
+    HoverZone { id: zone; bar: bi.bar; kind: bi.kind }
+}

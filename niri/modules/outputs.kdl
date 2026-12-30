@@ -1,0 +1,5 @@
+// Screens. "niri msg outputs" lists yours; without anything here Niri picks the preferred mode by itself.
+// output "DP-1" {
+//     mode "2560x1080@74.991"
+//     scale 1
+// }

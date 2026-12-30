@@ -1,0 +1,87 @@
+# Milkyway prompt: the capsules of the bar, in the terminal's own colours.
+# Ghostty gets those from the shell, so the prompt follows light, dark and the wallpaper, even in lines already printed.
+# Blue is the colour of the wallpaper, 17 the surface of the capsules.
+
+scan_timeout = 1000
+command_timeout = 1000
+add_newline = true
+
+format = """
+[](fg:17)$os$username$hostname$shell$time[](fg:17)
+$directory$git_branch$git_status$cmd_duration$character"""
+
+[os]
+disabled = false
+style = "fg:blue bg:17"
+format = "[$symbol ]($style)"
+
+[os.symbols]
+Arch = "󰣇"
+
+[username]
+show_always = true
+style_user = "bold fg:blue bg:17"
+style_root = "bold fg:red bg:17"
+format = "[$user]($style)"
+
+[hostname]
+ssh_only = false
+trim_at = "."
+style = "fg:bright-white bg:17"
+format = "[ │ ](fg:bright-black bg:17)[@$hostname]($style)"
+
+[shell]
+disabled = false
+style = "fg:white bg:17"
+format = "[ │ ](fg:bright-black bg:17)[$indicator]($style)"
+bash_indicator = "bash"
+zsh_indicator = "zsh"
+fish_indicator = "fish"
+unknown_indicator = "shell"
+
+[time]
+disabled = false
+time_format = "%H:%M:%S"
+style = "fg:bright-white bg:17"
+format = "[ │ ](fg:bright-black bg:17)[$time]($style)"
+
+[directory]
+style = "bold fg:blue bg:17"
+format = "[](fg:17)[$path]($style)[$read_only]($read_only_style)[](fg:17) "
+home_symbol = "~"
+read_only = " "
+read_only_style = "fg:red bg:17"
+truncation_length = 3
+truncation_symbol = "…/"
+truncate_to_repo = true
+
+[git_branch]
+symbol = " "
+style = "fg:purple bg:17"
+format = "[](fg:17)[$symbol$branch]($style)[](fg:17) "
+
+[git_status]
+style = "fg:yellow bg:17"
+format = "([](fg:17)[$all_status$ahead_behind]($style)[](fg:17) )"
+conflicted = "✖"
+ahead = "⇡${count}"
+behind = "⇣${count}"
+diverged = "⇕"
+untracked = "?${count}"
+stashed = "≡"
+modified = "!${count}"
+staged = "+${count}"
+renamed = "»"
+deleted = "✘"
+
+[cmd_duration]
+min_time = 2000
+show_milliseconds = false
+show_notifications = false
+style = "fg:white bg:17"
+format = "[](fg:17)[◷ $duration]($style)[](fg:17) "
+
+[character]
+success_symbol = "[❯](bold fg:blue)"
+error_symbol = "[❯](bold fg:red)"
+vimcmd_symbol = "[❮](bold fg:green)"

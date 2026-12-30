@@ -1,0 +1,20 @@
+// Niri configuration for milkyway-shell. Every topic has its own file in modules/;
+// check changes with "niri validate", Niri picks them up on save.
+
+include "modules/general.kdl"
+include "modules/input.kdl"
+include "modules/outputs.kdl"
+include "modules/layout.kdl"
+include "modules/autostart.kdl"
+
+include "modules/rules.kdl"
+include "modules/rules-floating.kdl"
+include "modules/rules-true-colour.kdl"
+// Last of the rules, so that game mode has the final say
+include optional=true "modules/game.kdl"
+
+include "modules/binds/shell.kdl"
+include "modules/binds/apps.kdl"
+include "modules/binds/media.kdl"
+include "modules/binds/windows.kdl"
+include "modules/binds/workspaces.kdl"

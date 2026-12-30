@@ -1,0 +1,41 @@
+// Look of every window. Opacity, blur and active-color are written by the shell (Settings > Appearance, scripts/style.py),
+// except on lines marked milkyway-ignore.
+window-rule {
+    geometry-corner-radius 14
+    clip-to-geometry true
+    draw-border-with-background false
+    opacity 0.8
+
+    background-effect {
+        blur true
+    }
+
+    // Menus and other pop-ups of the programs
+    popups {
+        opacity 0.8
+        geometry-corner-radius 12
+
+        background-effect {
+            blur true
+        }
+    }
+
+    // Off, because the 1 px focus ring in layout.kdl already marks the active window.
+    // Niri's colours are RRGGBBAA.
+    border {
+        off
+        width 1
+        active-color "#3A5ECC99"
+        inactive-color "#FFFFFF38"
+    }
+
+    // A faint glow of about 10 px around the window; the shell keeps its colour in step with the wallpaper.
+    // It starts under the 1 px focus ring, hence the spread. Niri dims it by itself on inactive windows.
+    shadow {
+        on
+        softness 14
+        spread 3
+        offset x=0 y=0
+        color "#3A5ECC60"
+    }
+}

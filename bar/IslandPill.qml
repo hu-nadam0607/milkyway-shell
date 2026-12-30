@@ -1,0 +1,90 @@
+import QtQuick
+import qs.core
+
+// The closed island: visualiser or star, clock, title of the focused window
+Item {
+    id: ip
+    property var bar
+    property var island
+    readonly property bool hovered: zoneHover.hovered
+    readonly property real closedW: Math.max(108, core.implicitWidth + title.fullW + 32)
+    readonly property var vizLevels: viz.shown
+    function step(dt) { viz.step(dt); }
+
+    height: bar.barH
+    // While open it listens across the full width of the island, leaving no gap between bar and panel
+    width: bar.expanded ? Math.max(pill.width, island.shape.dw) : pill.width
+    HoverHandler { id: zoneHover }
+
+    CapsuleGlass {
+        id: pill
+        bar: ip.bar
+        hot: ma.containsMouse || ip.bar.expanded
+        pulse: ip.bar.wsPulse
+        anchors.centerIn: parent
+        height: 28
+        width: Math.max(108, row.implicitWidth + 32)       // follows the title as it folds away
+
+        Row {
+            id: row
+            anchors.centerIn: parent
+            Row {
+                id: core
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 8
+                Item {
+                    width: viz.live ? viz.implicitWidth : star.implicitWidth
+                    height: 18
+                    anchors.verticalCenter: parent.verticalCenter
+                    Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+                    Text {
+                        font.family: Theme.fontText
+                        id: star
+                        anchors.centerIn: parent
+                        text: "✦"; color: ip.bar.accentColor; font.pixelSize: Theme.fsText
+                        opacity: viz.live ? 0 : 1
+                        Behavior on opacity { NumberAnimation { duration: 200 } }
+                    }
+                    SawariBars {
+                        id: viz
+                        anchors.centerIn: parent
+                        width: implicitWidth; height: implicitHeight
+                        active: ip.bar.playing && Prefs.o.viz && !ip.bar.covered
+                        c1: ip.bar.accentColor
+                        c2: ip.bar.accent2Color
+                        opacity: live ? 1 : 0
+                        Behavior on opacity { NumberAnimation { duration: 200 } }
+                    }
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: ip.bar.currentTime
+                    color: Theme.c("#E6F4FF"); font.family: Theme.fontText; font.features: Theme.tnum; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold
+                }
+            }
+
+            Item {
+                id: title
+                property string text: ""
+                readonly property string wanted: Prefs.o.barTitle ? ip.bar.activeWindowTitle : ""
+                readonly property real fullW: wanted !== "" ? Math.min(300, Math.ceil(titleRow.implicitWidth) + 8) : 0
+                onWantedChanged: if (wanted !== "") text = wanted.length > 30 ? wanted.substring(0, 30) + "…" : wanted
+                Component.onCompleted: wantedChanged()
+                width: ip.island.wanted ? 0 : fullW
+                height: 20
+                anchors.verticalCenter: parent.verticalCenter
+                clip: true
+                opacity: Math.max(0, Math.min(1, width / Math.max(1, fullW) * 1.25 - 0.25))
+                Behavior on width { NumberAnimation { duration: 420 * Prefs.timeK; easing.type: Easing.InOutQuad } }
+                Row {
+                    id: titleRow
+                    x: 8; spacing: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    Text { font.family: Theme.fontText; text: "•"; color: Theme.textMuted; font.pixelSize: Theme.fsText }
+                    Text { font.family: Theme.fontText; text: title.text; color: Theme.textPrimary; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
+                }
+            }
+        }
+        MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; onClicked: ip.bar.expandRequested(Prefs.o.islandHover || !ip.bar.expanded) }
+    }
+}

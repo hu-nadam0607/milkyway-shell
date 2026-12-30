@@ -1,0 +1,26 @@
+layout {
+    center-focused-column "always"
+    gaps 8
+
+    // Room for the shell's bar and frame
+    struts {
+        left 8
+        right 8
+        top 36
+        bottom 8
+    }
+
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+    }
+    default-column-width { proportion 0.5; }
+
+    // The shell keeps active-color in step with the wallpaper
+    focus-ring {
+        width 1
+        active-color "#3A5ECCC0"
+        inactive-color "#505050"
+    }
+}

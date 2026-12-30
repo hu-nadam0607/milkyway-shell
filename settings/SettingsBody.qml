@@ -1,0 +1,56 @@
+import QtQuick
+import qs.components
+import qs.core
+
+// Heading, buttons and the current page
+Item {
+    id: body
+    property var win
+    readonly property var sys: win.sys
+    readonly property string tab: win.tab
+
+    Column {
+        width: parent.width - buttons.width - 12
+        Text { font.family: Theme.fontText; text: body.win.pages[body.tab].title; color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.Bold }
+        Text {
+            font.family: Theme.fontText
+            readonly property bool news: body.sys.message !== ""
+            width: parent.width; elide: Text.ElideRight
+            text: news ? body.sys.message : body.win.pages[body.tab].desc
+            color: news ? Theme.c("#FFD166") : Theme.c("#9FB2C6"); font.pixelSize: Theme.fsText
+        }
+    }
+    Row {
+        id: buttons
+        readonly property bool radio: body.tab === "wifi" || body.tab === "bt"
+        anchors.right: parent.right
+        height: 38; spacing: 10
+        PillButton { visible: Prefs.changed(body.tab); anchors.verticalCenter: parent.verticalCenter; bar: body.win.bar; text: Tr.t("Alaphelyzet"); onClicked: Prefs.reset(body.tab) }
+        PillButton { visible: buttons.radio; anchors.verticalCenter: parent.verticalCenter; bar: body.win.bar; lit: body.sys.scanning; text: body.sys.scanning ? Tr.t("Keresés…") : Tr.t("Keresés"); onClicked: body.sys.scan() }
+        Toggle { visible: buttons.radio; anchors.verticalCenter: parent.verticalCenter; bar: body.win.bar; on: Boolean(body.tab === "wifi" ? body.sys.wifi.enabled : body.sys.bt.powered); onToggled: body.sys.run([body.tab + "-toggle"]) }
+        PillButton { anchors.verticalCenter: parent.verticalCenter; bar: body.win.bar; text: "✕"; onClicked: body.win.bar.closeSettingsRequested() }
+    }
+
+    Flickable {
+        id: flick
+        y: 50; width: parent.width; height: parent.height - 50
+        contentHeight: page.height
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        Loader {
+            id: page
+            width: parent.width
+            function load() { setSource(Qt.resolvedUrl(body.win.pages[body.tab].file), { win: body.win }); }
+            Component.onCompleted: load()
+            Connections { target: body; function onTabChanged() { page.load(); } }
+            onLoaded: { flick.contentY = 0; enter.restart(); }
+            onHeightChanged: if (height > 0) body.win.contentH = height
+            transform: Translate { id: slide }
+            ParallelAnimation {
+                id: enter
+                NumberAnimation { target: page; property: "opacity"; from: 0; to: 1; duration: 260; easing.type: Easing.OutCubic }
+                NumberAnimation { target: slide; property: "y"; from: 18; to: 0; duration: 380; easing.type: Easing.OutCubic }
+            }
+        }
+    }
+}
