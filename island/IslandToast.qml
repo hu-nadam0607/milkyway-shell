@@ -13,7 +13,10 @@ Item {
     visible: opacity > 0.01
     Behavior on opacity { NumberAnimation { duration: Theme.ms(150); easing.type: Easing.OutCubic } }
 
+    readonly property bool battery: bar.notifIcon === Theme.batteryLow
+    Loader { x: 16; y: 14; active: it.battery && it.visible; sourceComponent: BatteryPulse { width: 40 } }
     AppIcon {
+        visible: !it.battery
         x: 16; y: 14; width: 40
         tile: true
         accent: it.bar.accentColor

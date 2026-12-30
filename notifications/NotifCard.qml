@@ -44,7 +44,7 @@ Item {
         AppIcon {
             x: 12; y: 12; width: 38
             tile: true
-            accent: row.win.bar.accentColor
+            accent: row.icon === Theme.batteryLow ? Theme.batteryColor(0) : row.win.bar.accentColor
             name: row.app
             source: row.icon.length > 2 ? row.icon : ""
             glyph: row.icon.length === 2 ? row.icon : "󰂚"

@@ -224,6 +224,7 @@ ShellRoot {
     Timer { id: noticeGap; interval: 1900; onTriggered: root.nextNotice() }
     Updates { id: updates; gaming: root.gaming }
     AppThemes { accent: topBar.accentRaw; accent2: topBar.accent2Raw }
+    BatteryWatch { store: notifs; onLow: (name, pct) => root.notice("Bluetooth", name, Tr.f("Merül az akkumulátor: %1%", pct), Theme.batteryLow) }
     LinkWatch { onEvent: (app, summary, body, icon) => root.notice(app, summary, body, icon) }
     ScreenSetup {
         id: screenSetup

@@ -93,6 +93,7 @@ QtObject {
         return Qt.rgba((8 + 236 * day) / 255, (10 + 237 * day) / 255, (18 + 233 * day) / 255, a); }
 
 
+    readonly property string batteryLow: "󰂃"      // also marks the messages about one
     // Battery icon and colour for 0-100
     function batteryIcon(p) { return String.fromCodePoint(p >= 95 ? 0xF0079 : (p < 5 ? 0xF008E : 0xF007A + Math.max(0, Math.min(8, Math.round(p / 10) - 1)))); }
     function batteryColor(p) { return p <= 20 ? c("#FF6B7A") : (p <= 40 ? c("#FFD166") : c("#7BE0A0")); }
