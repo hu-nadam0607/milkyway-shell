@@ -118,7 +118,7 @@ PanelWindow {
                     spacing: 14
                     Repeater {
                         model: win.txt.groups
-                        WelcomeCard { width: (cards.width - 28) / 3; bar: win.bar; txt: win.txt }
+                        KeyCard { width: (cards.width - 28) / 3; bar: win.bar; txt: win.txt }
                     }
                 }
 

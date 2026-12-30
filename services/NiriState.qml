@@ -9,6 +9,8 @@ Scope {
     property string title: ""            // of the focused window
     property var titles: ({})            // screen name -> title of the window in use there
     signal switched(string output)
+    property var layouts: []             // keyboard layouts
+    signal layoutSwitched(string name)
 
     property var _windows: ({})
     property int _focused: -1
@@ -26,6 +28,8 @@ Scope {
     }
 
     readonly property var handlers: ({
+        KeyboardLayoutsChanged: e => ns.layouts = e.keyboard_layouts.names,
+        KeyboardLayoutSwitched: e => ns.layoutSwitched(ns.layouts[e.idx] || ""),
         WorkspacesChanged: e => { ns.workspaces = e.workspaces.sort((a, b) => a.idx - b.idx); ns._refreshTitle(); },
         WorkspaceActivated: e => {
             const out = (ns.workspaces.find(w => w.id === e.id) || {}).output || "";

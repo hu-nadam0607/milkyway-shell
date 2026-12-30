@@ -14,18 +14,20 @@ PanelWindow {
     readonly property string tab: bar.settingsTab === "" ? "wifi" : bar.settingsTab
 
     // To add a page: a line here, its file next to this one, and its defaults in core/Prefs.qml
-    readonly property var order: ["wifi", "bt", "audio", "screen", "style", "bar", "motion", "notif", "night", "idle", "clock", "about"]
+    readonly property var order: ["wifi", "bt", "audio", "screen", "input", "style", "bar", "motion", "notif", "night", "idle", "apps", "clock", "about"]
     readonly property var pages: ({
         wifi: { file: "SettingsWifi.qml", icon: "󰤨", title: Tr.t("Wi-Fi és hálózat"), desc: Tr.t("Hálózatok, rejtett és céges csatlakozás, VPN") },
         bt: { file: "SettingsBt.qml", icon: "󰂯", title: "Bluetooth", desc: Tr.t("Párosítás, csatlakozás, fájlküldés és -fogadás") },
         audio: { file: "SettingsAudio.qml", icon: "󰕾", title: Tr.t("Hang és média"), desc: Tr.t("Kimenetek, bemenetek, alkalmazások hangereje") },
         screen: { file: "SettingsScreen.qml", icon: "󰍹", title: "Monitor", desc: Tr.t("Felbontás, frissítés, elrendezés") },
+        input: { file: "SettingsInput.qml", icon: "󰌌", title: Tr.t("Billentyűzet és egér"), desc: Tr.t("Kiosztás, ismétlés, mutató, görgetés") },
         style: { file: "SettingsStyle.qml", icon: "󰏘", title: Tr.t("Megjelenés"), desc: Tr.t("Nyelv, téma, színek, üveghatás, betűméret") },
         bar: { file: "SettingsBar.qml", icon: "󱂩", title: Tr.t("Sáv és Island"), desc: Tr.t("Mi látszik, mi van kapszulában, mi nyílik egérre") },
         motion: { file: "SettingsMotion.qml", icon: "󰓅", title: Tr.t("Animációk"), desc: Tr.t("Tempó, rugalmasság, átmenetek") },
         notif: { file: "SettingsNotif.qml", icon: "󰂚", title: Tr.t("Értesítések"), desc: Tr.t("Ne zavarjanak, időzítés, képernyőzár") },
         night: { file: "SettingsNight.qml", icon: "󰖔", title: "Night Shift", desc: Tr.t("Melegebb képernyőszínek éjszakára") },
         idle: { file: "SettingsIdle.qml", icon: "󰒲", title: Tr.t("Tétlenség"), desc: Tr.t("Elsötétítés, zárolás, kijelző kikapcsolása") },
+        apps: { file: "SettingsApps.qml", icon: "󰀻", title: Tr.t("Programok"), desc: Tr.t("Mi nyissa meg, mi induljon el, vágólap") },
         clock: { file: "SettingsClock.qml", icon: "󰥔", title: Tr.t("Óra és időjárás"), desc: Tr.t("Dátum és település") },
         about: { file: "SettingsAbout.qml", icon: "󰋽", title: "About", desc: Tr.t("Rendszer és verziók") }
     })

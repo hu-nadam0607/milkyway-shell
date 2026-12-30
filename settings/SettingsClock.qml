@@ -18,19 +18,7 @@ Column {
     SetRow { bar: pg.bar; on: true; icon: "󰍎"; title: Prefs.o.city; sub: Tr.t("Az Island és a képernyőzár is ezt mutatja") }
     Row {
         width: parent.width; spacing: 9
-        Rectangle {
-            width: parent.width - go.width - 9; height: 34; radius: 10
-            color: Theme.c("#33000000"); border.width: 1; border.color: ti.activeFocus ? pg.bar.alphaColor(pg.bar.accentColor, 0.7) : Theme.c("#2AFFFFFF")
-            Text { font.family: Theme.fontText; visible: ti.text === ""; x: 12; anchors.verticalCenter: parent.verticalCenter; text: Tr.t("Másik település keresése"); color: Theme.c("#7F93A9"); font.pixelSize: Theme.fsText }
-            TextInput {
-                font.family: Theme.fontText
-                id: ti
-                anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 12
-                verticalAlignment: TextInput.AlignVCenter; clip: true
-                color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText
-                onAccepted: pg.search()
-            }
-        }
+        SearchField { id: ti; width: parent.width - go.width - 9; bar: pg.bar; hint: Tr.t("Másik település keresése"); onAccepted: pg.search() }
         PillButton { id: go; anchors.verticalCenter: parent.verticalCenter; bar: pg.bar; main: true; text: geo.running ? Tr.t("Keresés…") : Tr.t("Keresés"); onClicked: pg.search() }
     }
     Text { font.family: Theme.fontText; visible: pg.note !== ""; text: pg.note; color: Theme.c("#FFD166"); font.pixelSize: Theme.fsText }

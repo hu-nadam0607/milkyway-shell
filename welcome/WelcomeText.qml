@@ -30,7 +30,7 @@ QtObject {
                 { k: ["Mod", "Shift", "S"], d: "Képkivágás" },
                 { k: ["Mod", "L"], d: "Zárolás" } ] }
         ],
-        hint: "A Mod a Windows billentyű. A panelek egérrel is nyílnak: vidd a mutatót a sáv ikonjaira vagy az Islandre.",
+        hint: "A Mod a Windows billentyű. A panelek egérrel is nyílnak a sáv ikonjairól. Az összes billentyű: Mod + F1.",
         always: "Jelenjen meg minden bejelentkezéskor",
         start: "Kezdjük",
         left: "bal egér", right: "jobb egér"
@@ -58,7 +58,7 @@ QtObject {
                 { k: ["Mod", "Shift", "S"], d: "Screenshot area" },
                 { k: ["Mod", "L"], d: "Lock" } ] }
         ],
-        hint: "Mod is the Windows key. Panels open with the mouse too: move the pointer onto the bar's icons or the Island.",
+        hint: "Mod is the Windows key. Panels open with the mouse too, from the bar's icons. Every shortcut: Mod + F1.",
         always: "Show this every time I log in",
         start: "Get started",
         left: "left button", right: "right button"

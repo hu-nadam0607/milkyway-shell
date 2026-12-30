@@ -5,7 +5,9 @@ import Quickshell.Services.Mpris
 import Quickshell.Services.Pipewire
 import qs.auth
 import qs.bar
+import qs.clipboard
 import qs.core
+import qs.help
 import qs.lock
 import qs.notifications
 import qs.quick
@@ -40,6 +42,7 @@ ShellRoot {
         if (keep !== "quick") root.quickOpen = false;
         if (keep !== "wallpapers") wpPicker.closePicker();
         if (keep !== "welcome") welcome.close();
+        if (keep !== "card") root.card = "";
     }
     function toggleLauncher() {
         root.closeOthers("launcher");
@@ -48,6 +51,16 @@ ShellRoot {
         root.notifVisible = false;
         root.launcherOpen = !root.launcherOpen;
         if (root.launcherOpen) topBar.focusLauncher();
+    }
+    // Cards that only exist while they are open: "clip" or "keys"
+    property string card: ""
+    function toggleCard(which) {
+        root.closeOthers("card");
+        root.expanded = false;
+        topBar.activePopup = "";
+        root.card = root.card === which ? "" : which;
+        if (root.card === "clip") clipCard.activeAsync = true;
+        if (root.card === "keys") keysCard.activeAsync = true;
     }
     function togglePower() { root.closeOthers("power"); root.powerMenuOpen = !root.powerMenuOpen; }
     function toggleSettings() { root.closeOthers("settings"); root.settingsOpen = !root.settingsOpen; }
@@ -94,6 +107,8 @@ ShellRoot {
         function toggleDnd(): void { Prefs.o.dnd = !Prefs.o.dnd; }
         function toggleNightShift(): void { Night.toggle(); }
         function toggleWallpapers(): void { wpPicker.toggle(); }
+        function toggleClipboard(): void { root.toggleCard("clip"); }
+        function toggleShortcuts(): void { root.toggleCard("keys"); }
         function openWelcome(): void { welcome.show(); }
         function setScheme(s: string): void { if (["auto", "light", "dark"].includes(s)) Prefs.o.scheme = s; }
         function setLanguage(l: string): void { if (["hu", "en"].includes(l)) Prefs.o.lang = l; }
@@ -177,7 +192,8 @@ ShellRoot {
     // --- Services ---
     IdleWatch { gameMode: root.gaming }
     Component.onCompleted: Night.check()      // the timer and the saved state apply from the start
-    NiriState { id: niri; onSwitched: output => { if (output === topBar.output) topBar.triggerWsPulse(); } }
+    NiriState { id: niri; onSwitched: output => { if (output === topBar.output) topBar.triggerWsPulse(); }
+                onLayoutSwitched: name => root.showHint("layout", "󰌌", Tr.t("Kiosztás"), name, true) }
     NotifStore {
         id: notifs
         onWithdrawn: root.notifVisible = false
@@ -213,6 +229,15 @@ ShellRoot {
             if (kept) wpLayer.resized();
             if (error !== "") notifs.post("Monitor", Tr.t("Nem sikerült"), error, "󰍹");
         }
+    }
+    ClipWatch {}
+    LazyLoader {
+        id: clipCard
+        ClipCard { bar: topBar; open: root.card === "clip"; onDone: root.card = ""; onGone: Qt.callLater(() => { if (root.card !== "clip") clipCard.active = false; }) }
+    }
+    LazyLoader {
+        id: keysCard
+        Shortcuts { bar: topBar; open: root.card === "keys"; onDone: root.card = ""; onGone: Qt.callLater(() => { if (root.card !== "keys") keysCard.active = false; }) }
     }
     LazyLoader {
         id: keepCard

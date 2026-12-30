@@ -5,6 +5,8 @@ binds {
     Mod+I repeat=false { spawn "~/.local/bin/milkyway" "toggleSettings"; }
     Mod+N repeat=false { spawn "~/.local/bin/milkyway" "toggleNotifs"; }
     Mod+Shift+W repeat=false { spawn "~/.local/bin/milkyway" "toggleWallpapers"; }
+    Mod+C repeat=false { spawn "~/.local/bin/milkyway" "toggleClipboard"; }
+    Mod+F1 repeat=false { spawn "~/.local/bin/milkyway" "toggleShortcuts"; }
     Mod+L repeat=false { spawn "~/.local/bin/milkyway" "lock"; }
 
     // Screenshots: whole screen, region. Saved to ~/Pictures/Screenshots

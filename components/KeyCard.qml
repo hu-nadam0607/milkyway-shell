@@ -1,12 +1,13 @@
 import QtQuick
 import qs.core
 
-// One group of shortcuts: what it does on the left, the keys on the right
+// One group of shortcuts: what it does on the left, the keys on the right. "/" stands between keys that do the same.
 Rectangle {
     id: card
     required property var modelData
     property var bar
-    property var txt
+    property var txt                     // { left, right }: names of the mouse buttons
+    property real gap: 9
     height: col.implicitHeight + 28
     radius: 16
     color: Theme.c("#10FFFFFF")
@@ -16,7 +17,7 @@ Rectangle {
         id: col
         x: 16; y: 14
         width: parent.width - 32
-        spacing: 9
+        spacing: card.gap
         Row {
             spacing: 9
             bottomPadding: 3
@@ -45,9 +46,10 @@ Rectangle {
                             required property string modelData
                             required property int index
                             readonly property bool mouse: line.modelData.mouse === true && index > 0
-                            width: Math.max(26, capText.implicitWidth + 14); height: 24; radius: 7
-                            color: index === 0 ? card.bar.alphaColor(card.bar.accentColor, 0.22) : Theme.c("#1AFFFFFF")
-                            border.width: 1; border.color: index === 0 ? card.bar.alphaColor(card.bar.accentColor, 0.55) : Theme.c("#2CFFFFFF")
+                            readonly property bool or: modelData === "/"
+                            width: or ? capText.implicitWidth : Math.max(26, capText.implicitWidth + 14); height: 24; radius: 7
+                            color: or ? "transparent" : index === 0 ? card.bar.alphaColor(card.bar.accentColor, 0.22) : Theme.c("#1AFFFFFF")
+                            border.width: or ? 0 : 1; border.color: index === 0 ? card.bar.alphaColor(card.bar.accentColor, 0.55) : Theme.c("#2CFFFFFF")
                             Text {
                                 font.family: Theme.fontText
                                 id: capText

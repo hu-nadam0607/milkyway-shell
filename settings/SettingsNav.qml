@@ -16,12 +16,14 @@ Item {
         case "bt": return !b.powered ? (b.ok ? Tr.t("Kikapcsolva") : "…") : (b.connected.length > 0 ? b.connected.length + Tr.t(" csatlakozva") : Tr.t("Bekapcsolva"));
         case "audio": return (win.sys.audio.sinks || []).length + Tr.t(" kimenet");
         case "screen": return bar.screen ? (bar.others.length > 0 ? Tr.f("%1 monitor", bar.others.length + 1) : bar.screen.width + " × " + bar.screen.height) : "";
+        case "input": return Tr.t("Kiosztás, sebesség");
         case "style": return bar.accentFixed ? Tr.t("Saját szín") : Tr.t("Szín a háttérképből");
         case "bar": return Tr.t("Elemek és egérnyitás");
         case "motion": return Tr.t("Tempó ") + Prefs.o.tempo + "%";
         case "notif": return Prefs.o.dnd ? Tr.t("Némítva") : Tr.t("Bekapcsolva");
         case "night": return Night.on ? Tr.t("Bekapcsolva") : (Prefs.o.nightAuto ? Tr.t("Időzítve") : Tr.t("Kikapcsolva"));
         case "idle": return Prefs.o.idleOn ? Tr.t("Bekapcsolva") : Tr.t("Kikapcsolva");
+        case "apps": return Tr.t("Megnyitás, indulás");
         case "clock": return Prefs.o.city;
         }
         return Tr.t("Rendszer és verziók");
