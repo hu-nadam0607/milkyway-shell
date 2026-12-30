@@ -11,6 +11,11 @@
 A desktop shell for [Niri](https://github.com/YaLTeR/niri), written in [Quickshell](https://quickshell.org): a bar and a frame that the panels
 grow out of, with colours that follow the wallpaper, in GTK, Qt and terminal programs too.
 
+![The shell in motion: launcher, island, wallpapers, notifications, settings and lock screen](assets/readme/preview.webp)
+
+The whole video, a minute and twenty seconds in 1080p with sound: [download it](https://github.com/hu-nadam0607/milkyway-shell/raw/main/assets/readme/demo.mp4)
+(6 MB; GitHub doesn't play it on the page).
+
 ![Desktop](assets/readme/desktop.jpg)
 
 | | |
@@ -18,8 +23,6 @@ grow out of, with colours that follow the wallpaper, in GTK, Qt and terminal pro
 | ![Island](assets/readme/dashboard.jpg) | ![Wallpapers](assets/readme/wallpapers.jpg) |
 | ![Light theme](assets/readme/light.jpg) | ![Settings](assets/readme/settings.jpg) |
 | ![Notifications](assets/readme/notifications.jpg) | ![Lock screen](assets/readme/lock.jpg) |
-
-[Demo video, a minute and twenty seconds, 1080p](assets/readme/demo.mp4)
 
 **What is in it:** an island with dashboard, media, performance and weather; launcher, notifications, clipboard history, wallpapers (moving ones
 too), quick switches, power menu, lock screen, idle handling, administrator password prompt (polkit), a list of all shortcuts, and settings for
