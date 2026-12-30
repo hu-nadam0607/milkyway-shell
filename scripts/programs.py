@@ -9,6 +9,7 @@
 """
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -39,8 +40,41 @@ KINDS = {
     "pdf": ["application/pdf"],
 }
 
-# and what comes before the command to run in it
+# Besides those every type of the same sort that the program says it can open
+SORTS = {
+    "web": r"x-scheme-handler/(https?|chrome|about|unknown)|application/x-extension-(x?html?|shtml|xht)",
+    "mail": r"x-scheme-handler/(mailto|mid)|message/.+",
+    "text": r"text/(?!html|calendar|x?-?vcard|directory).+|application/(json|.+\+json|toml|yaml|x-yaml|javascript|ecmascript|sql|x-(python|perl|ruby|php|desktop|shellscript|csh|zerosize|subrip))",
+    "image": r"image/(?!vnd\.djvu|x-eps).+",
+    "video": r"video/.+",
+    "audio": r"audio/.+",
+    "pdf": r"application/(x-)?(pdf|bzpdf|gzpdf|xzpdf|ext-pdf)",
+}
+# Terminals, and what comes before the command to run in it
 TERMINALS = {"ghostty": ["-e"], "kitty": [], "alacritty": ["-e"], "foot": [], "wezterm": ["start", "--"], "konsole": ["-e"], "ptyxis": ["--"], "gnome-terminal": ["--"], "xfce4-terminal": ["-x"], "xterm": ["-e"]}
+
+
+def real_names():
+    """Some types go by several names; the default counts only under the real one"""
+    names = {}
+    for d in reversed([GLib.get_user_data_dir(), *GLib.get_system_data_dirs()]):
+        try:
+            with open(os.path.join(d, "mime/aliases"), encoding="utf-8") as f:
+                names.update(line.split() for line in f if len(line.split()) == 2)
+        except OSError:
+            pass
+    return names
+
+
+def types_of(kind, app):
+    more, names = SORTS.get(kind), real_names()
+    declared = [m for m in (app.get_supported_types() or []) if more and re.fullmatch(more, m)]
+    return list(dict.fromkeys(names.get(m, m) for m in KINDS[kind] + declared))
+
+
+def is_default(app, mime):
+    now = Gio.AppInfo.get_default_for_type(mime, False)
+    return now is not None and now.get_id() == app.get_id()
 
 
 def defaults():
@@ -52,14 +86,16 @@ def defaults():
             # Two entries may carry the same name (Thunderbird makes its own); the one in use is enough
             apps = {i: a for i, a in apps.items() if a.get_name() != now.get_name()} | {now.get_id(): now}
         out.append({"kind": kind, "now": now.get_id() if now else "", "name": now.get_name() if now else "",
+                    "mixed": now is not None and not all(is_default(now, m) for m in types_of(kind, now)),
                     "apps": sorted(({"v": i, "t": a.get_name()} for i, a in apps.items()), key=lambda x: x["t"].lower())})
     return out
 
 
 def set_default(kind, app_id):
     app = DesktopAppInfo.new(app_id)
-    for m in KINDS[kind]:
-        app.set_as_default_for_type(m)
+    for m in types_of(kind, app):
+        if not is_default(app, m):
+            app.set_as_default_for_type(m)
 
 
 def start(kind):

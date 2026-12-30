@@ -682,5 +682,6 @@
  "{0}, {1}. sor": "{0}, line {1}",
  "Addig az előző beállítás marad érvényben.": "The previous settings stay in force until then.",
  "Nincs hozzá alapértelmezett program": "No default program for this",
- "A Beállításokban, a Programok alatt választhatsz.": "Pick one in Settings, under Programs."
+ "A Beállításokban, a Programok alatt választhatsz.": "Pick one in Settings, under Programs.",
+ "%1, de néhány fájltípust más nyit meg": "%1, but some file types open in another program"
 }

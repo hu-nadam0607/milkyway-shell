@@ -32,7 +32,7 @@ Column {
             required property string modelData
             readonly property var d: pg.defaults.find(x => x.kind === modelData) || ({ now: "", name: "", apps: [] })
             bar: pg.bar; icon: pg.kinds[modelData][0]; title: pg.kinds[modelData][1]
-            sub: d.name || Tr.t("Nincs beállítva")
+            sub: !d.name ? Tr.t("Nincs beállítva") : d.mixed ? Tr.f("%1, de néhány fájltípust más nyit meg", d.name) : d.name
             options: d.apps; value: d.now
             unfolded: pg.unfolded === modelData
             onToggled: pg.unfolded = unfolded ? "" : modelData
