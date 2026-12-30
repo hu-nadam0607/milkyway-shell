@@ -62,7 +62,7 @@ Scope {
             try { const e = DesktopEntries.heuristicLookup(n.desktopEntry || n.appName); i = e ? e.icon : ""; } catch (err) {}
         }
         if (i === "") return "";
-        return i.startsWith("file:") || i.startsWith("image:") ? i : (i.startsWith("/") ? Theme.fileUrl(i) : Quickshell.iconPath(i, true));
+        return i.startsWith("file:") || i.startsWith("image:") ? i : AppIcons.of(i);
     }
     // Keys stay unique across restarts. The live object can only be found again within the same process.
     function remember(n) {

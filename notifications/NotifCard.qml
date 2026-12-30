@@ -1,4 +1,5 @@
 import QtQuick
+import qs.components
 import qs.core
 
 // One notification. Drag it to the right, or flick it, to throw it away; a click opens what it was about.
@@ -40,12 +41,13 @@ Item {
         Behavior on color { ColorAnimation { duration: Theme.ms(130) } }
         Behavior on border.color { ColorAnimation { duration: Theme.ms(130) } }
 
-        Item {
-            id: iconBox
-            x: 14; y: 13; width: 34; height: 34
-            Rectangle { anchors.fill: parent; radius: 10; color: row.win.bar.alphaColor(row.win.bar.accentColor, 0.22) }
-            Image { id: ic; anchors.fill: parent; anchors.margins: 5; source: row.icon.length > 2 ? row.icon : ""; sourceSize: Qt.size(48, 48); fillMode: Image.PreserveAspectFit; asynchronous: true; visible: status === Image.Ready }
-            Text { anchors.centerIn: parent; visible: !ic.visible; text: row.icon.length === 2 ? row.icon : "󰂚"; font.family: Theme.fontMono; font.pixelSize: Theme.fsIcon; color: row.win.bar.accentColor }
+        AppIcon {
+            x: 12; y: 12; width: 38
+            tile: true
+            accent: row.win.bar.accentColor
+            name: row.app
+            source: row.icon.length > 2 ? row.icon : ""
+            glyph: row.icon.length === 2 ? row.icon : "󰂚"
         }
         Column {
             id: col

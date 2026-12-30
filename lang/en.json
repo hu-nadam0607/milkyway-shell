@@ -648,5 +648,10 @@
  "Dátum a csukott Islandben": "Date in the closed island",
  "Rövid": "Short",
  "Teljes": "Full",
- "Az óra mellett, rövidített hónappal; a rövid az évet is elhagyja": "Next to the clock, with the month cut short; the short one also leaves out the year"
+ "Az óra mellett, rövidített hónappal; a rövid az évet is elhagyja": "Next to the clock, with the month cut short; the short one also leaves out the year",
+ "Ikonok és kurzor": "Icons and cursor",
+ "Milkyway-ikonok": "Milkyway icons",
+ "Bolygós programok és mappák, a kiemelőszínnel": "Programs and folders as planets, in the accent colour",
+ "Milkyway-kurzor": "Milkyway cursor",
+ "Kikapcsolva a korábbi kurzor jön vissza": "Switched off, the earlier cursor comes back"
 }

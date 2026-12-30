@@ -83,4 +83,8 @@ Column {
             }
         }
     }
+
+    SetHead { bar: pg.bar; text: Tr.t("Ikonok és kurzor") }
+    SetSwitch { bar: pg.bar; key: "ownIcons"; icon: "󰀻"; title: Tr.t("Milkyway-ikonok"); sub: Tr.t("Bolygós programok és mappák, a kiemelőszínnel") }
+    SetSwitch { bar: pg.bar; key: "ownCursor"; icon: "󰇀"; title: Tr.t("Milkyway-kurzor"); sub: Tr.t("Kikapcsolva a korábbi kurzor jön vissza") }
 }

@@ -5,6 +5,7 @@ GTK 3, plain GTK 4     read a theme again only when its name changes, hence milk
 Qt 5 and 6             qtengine watches its colours; KDE programs also take kdeglobals
 qutebrowser            reads its own config again
 Luciole                only gets told light or dark
+Icons, cursor          drawn here (icons.py, cursors.py), also by turns; Niri reads its cursor from modules/cursor.kdl
 Qt Creator, Shotcut    the same, for their next start
 Browsers, Electron     follow the light/dark setting too, through the desktop portal
 
@@ -20,6 +21,8 @@ import re
 import socket
 import subprocess
 import time
+
+from backend import cursors, icons as drawn
 
 HOME = os.path.expanduser("~")
 CONFIG = os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config")
@@ -111,6 +114,73 @@ def gtk(p, both, write):
     for key, value in want.items():
         if value and gsettings("get", INTERFACE, key) != value:
             gsettings("set", INTERFACE, key, value)
+
+
+def before(key, value=None):
+    """What was set before our own came; put back when they are switched off"""
+    path = os.path.join(HOME, ".local/state/milkyway-shell/look-before.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            d = json.load(f)
+    except (OSError, ValueError):
+        d = {}
+    if value is not None:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({**d, key: value}, f)
+    return d.get(key, "")
+
+
+def turn(key, prefix, mark, make):
+    """Draws the side that is not in use and switches over, if the one in use has another mark"""
+    now = gsettings("get", INTERFACE, key)
+    side = re.fullmatch(prefix + "-([ab])", now)
+    if not side:
+        before(key, now)
+    try:
+        with open(os.path.join(DATA, "icons", now, "stamp"), encoding="utf-8") as f:
+            if side and f.read() == mark:
+                return now
+    except OSError:
+        pass
+    name = prefix + ("-b" if side and side[1] == "a" else "-a")
+    make(name)
+    gsettings("set", INTERFACE, key, name)
+    return name
+
+
+def put_back(key, prefix, other):
+    if re.fullmatch(prefix + "-[ab]", gsettings("get", INTERFACE, key)):
+        gsettings("set", INTERFACE, key, before(key) or other)
+
+
+def own_icons(p, on, write):
+    apps = drawn.programs()
+    # Where the shell itself finds the pictures
+    write(os.path.join(HOME, ".local/state/milkyway-shell/icons.json"), json.dumps(apps, indent=0).encode())
+    if not on:
+        put_back("icon-theme", "milkyway", "Adwaita")
+        return
+    parent = "Papirus-Light" if p["light"] else "Papirus-Dark"
+    if not os.path.isdir("/usr/share/icons/" + parent):
+        parent = before("icon-theme") or "Adwaita"
+    turn("icon-theme", "milkyway", drawn.stamp(p, apps), lambda name: drawn.build(p, name, parent, apps, write))
+
+
+def own_cursor(p, on, write):
+    niri = os.path.join(CONFIG, "niri/modules")
+    head = "// Written by milkyway-shell (Settings, Appearance, Icons and cursor)\n"
+    if on:
+        try:
+            name = turn("cursor-theme", "milkyway-cursor", cursors.stamp(p), lambda name: cursors.build(p, name, write))
+        except (ImportError, ValueError) as e:       # no pycairo or no librsvg
+            print("cursor:", e)
+            return
+        text = head + f'cursor {{\n    xcursor-theme "{name}"\n    xcursor-size {gsettings("get", INTERFACE, "cursor-size") or 24}\n}}\n'
+    else:
+        put_back("cursor-theme", "milkyway-cursor", "default")
+        text = head
+    if os.path.isdir(niri):
+        write(os.path.join(niri, "cursor.kdl"), text.encode())
 
 
 def icons(p):
@@ -247,8 +317,8 @@ def qutebrowser():
             pass
 
 
-def apply(p, both, write, changed):
-    parts = [lambda: gtk(p, both, write), lambda: qt(p, write), lambda: kde(p, write), lambda: luciole(p, write), lambda: next_start(p, write), lambda: startpage(both, write)] + ([qutebrowser] if changed else [])
+def apply(p, both, write, changed, own=()):
+    parts = [lambda: own_icons(p, "icons" in own, write), lambda: own_cursor(both["dark"], "cursor" in own, write), lambda: gtk(p, both, write), lambda: qt(p, write), lambda: kde(p, write), lambda: luciole(p, write), lambda: next_start(p, write), lambda: startpage(both, write)] + ([qutebrowser] if changed else [])
     for part in parts:
         try:
             part()

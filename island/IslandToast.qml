@@ -1,4 +1,5 @@
 import QtQuick
+import qs.components
 import qs.core
 
 // A fresh notification, shown in the island for a few seconds
@@ -12,11 +13,13 @@ Item {
     visible: opacity > 0.01
     Behavior on opacity { NumberAnimation { duration: Theme.ms(150); easing.type: Easing.OutCubic } }
 
-    Item {
-        x: 18; y: 15; width: 38; height: 38
-        Rectangle { anchors.fill: parent; radius: 11; color: it.bar.alphaColor(it.bar.accentColor, 0.22) }
-        Image { id: icon; anchors.fill: parent; anchors.margins: 6; source: it.bar.notifIcon.length > 2 ? it.bar.notifIcon : ""; sourceSize: Qt.size(52, 52); fillMode: Image.PreserveAspectFit; asynchronous: true; visible: status === Image.Ready }
-        Text { anchors.centerIn: parent; visible: !icon.visible; text: it.bar.notifIcon.length === 2 ? it.bar.notifIcon : "󰂚"; font.family: Theme.fontMono; font.pixelSize: Theme.fsIconL; color: it.bar.accentColor }
+    AppIcon {
+        x: 16; y: 14; width: 40
+        tile: true
+        accent: it.bar.accentColor
+        name: it.bar.notifApp
+        source: it.bar.notifIcon.length > 2 ? it.bar.notifIcon : ""
+        glyph: it.bar.notifIcon.length === 2 ? it.bar.notifIcon : "󰂚"
     }
     Column {
         x: 66; y: 12

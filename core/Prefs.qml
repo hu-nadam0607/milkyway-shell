@@ -12,7 +12,7 @@ Singleton {
         screen: { mainScreen: "" },
         night: { nightK: 4500, nightAuto: false, nightFrom: 1260, nightTo: 420 },
         idle: { idleOn: false, idleDim: 5, idleLock: 10, idleOff: 15, idleMedia: true, idleFull: true },
-        style: { scheme: "auto", fontStep: 0 },
+        style: { scheme: "auto", fontStep: 0, ownIcons: true, ownCursor: true },
         glass: { shadow: 100 },
         motion: { tempo: 100, bounce: 100, spinPace: 1, wsPulse: true, wpLive: true, wpMs: 1500 },
         bar: { barWs: true, barMedia: true, barBt: true, barWifi: true, barVolume: true, trayCollapse: true, capLeft: true, capMedia: true, capTray: true, capSystem: true },
@@ -46,6 +46,8 @@ Singleton {
             property string mainScreen: ""      // name of the screen with the panels; empty: the first
             property int shadow: 100
             property int fontStep: 0
+            property bool ownIcons: true        // programs as planets, folders with an orbit
+            property bool ownCursor: true
             property bool capLeft: true
             property bool capMedia: true
             property bool capTray: true

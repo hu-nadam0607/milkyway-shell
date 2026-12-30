@@ -1,5 +1,5 @@
 import QtQuick
-import Quickshell
+import qs.components
 import qs.core
 
 // An app, or one of the > commands
@@ -21,8 +21,8 @@ Rectangle {
         spacing: 10
 
         Item {
-            width: 22
-            height: 22
+            width: 30
+            height: 30
             anchors.verticalCenter: parent.verticalCenter
 
             Text {
@@ -34,29 +34,17 @@ Rectangle {
                 visible: Boolean(row.item?.isCommand)
             }
 
-            Image {
-                id: appIcon
+            AppIcon {
                 anchors.fill: parent
-                source: (!row.item?.isCommand && row.item?.icon) ? Quickshell.iconPath(row.item?.icon, true) : ""
-                sourceSize: Qt.size(22, 22)
-                asynchronous: true
-                cache: true
-                fillMode: Image.PreserveAspectFit
-                visible: !row.item?.isCommand && status === Image.Ready
-            }
-
-            Text {
-                anchors.centerIn: parent
-                text: "󰀻"
-                font.family: Theme.fontMono
-                color: Theme.textMuted
-                font.pixelSize: Theme.fsIcon
-                visible: !row.item?.isCommand && (appIcon.status === Image.Null || appIcon.status === Image.Error)
+                visible: !row.item?.isCommand
+                accent: row.launcher.accent
+                name: row.item?.icon || ""
+                source: visible ? AppIcons.of(row.item?.icon || "") : ""
             }
         }
 
         Column {
-            width: parent.width - 42
+            width: parent.width - 50
             anchors.verticalCenter: parent.verticalCenter
             spacing: 1
 

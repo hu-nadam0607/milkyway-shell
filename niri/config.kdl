@@ -2,6 +2,8 @@
 // check changes with "niri validate", Niri picks them up on save.
 
 include "modules/general.kdl"
+// Written by the shell: its own mouse cursor
+include optional=true "modules/cursor.kdl"
 include "modules/input.kdl"
 include "modules/outputs.kdl"
 include "modules/layout.kdl"

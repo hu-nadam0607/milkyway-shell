@@ -99,6 +99,8 @@ NICE = [
     ("darkly-bin", plugin("styles", "arkly"), True, "Qt-programok színei", "colours of Qt programs"),
     ("mpvpaper", "mpvpaper", True, "mozgó háttérképek", "live wallpapers"),
     ("sawari-git", "sawari", True, "hangsávok", "visualiser"),
+    ("papirus-icon-theme", lambda: os.path.isdir("/usr/share/icons/Papirus"), False, "a programok ikonjai", "pictures of the programs"),
+    ("python-cairo", module("cairo"), False, "saját egérkurzor", "mouse cursor of its own"),
 ]
 
 
@@ -491,6 +493,15 @@ def remove():
     for key, value in j.get("gsettings", {}).items():
         if value:
             subprocess.run(["gsettings", "set", INTERFACE, key, value], check=False)
+    # Our icons and cursor are only named in the settings of the desktop
+    for key, other in (("icon-theme", "Adwaita"), ("cursor-theme", "default")):
+        if re.fullmatch(r"'milkyway(-cursor)?-[ab]'", out("gsettings", "get", INTERFACE, key).strip()):
+            try:
+                with open(os.path.join(HOME, ".local/state/milkyway-shell/look-before.json"), encoding="utf-8") as f:
+                    other = json.load(f).get(key) or other
+            except (OSError, ValueError):
+                pass
+            subprocess.run(["gsettings", "set", INTERFACE, key, other], check=False)
     shutil.rmtree(SETUP)
     say(f"\nKész. Amit a shell használt, ide került: {short(aside)}", f"\nDone. What the shell was using is now in {short(aside)}")
     say(f"  Megmaradt: a shell mappája ({short(ROOT)}), a beállításai (~/.config/milkyway-shell) és a gyorsítótárai (~/.cache/milkyway*). Ezeket kézzel törölheted.",

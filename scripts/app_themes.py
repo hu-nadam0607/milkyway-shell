@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Hands the shell's colours to other programs: Ghostty, Neovim, Yazi, and whatever is made with GTK or Qt.
 
-    app_themes.py light|dark '#accent' '#accent2'
+    app_themes.py light|dark '#accent' '#accent2' [icons] [cursor]
 
 Neovim watches the palette file by itself; a running Ghostty and Yazi are told to read their themes again.
 The prompt (themes/starship.toml) uses the colours of the terminal, so it needs nothing.
+With "icons" and "cursor" the shell's own icon theme and mouse cursor are drawn in these colours too.
 Nothing is written, and nobody is disturbed, when the colours are what they were.
 """
 import colorsys
@@ -202,7 +203,7 @@ def main():
     ghostty(p)
     yazi(p)
     both = {n: palette(n == "light", sys.argv[2].upper(), sys.argv[3].upper()) for n in ("light", "dark")}
-    toolkits.apply(p, both, write, changed)
+    toolkits.apply(p, both, write, changed, sys.argv[4:])
 
 
 if __name__ == "__main__":
