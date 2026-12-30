@@ -1,9 +1,10 @@
 import QtQuick
 import Quickshell
 import Quickshell.Widgets
+import qs.components
 import qs.core
 
-// Clock, date, portrait and password
+// Clock, date, portrait, password and the lock lights
 Column {
     id: lc
     property var view
@@ -28,28 +29,43 @@ Column {
         style: Text.Raised; styleColor: Theme.c("#66000000")
     }
 
-    Item { width: 1; height: 30 }
+    Item { width: 1; height: 12 }
 
-    ClippingRectangle {
-        id: avatar
-        property var candidates: ["file://" + Quickshell.env("HOME") + "/.face", "file:///var/lib/AccountsService/icons/" + lc.view.user]
-        property int idx: 0
+    // The portrait as the sun of the dashboard's clock: seconds, minutes and hours go around it
+    Item {
         anchors.horizontalCenter: parent.horizontalCenter
-        width: 136; height: 136; radius: 68
-        color: lc.view.tint(lc.view.accent, 0.35)
-        border.width: 3
-        border.color: lc.view.accent
-        Text { font.family: Theme.fontText; anchors.centerIn: parent; text: lc.view.user.charAt(0).toUpperCase(); color: Theme.c("#FFFFFF"); font.pixelSize: 56; font.weight: Font.Bold }
-        Image {
-            anchors.fill: parent
-            source: avatar.idx < avatar.candidates.length ? avatar.candidates[avatar.idx] : ""
-            sourceSize: Qt.size(272, 272)
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-            onStatusChanged: if (status === Image.Error) avatar.idx++
+        width: 232; height: 232
+        OrbitGauge {
+            width: parent.width
+            tail: 0.8
+            p1: lc.view.hands[0]
+            p2: lc.view.hands[1]
+            p3: lc.view.hands[2]
+            spin: lc.view.t * 0.12
+            c1: lc.view.accent
+            c2: lc.view.accent2
+        }
+        ClippingRectangle {
+            id: avatar
+            property var candidates: ["file://" + Quickshell.env("HOME") + "/.face", "file:///var/lib/AccountsService/icons/" + lc.view.user]
+            property int idx: 0
+            anchors.centerIn: parent
+            width: 120; height: 120; radius: 60
+            color: lc.view.tint(lc.view.accent, 0.35)
+            border.width: 1
+            border.color: lc.view.tint(lc.view.accent, 0.75)
+            Text { font.family: Theme.fontText; anchors.centerIn: parent; text: lc.view.user.charAt(0).toUpperCase(); color: Theme.c("#FFFFFF"); font.pixelSize: 50; font.weight: Font.Bold }
+            Image {
+                anchors.fill: parent
+                source: avatar.idx < avatar.candidates.length ? avatar.candidates[avatar.idx] : ""
+                sourceSize: Qt.size(240, 240)
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                onStatusChanged: if (status === Image.Error) avatar.idx++
+            }
         }
     }
-    Item { width: 1; height: 12 }
+    Item { width: 1; height: 2 }
     Text {
         font.family: Theme.fontText
         anchors.horizontalCenter: parent.horizontalCenter
@@ -57,15 +73,9 @@ Column {
         color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsDisplay; font.weight: Font.DemiBold
         style: Text.Raised; styleColor: Theme.c("#66000000")
     }
-    Item { width: 1; height: 18 }
+    Item { width: 1; height: 12 }
 
     LockPassword { id: password; view: lc.view; anchors.horizontalCenter: parent.horizontalCenter; anchors.horizontalCenterOffset: shake }
-    Text {
-        font.family: Theme.fontText
-        anchors.horizontalCenter: parent.horizontalCenter
-        topPadding: 10
-        height: 32
-        text: lc.view.auth.message
-        color: Theme.c("#FF8C98"); font.pixelSize: Theme.fsText; font.weight: Font.Medium
-    }
+    Item { width: 1; height: 10 }
+    LockLights { view: lc.view; anchors.horizontalCenter: parent.horizontalCenter }
 }

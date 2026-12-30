@@ -11,8 +11,7 @@ layout(std140, binding = 0) uniform buf {
     float now;      // time of day 0..1, 0 = midnight, negative = unknown
     float rise;
     float down;
-    float night;
-    float spare;
+    float dark;     // 1 at night
     vec4 w1;        // clouds, rain, snow, fog
     vec4 w2;        // wind, thunder, clear sky, drizzle
     vec4 sky;       // colour of the air
@@ -95,7 +94,7 @@ void main() {
         float z = sqrt(max(0.0, 1.0 - rq * rq));
         vec2 uv = vec2(atan(q.x, z + 0.05), asin(clamp(q.y, -1.0, 1.0)));       // bends the weather around the globe
         float lamp = clamp(0.55 * dot(q, light) + 0.75 * z, 0.0, 1.0);          // lit side
-        float shade = mix(0.42 + 0.58 * lamp, 0.34 + 0.34 * lamp, night);
+        float shade = mix(0.42 + 0.58 * lamp, 0.34 + 0.34 * lamp, dark);
         vec3 c = sky.rgb * (0.62 + 0.38 * fbm(uv * 1.7 + 3.0));
         c = mix(c, c2.rgb, 0.10 + 0.12 * (1.0 - z));
 
@@ -104,10 +103,10 @@ void main() {
         // Clear sky: sunshine from the lit side, stars at night
         vec3 warm = vec3(1.0, 0.76, 0.36);
         float beam = 0.75 + 0.25 * sin(atan(q.y - light.y, q.x - light.x) * 14.0 + t * 0.35);
-        c += warm * w2.z * (1.0 - night) * beam * 0.85 * exp(-dot(q - light * 0.95, q - light * 0.95) * 1.5);
+        c += warm * w2.z * (1.0 - dark) * beam * 0.85 * exp(-dot(q - light * 0.95, q - light * 0.95) * 1.5);
         vec2 sg = p / 11.0, sc = floor(sg);
         float star = step(0.50, hash(sc + 2.0)) * smoothstep(0.15, 0.04, length(fract(sg) - 0.5 - 0.6 * (vec2(hash(sc), hash(sc + 5.0)) - 0.5)));
-        starlight = star * w2.z * night * (0.65 + 0.35 * sin(t * 1.8 + hash(sc) * 40.0));
+        starlight = star * w2.z * dark * (0.65 + 0.35 * sin(t * 1.8 + hash(sc) * 40.0));
 
         // Clouds drift around the globe, stretched out by wind
         float haste = 0.07 + 0.38 * w2.x;
@@ -116,11 +115,11 @@ void main() {
         vec3 cloud = mix(mix(vec3(0.90, 0.93, 0.98), sky.rgb, 0.30), vec3(0.30, 0.31, 0.44), max(0.65 * w2.y, 0.40 * w1.y));
         c = mix(c, cloud * (0.80 + 0.35 * n), cl * 0.80);
         c = c * shade + starlight * (1.0 - cl);
-        c += vec3(0.80, 0.87, 1.0) * w2.z * night * 0.55 * smoothstep(0.80, 1.05, length(q + light * 0.22));     // moonlit edge
+        c += vec3(0.80, 0.87, 1.0) * w2.z * dark * 0.55 * smoothstep(0.80, 1.05, length(q + light * 0.22));     // moonlit edge
 
         // Fog in slow bands
         float band = fbm(vec2(uv.x * 0.9 + t * 0.06, uv.y * 4.5 - t * 0.03));
-        c = mix(c, vec3(0.80, 0.84, 0.90) * mix(1.0, 0.55, night), w1.w * smoothstep(0.25, 0.75, band) * 0.62);
+        c = mix(c, vec3(0.80, 0.84, 0.90) * mix(1.0, 0.55, dark), w1.w * smoothstep(0.25, 0.75, band) * 0.62);
 
         // Thunder: a flash now and then, its bolt a new shape each time
         if (w2.y > 0.0) {

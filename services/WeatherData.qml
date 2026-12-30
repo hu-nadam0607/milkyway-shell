@@ -42,6 +42,13 @@ Scope {
     function dayPart() { return ((Date.now() / 1000 + utcOffset) % 86400) / 86400; }
     function partOf(iso) { const m = /T(\d+):(\d+)/.exec(iso || ""); return m ? (Number(m[1]) * 60 + Number(m[2])) / 1440 : -1; }
 
+    function clock(part) { const m = Math.round(part * 1440); return Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0"); }
+
+    // Temperatures of the five days share one scale, 0..1
+    readonly property real coldest: Math.min(...days.map(d => d.lo))
+    readonly property real warmest: Math.max(...days.map(d => d.hi))
+    function at(v) { return warmest > coldest ? (v - coldest) / (warmest - coldest) : 0.5; }
+
     function label(code) {
         var m = { 0: Tr.t("Derült"), 1: Tr.t("Többnyire derült"), 2: Tr.t("Közepesen felhős"), 3: Tr.t("Borult"), 45: Tr.t("Köd"), 48: Tr.t("Zúzmarás köd"),
             51: Tr.t("Gyenge szitálás"), 53: Tr.t("Szitálás"), 55: Tr.t("Erős szitálás"), 56: Tr.t("Ónos szitálás"), 57: Tr.t("Erős ónos szitálás"),

@@ -37,11 +37,14 @@ Rectangle {
     }
     Text {
         font.family: Theme.fontText
-        anchors.left: pw.left
+        readonly property string trouble: pwBox.view.auth.message        // stands in the emptied field until the next key
+        anchors.left: pw.left; anchors.right: pw.right
         anchors.verticalCenter: parent.verticalCenter
         visible: pw.text === ""
-        text: pwBox.view.auth.busy ? Tr.t("Ellenőrzés…") : Tr.t("Jelszó")
-        color: Theme.c("#8FA2B8"); font.pixelSize: Theme.fsText
+        text: pwBox.view.auth.busy ? Tr.t("Ellenőrzés…") : (trouble || Tr.t("Jelszó"))
+        color: trouble !== "" ? Theme.c("#FF8C98") : Theme.c("#8FA2B8")
+        font.pixelSize: Theme.fsText; font.weight: trouble !== "" ? Font.Medium : Font.Normal
+        fontSizeMode: Text.HorizontalFit; minimumPixelSize: 10; elide: Text.ElideRight
     }
     Rectangle {
         id: goBtn

@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Widgets
 import qs.components
 import qs.core
 
@@ -26,8 +25,8 @@ Item {
     readonly property string user: Quickshell.env("USER") || ""
     LockData { id: info }
 
-    readonly property real pad: 22
-    readonly property real gap: 14
+    readonly property real pad: 12
+    readonly property real gap: 12
     readonly property real sideW: Math.min(390, width * 0.29)
     readonly property real midW: Math.min(410, width * 0.31)
 
@@ -70,93 +69,101 @@ Item {
     NumberAnimation { id: introAnim; target: view; property: "intro"; from: 0; to: 1; duration: 1750; onFinished: view.introDone = true }
     MouseArea { anchors.fill: parent; onClicked: center.focusInput() }
 
-    // Glow around the box
-    Rectangle {
-        anchors.fill: box
-        anchors.margins: -3
-        radius: box.radius + 3
-        color: "transparent"
-        border.width: 6
-        border.color: view.tint(view.accent, 0.22)
-        scale: box.scale
-        opacity: box.opacity
+    // Everything below moves by this one clock, some 25 times a second
+    property real t: 40
+    property var hands: [0, 0, 0]
+    Timer {
+        interval: 40; repeat: true; triggeredOnStart: true; running: view.introDone && !view.leaving || view.intro === 0
+        onTriggered: {
+            const d = new Date(), s = d.getSeconds() + d.getMilliseconds() / 1000, m = d.getMinutes() + s / 60;
+            view.hands = [s / 60, m / 60, (d.getHours() % 12 + m / 60) / 12];
+            view.t = (view.t + 0.04) % 7200;
+        }
     }
-    ClippingRectangle {
+
+    Item {
         id: box
         width: 2 * view.sideW + view.midW + 2 * view.gap + 2 * view.pad
         height: center.implicitHeight + 2 * view.pad
         x: Math.round((view.width - width) / 2)
         y: Math.round((view.height - height) / 2)
-        radius: 28
-        color: "transparent"
-        border.width: 2
-        border.color: view.accent
         // Rises out of the shock wave, collapses into the centre on unlock
         scale: view.leaving ? Math.max(0.001, 1 - Math.pow(Math.min(1, view.outro * 1.25), 2.4)) : 0.72 + 0.28 * view.enter
         rotation: view.leaving ? 10 * Math.pow(view.outro, 3) : 0
         opacity: Math.max(0, Math.min(1, view.leaving ? (1 - view.outro) * 3 : view.enter * 1.4))
         readonly property real away: 1 - Math.min(1.1, enterM.value)
 
-        GlassBackdrop {
+        // Glass, rim, glow and shadow are the same as on the panels of the shell
+        MorphSurface {
             anchors.fill: parent
+            anchors.margins: -reach
+            box: Qt.rect(reach, reach, parent.width, parent.height)
+            corner: 22
+            amount: 1
+            sx: parent.x - reach; sy: parent.y - reach
             pics: glass
-            sx: box.x; sy: box.y
             screenW: view.width; screenH: view.height
-            tinted: true
+            c1: view.accent
+            c2: view.accent2
         }
 
-        Column {
-            x: view.pad; y: view.pad
-            width: view.sideW; height: center.implicitHeight
-            spacing: 8
-            transform: Translate { x: -90 * box.away }
-            LockWeather { width: parent.width; height: parent.height - media.height - parent.spacing; view: view.self }
-            LockMedia { id: media; width: parent.width; view: view.self }
-        }
-        LockCenter {
-            id: center
-            x: view.pad + view.sideW + view.gap; y: view.pad
-            width: view.midW
-            view: view.self
-            transform: Translate { y: 46 * box.away }
-        }
-        Column {
-            x: center.x + view.midW + view.gap; y: view.pad
-            width: view.sideW; height: center.implicitHeight
-            spacing: 8
-            transform: Translate { x: 90 * box.away }
+        Item {
+            anchors.fill: parent
+            clip: view.leaving || Math.abs(box.away) > 0.001        // the cards slide in from outside; at rest nothing sticks out
 
-            LockDevice {
-                readonly property var net: info.net
-                view: view.self
-                visible: net.known
-                color: net.online ? Theme.c("#12FFFFFF") : Theme.c("#38FF4D5E")
-                border.color: net.online ? Theme.c("#1AFFFFFF") : Theme.c("#FF6B7A")
-                glyph: net.wifi ? Theme.wifiIcon(net.signal) : (net.wired ? "\u{F0200}" : "\u{F092E}")
-                glyphColor: net.online ? view.accent : Theme.c("#FF8C98")
-                title: net.title
-                detail: net.detail
+            Column {
+                x: view.pad; y: view.pad
+                width: view.sideW; height: center.implicitHeight
+                spacing: 8
+                transform: Translate { x: -90 * box.away }
+                LockWeather { width: parent.width; height: parent.height - media.height - parent.spacing; view: view.self }
+                LockMedia { id: media; width: parent.width; view: view.self }
             }
-            Repeater {
-                model: info.btList.slice(0, 3)
+            LockCenter {
+                id: center
+                x: view.pad + view.sideW + view.gap; y: view.pad
+                width: view.midW
+                view: view.self
+                transform: Translate { y: 46 * box.away }
+            }
+            Column {
+                x: center.x + view.midW + view.gap; y: view.pad
+                width: view.sideW; height: center.implicitHeight
+                spacing: 8
+                transform: Translate { x: 90 * box.away }
+
                 LockDevice {
-                    required property var modelData
-                    view: center.view
-                    glyph: info.btIcon(modelData.icon)
-                    title: modelData.name
-                    detail: Tr.t("Bluetooth • csatlakozva") + (modelData.pct < 0 ? Tr.t(" • töltöttség nem elérhető") : "")
-                    battery: modelData.pct
+                    readonly property var net: info.net
+                    view: view.self
+                    visible: net.known
+                    color: net.online ? Theme.c("#12FFFFFF") : Theme.c("#38FF4D5E")
+                    border.color: net.online ? Theme.c("#1AFFFFFF") : Theme.c("#FF6B7A")
+                    glyph: net.wifi ? Theme.wifiIcon(net.signal) : (net.wired ? "\u{F0200}" : "\u{F092E}")
+                    glyphColor: net.online ? view.accent : Theme.c("#FF8C98")
+                    title: net.title
+                    detail: net.detail
                 }
+                Repeater {
+                    model: info.btList.slice(0, 3)
+                    LockDevice {
+                        required property var modelData
+                        view: center.view
+                        glyph: info.btIcon(modelData.icon)
+                        title: modelData.name
+                        detail: Tr.t("Bluetooth • csatlakozva") + (modelData.pct < 0 ? Tr.t(" • töltöttség nem elérhető") : "")
+                        battery: modelData.pct
+                    }
+                }
+                LockDevice {
+                    view: view.self
+                    visible: info.btList.length === 0
+                    glyph: info.btOn ? "\u{F00AF}" : "\u{F00B2}"
+                    glyphColor: Theme.c("#8FA2B8")
+                    title: "Bluetooth"
+                    detail: info.btOn ? Tr.t("Nincs csatlakoztatott eszköz") : Tr.t("Kikapcsolva")
+                }
+                LockNotifs { width: parent.width; height: parent.height - y; view: view.self }
             }
-            LockDevice {
-                view: view.self
-                visible: info.btList.length === 0
-                glyph: info.btOn ? "\u{F00AF}" : "\u{F00B2}"
-                glyphColor: Theme.c("#8FA2B8")
-                title: "Bluetooth"
-                detail: info.btOn ? Tr.t("Nincs csatlakoztatott eszköz") : Tr.t("Kikapcsolva")
-            }
-            LockNotifs { width: parent.width; height: parent.height - y; view: view.self }
         }
     }
     readonly property var self: view

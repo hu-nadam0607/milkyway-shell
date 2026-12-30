@@ -1,29 +1,45 @@
 import QtQuick
-import Quickshell.Widgets
 import qs.core
 
 // What is playing, with controls that work while locked
 LockCard {
     id: lm
     property var view
-    height: 120
+    height: 140
     Row {
         anchors.fill: parent
-        anchors.margins: 14
+        anchors.margins: 8
         spacing: 16
-        ClippingRectangle {
-            width: 92; height: 92; radius: 14
-            color: lm.view.tint(lm.view.accent, 0.22)
-            Text { anchors.centerIn: parent; text: "󰎆"; font.family: Theme.fontMono; font.pixelSize: 36; color: lm.view.accent }
+        // The media tab's planetary system: round cover, playback as its orbit
+        Item {
+            width: 124; height: 124
             Image {
-                anchors.fill: parent
+                id: art
+                width: 1; height: 1; opacity: 0       // texture source only
                 source: lm.view.player ? lm.view.player.trackArtUrl : ""
+                sourceSize: Qt.size(160, 160)
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
             }
+            ShaderEffect {
+                anchors.fill: parent
+                property var art: art
+                readonly property var pl: lm.view.player
+                property real progress: pl && pl.lengthSupported && pl.length > 0 ? (lm.view.now, Math.max(0, Math.min(1, pl.position / pl.length))) : 0
+                property real spin: pl && pl.isPlaying ? lm.view.t * 0.16 : 0
+                property real hasArt: art.status === Image.Ready ? 1 : 0
+                property vector4d lo: Qt.vector4d(0, 0, 0, 0)
+                property vector4d hi: Qt.vector4d(0, 0, 0, 0)
+                property color c1: lm.view.accent
+                property color c2: lm.view.accent2
+                property size area: Qt.size(width, height)
+                property color ink: Theme.ink
+                property color core: Theme.light ? "#DCE6F4" : Qt.rgba(0.03, 0.04, 0.08, 1)
+                fragmentShader: Qt.resolvedUrl("../shaders/orbit.frag.qsb")
+            }
         }
         Column {
-            width: parent.width - 108
+            width: parent.width - 140
             anchors.verticalCenter: parent.verticalCenter
             spacing: 3
             Text {

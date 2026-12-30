@@ -34,7 +34,7 @@ LockCard {
                 required property var modelData
                 width: ListView.view.width
                 height: nCol.implicitHeight + 22
-                radius: 13
+                radius: 10
                 color: Theme.c("#12FFFFFF")
                 border.width: 1
                 border.color: Theme.c("#1AFFFFFF")

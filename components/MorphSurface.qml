@@ -18,6 +18,9 @@ Item {
     property real edgeTop: -4000
     property real edgeRight: 8000
     property real edgeBottom: 8000
+    property var pics: Theme          // blurred pictures of the screen it is on
+    property real screenW: bar ? bar.scrW : 2560
+    property real screenH: bar ? bar.scrH : 1080
     property color c1: bar ? bar.accentColor : Theme.accent
     property color c2: bar ? bar.accent2Color : Theme.accent
 
@@ -28,8 +31,9 @@ Item {
             anchors.fill: parent
             sx: surf.sx
             sy: surf.sy
-            screenW: surf.bar ? surf.bar.scrW : 2560
-            screenH: surf.bar ? surf.bar.scrH : 1080
+            pics: surf.pics
+            screenW: surf.screenW
+            screenH: surf.screenH
         }
         Rectangle { anchors.fill: parent; color: surf.bar ? surf.bar.frameColor : Theme.glassColor }
     }
