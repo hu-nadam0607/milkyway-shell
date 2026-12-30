@@ -69,7 +69,9 @@ def real_names():
 def types_of(kind, app):
     more, names = SORTS.get(kind), real_names()
     declared = [m for m in (app.get_supported_types() or []) if more and re.fullmatch(more, m)]
-    return list(dict.fromkeys(names.get(m, m) for m in KINDS[kind] + declared))
+    found = dict.fromkeys(names.get(m, m) for m in KINDS[kind] + declared)
+    # audio/3gpp is really video/3gpp: the music player must not take that from the video player
+    return [m for m in found if not any(re.fullmatch(p, m) for k, p in SORTS.items() if k != kind)]
 
 
 def is_default(app, mime):
