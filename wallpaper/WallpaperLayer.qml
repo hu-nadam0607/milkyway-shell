@@ -33,6 +33,7 @@ Scope {
         wl.lastRequest = Date.now();
         wl.nextOrigin = Qt.point(ox, oy);
         wl.target = path;
+        if (wl.current === "") wl.fresh = true;
         if (!wl.busy) wl.prepare();
     }
     // Changes from outside (last_wallpaper or style.json); ignores the echo of our own
@@ -68,6 +69,7 @@ Scope {
         if (wl.current === "" && !wl.rescued) { wl.rescued = true; wl.random(1280, 540); }
     }
     property bool rescued: false
+    property bool fresh: false           // the first one was chosen here instead of remembered, so nobody knows of it yet
 
     Process {
         id: randomProc
@@ -83,7 +85,7 @@ Scope {
                 wl.resizing = false;
                 if (same) { wl.done(); return; }
                 if (wl.current === "") {
-                    if (wl.rescued) { wl.lastRequest = Date.now(); Quickshell.execDetached(["sh", "-c", "printf '%s' \"$1\" > \"$2\"; exec python3 \"$3\" sync \"$1\"", "_", wl.job.path, wl.stateFile, Quickshell.shellPath("scripts/style.py")]); }
+                    if (wl.fresh) { wl.fresh = false; wl.lastRequest = Date.now(); wl.accentsChanged(wl.rgb(wl.job.c1), wl.rgb(wl.job.c2)); Quickshell.execDetached(["sh", "-c", "printf '%s' \"$1\" > \"$2\"; exec python3 \"$3\" sync \"$1\"", "_", wl.job.path, wl.stateFile, Quickshell.shellPath("scripts/style.py")]); }
                     Prefs.o.wpLight = wl.job.light === true;
                     Theme.wpSetFront(wl.job.full); wl.current = wl.job.path; wl.settle(); wl.done(); return; }
                 Theme.wpSetBack(wl.job.full);

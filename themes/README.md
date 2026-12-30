@@ -3,6 +3,8 @@
 All of them follow the shell while running: light or dark, and the colour of the wallpaper.
 `scripts/app_themes.py` works out the colours; the shell runs it when its own change.
 
+`install.sh` offers to set these up. By hand it goes like this:
+
 - **LazyVim:** copy `nvim/lazyvim.lua` to `~/.config/nvim/lua/plugins/milkyway.lua`.
 - **Yazi:** put this in `~/.config/yazi/theme.toml` (the flavor is generated from `yazi/flavor.toml`, by turns as `milkyway-a` and `milkyway-b`):
 

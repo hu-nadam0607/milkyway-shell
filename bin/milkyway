@@ -1,7 +1,9 @@
 #!/bin/sh
 # Starts milkyway-shell and talks to it. Link it into ~/.local/bin; the shell is found through the link.
 #   milkyway start        run the shell (Niri does this at login)
+#   milkyway restart      stop it and start it again
 #   milkyway lock         lock the screen
+#   milkyway update       fetch the new version; "check" lists missing packages, "remove" undoes the installation
 #   milkyway <function>   anything the shell offers, e.g. toggleLauncher; "milkyway list" shows them all
 DIR=$(dirname "$(dirname "$(readlink -f "$0")")")
 case ${1:-} in
@@ -13,8 +15,14 @@ start)
     export MALLOC_CONF=thp:never,narenas:4,dirty_decay_ms:2000,muzzy_decay_ms:2000
     exec quickshell -p "$DIR/shell.qml"
     ;;
+restart)
+    quickshell kill -p "$DIR/shell.qml" 2>/dev/null
+    sleep 1
+    exec niri msg action spawn -- "$DIR/bin/milkyway" start
+    ;;
+update | check | remove) exec python3 "$DIR/scripts/setup.py" "$@" ;;
 lock) exec "$DIR/lock.sh" ;;
 list) exec quickshell ipc -p "$DIR/shell.qml" show ;;
-"" | -h | --help) sed -n '2,5s/^# \{0,1\}//p' "$0" ;;
+"" | -h | --help) sed -n '2,7s/^# \{0,1\}//p' "$0" ;;
 *) exec quickshell ipc -p "$DIR/shell.qml" call milkyway "$@" ;;
 esac

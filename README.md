@@ -16,19 +16,37 @@ It speaks Hungarian and English. Private and unfinished: so far used on one Arch
 | `services/`, `scripts/` | what works in the background; Python and shell helpers |
 | `themes/` | colours for other programs, see its README |
 | `niri/` | the Niri configuration that goes with the shell |
+| `install.sh`, `scripts/setup.py` | installer, update and removal |
 | `bin/milkyway` | starts the shell and calls its functions |
 | `dev/check.sh` | checks to run before a commit |
 
 Nothing personal is stored here. Settings live in `~/.config/milkyway-shell`, state in `~/.local/state/milkyway-shell`.
 
-## Setting it up by hand
+## Installing
 
-There is no installer yet. **Back up `~/.config/niri` first.**
+For Arch Linux with Niri (made with 26.12). As your own user, not as root:
 
-1. Put this folder at `~/.config/quickshell/milkyway-shell`.
-2. `ln -s ~/.config/quickshell/milkyway-shell/bin/milkyway ~/.local/bin/milkyway`
-3. Copy `niri/` to `~/.config/niri`. Set the keyboard layout in `modules/input.kdl` and your programs in `modules/binds/apps.kdl`.
-4. Log in to Niri again, or run `milkyway start`.
+```sh
+git clone https://github.com/hu-nadam0607/milkyway-shell ~/.config/quickshell/milkyway-shell
+~/.config/quickshell/milkyway-shell/install.sh --dry-run     # shows what would happen
+~/.config/quickshell/milkyway-shell/install.sh
+```
+
+Then log out and choose Niri. The installer works in your home folder only. It never installs packages: if something is missing it says which,
+with the `pacman` command, and stops. Before anything changes it lists what it is going to do and asks.
+
+- Your `~/.config/niri` is put aside and replaced. Screen, keyboard and mouse settings are carried over; shortcuts and window rules aren't.
+- Shortcuts for programs you don't have are pointed at ones you do have (terminal, browser, file manager) or left out.
+- After another question GTK, Qt and terminal programs take the colours of the shell. What that means is in `themes/README.md`.
+
+| Command | What |
+|---|---|
+| `milkyway update` | fetches the new version and merges it with your changes in `~/.config/niri`; where both changed the same lines yours stay |
+| `milkyway restart` | starts the shell again |
+| `milkyway check` | lists missing packages |
+| `milkyway remove` | puts everything back the way it was before installing |
+
+What was replaced is kept in `~/.local/state/milkyway-shell/setup/originals`.
 
 Worth knowing:
 
@@ -44,6 +62,6 @@ Worth knowing:
   `~/.config/xdg-desktop-portal` overrides it, so check that it doesn't name another desktop.
 - The shell answers polkit's password requests itself. If another agent is already running, that one stays in charge.
 
-Needs `niri`, `quickshell` 0.3, `python`, `python-pillow`, `networkmanager`, `bluez-utils`, `pipewire` with `wireplumber`, `awww`, `polkit`, `xdg-desktop-portal-gnome`, `grim`, `slurp`,
-`wl-clipboard`, `cliphist`, `inter-font` and JetBrainsMono Nerd Font. Optional: `mpvpaper` (live wallpapers), `sawari` (visualiser),
+Needs `niri`, `quickshell` 0.3, `python`, `python-pillow`, `python-gobject`, `networkmanager`, `bluez-utils`, `pipewire` with `wireplumber` and `libpulse`, `awww`, `polkit`,
+`xdg-desktop-portal-gnome`, `grim`, `slurp`, `wl-clipboard`, `cliphist`, `ffmpeg`, `libnotify`, `curl`, `playerctl`, `inter-font` and JetBrainsMono Nerd Font. Optional: `mpvpaper` (live wallpapers), `sawari` (visualiser),
 `hyprlock` (stand-in should the lock screen fail), `fastfetch`, and what `themes/README.md` lists.
