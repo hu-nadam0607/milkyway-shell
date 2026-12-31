@@ -3,6 +3,7 @@
 #   milkyway start        run the shell (Niri does this at login)
 #   milkyway restart      stop it and start it again
 #   milkyway lock         lock the screen
+#   milkyway greeter      show our login screen in a window, to try it; "on" makes it the real one, "off" undoes that
 #   milkyway open web     the default program for web, files, mail, text, image, video, audio or pdf
 #   milkyway update       fetch the new version; "check" lists missing packages, "remove" undoes the installation
 #   milkyway report       writes down what helps to find a bug, without anything personal; it is sent nowhere
@@ -33,7 +34,19 @@ update | check | remove) exec python3 "$DIR/scripts/setup.py" "$@" ;;
 report) exec python3 "$DIR/scripts/report.py" ;;
 open) exec python3 "$DIR/scripts/programs.py" open "$2" ;;
 lock) exec "$DIR/lock.sh" ;;
+greeter)
+    case ${2:-} in
+    on | off) exec sudo "$DIR/scripts/greeter-setup.sh" "$2" ;;
+    esac
+    # The folder it reads from is made for the trial only, in memory
+    MILKYWAY_GREETER=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/milkyway-greeter-XXXXXX") || exit 1
+    export MILKYWAY_GREETER MILKYWAY_TRIAL=1
+    trap 'rm -rf "${MILKYWAY_GREETER:?}"' EXIT
+    trap 'exit 1' INT TERM HUP
+    python3 "$DIR/scripts/greeter.py" sync
+    XDG_CONFIG_HOME=$MILKYWAY_GREETER/config quickshell -p "$DIR/greeter.qml"
+    ;;
 list) exec quickshell ipc -p "$DIR/shell.qml" show ;;
-"" | -h | --help) sed -n '2,9s/^# \{0,1\}//p' "$0" ;;
+"" | -h | --help) sed -n '2,10s/^# \{0,1\}//p' "$0" ;;
 *) exec quickshell ipc -p "$DIR/shell.qml" call milkyway "$@" ;;
 esac

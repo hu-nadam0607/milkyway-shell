@@ -57,7 +57,7 @@ Column {
         }
         ClippingRectangle {
             id: avatar
-            property var candidates: ["file://" + Quickshell.env("HOME") + "/.face", "file:///var/lib/AccountsService/icons/" + lc.view.user]
+            property var candidates: lc.view.faces ?? ["file://" + Quickshell.env("HOME") + "/.face", "file:///var/lib/AccountsService/icons/" + lc.view.user]
             property int idx: 0
             anchors.centerIn: parent
             width: 120; height: 120; radius: 60

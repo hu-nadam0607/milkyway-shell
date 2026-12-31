@@ -77,9 +77,29 @@ kept from starting until it is removed. `--replace` puts your configuration asid
 |---|---|
 | `milkyway update` | fetches the new version and merges it with your changes in the Niri configuration; where both changed the same lines yours stay |
 | `milkyway restart` | starts the shell again |
+| `milkyway greeter` | shows the login screen in a window, see below |
 | `milkyway check` | lists missing packages |
 | `milkyway report` | writes down what helps to find a bug |
 | `milkyway remove` | takes the shell off again, see below |
+
+## Login screen (optional)
+
+The shell has a login screen of its own, in the look of its lock screen and always with the wallpaper you used last. It is off unless you switch it on,
+and it is the only part of the shell that changes something outside your home folder.
+
+```sh
+milkyway greeter              # try it in a window; nothing is changed
+sudo pacman -S greetd         # it needs this
+milkyway greeter on           # from the next start of the computer
+sudo milkyway-greeter-off     # the earlier login screen comes back at the next start
+```
+
+- Before you switch it on, make sure that you can log in as text (Ctrl+Alt+F3). From there the last command works as well.
+- The earlier login screen (GDM, SDDM...) stays installed. If ours fails to start three times in a row, that one comes up by itself.
+- It logs in one person, the one who switched it on, to any Wayland session. The password opens the GNOME keyring too, where that is used.
+- GNOME's own screen lock needs GDM, so in a GNOME session it probably doesn't work with this.
+- After an update of the shell `milkyway greeter on` renews it; `milkyway update` says when that is due.
+- Tried on one computer so far, with GDM as the earlier one.
 
 ## Removing
 
@@ -189,6 +209,7 @@ Then `milkyway restart`; for the colours of Qt programs log out and in once. `mi
 | Package | What it gives |
 |---|---|
 | `gpu-screen-recorder` | recording the screen |
+| `greetd` | the login screen |
 | `hyprlock` | stand-in should the lock screen fail |
 | `papirus-icon-theme`, `librsvg`, `python-cairo` | pictures of the programs, icons and the mouse cursor of the shell |
 | `adw-gtk-theme` | GTK programs in the colours of the shell |
@@ -218,6 +239,7 @@ opens web pages, files and the like, and any other program works as well. How ea
 | `shell.qml`, `core/`, `components/` | entry point; settings, theme, springs and translation; shared parts |
 | `bar/`, `frame/`, `island/`, `popups/`, `quick/`, `launcher/`, `notifications/`, `settings/`, `wallpaper/`, `welcome/`, `connect/`, `screenshot/`, `record/`, `auth/`, `clipboard/`, `help/` | one folder per surface |
 | `lock.qml`, `lock.sh`, `lock/` | lock screen, a process of its own |
+| `greeter.qml`, `greeter/` | login screen, run by greetd |
 | `services/`, `scripts/` | what works in the background; Python and shell helpers |
 | `themes/` | colours for other programs, see its README |
 | `niri/` | the Niri configuration that goes with the shell |

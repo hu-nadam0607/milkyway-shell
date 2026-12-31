@@ -695,5 +695,13 @@
  "Area": "Képmetszet",
  "Interrupted": "Megszakadt",
  "The screen could not be recorded.": "A képernyőt nem sikerült felvenni.",
- "It needs the package %1.": "Ehhez a(z) %1 csomag kell."
+ "It needs the package %1.": "Ehhez a(z) %1 csomag kell.",
+ "The login service doesn't answer": "A bejelentkeztető szolgáltatás nem válaszol",
+ "Good morning!": "Jó reggelt!",
+ "Hello!": "Szép napot!",
+ "Good evening!": "Szép estét!",
+ "Restart? Click again": "Újraindítod? Kattints még egyszer",
+ "Power off? Click again": "Kikapcsolod? Kattints még egyszer",
+ "Only a trial, nothing happens": "Ez csak próba, nem történik semmi",
+ "Logging in as text: Ctrl + Alt + F3": "Szöveges bejelentkezés: Ctrl + Alt + F3"
 }

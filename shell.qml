@@ -257,6 +257,7 @@ ShellRoot {
         }
     }
     ClipWatch {}
+    GreeterSync {}
     LazyLoader {
         id: clipCard
         ClipCard { bar: topBar; open: root.card === "clip"; onDone: root.card = ""; onGone: Qt.callLater(() => { if (root.card !== "clip") clipCard.active = false; }) }

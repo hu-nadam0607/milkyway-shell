@@ -104,5 +104,7 @@
  "milkyway-shell can only be installed on Arch Linux and systems based on it. Nothing was changed.": "A milkyway-shell csak Arch Linuxra és az erre épülő rendszerekre telepíthető. Nem nyúltam semmihez.",
  "milkyway-shell needs systemd, which this system doesn't have. Nothing was changed.": "A milkyway-shellhez systemd kell, és ez itt nincs. Nem nyúltam semmihez.",
  "The originals are still in %s. Run \"milkyway remove\" once that is sorted out.": "Az eredetik megvannak itt: %s. Ha elhárult az akadály, futtasd ezt: milkyway remove",
- "  Still there, delete them if you like: %s": "  Ezek megmaradtak, törölheted őket: %s"
+ "  Still there, delete them if you like: %s": "  Ezek megmaradtak, törölheted őket: %s",
+ "\nThe login screen has a new version too. It gets it with: milkyway greeter on": "\nA login screenből is van új változat. Így kapja meg: milkyway greeter on",
+ "\nThe login screen of the shell isn't part of this. To get the earlier one back: sudo milkyway-greeter-off": "\nA shell login screenje ebben nincs benne. Így jön vissza a korábbi: sudo milkyway-greeter-off"
 }

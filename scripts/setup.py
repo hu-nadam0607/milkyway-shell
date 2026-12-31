@@ -918,7 +918,20 @@ def update():
             spare()
     recordings_folder()
     check()
+    if greeter_is_old():
+        say("\nThe login screen has a new version too. It gets it with: milkyway greeter on")
     say("\nDone. The new version starts after \"milkyway restart\" or at the next login.")
+
+
+GREETER, GREETER_OFF = "/usr/local/share/milkyway-greeter", "/usr/local/bin/milkyway-greeter-off"
+
+
+def greeter_is_old():
+    """The login screen runs from a copy that only root can renew. Does it differ from what is here now?"""
+    if not os.path.isdir(GREETER):
+        return False
+    parts = [p for name in ("greeter.qml", "greeter/*.qml", "lock/*.qml", "core/*.qml", "components/*.qml", "scripts/greeter*") for p in glob.glob(os.path.join(ROOT, name))]
+    return any(kdl.read(p) != kdl.read(os.path.join(GREETER, os.path.relpath(p, ROOT))) for p in parts)
 
 
 def quit_shell(root):
@@ -1204,6 +1217,8 @@ def remove():
         drop_packages(True)
         say("\nThis was a dry run; nothing was changed.")
         return
+    if os.path.exists(GREETER_OFF):
+        say("\nThe login screen of the shell isn't part of this. To get the earlier one back: sudo milkyway-greeter-off")
     if not ask("Go ahead?", True):
         stop("All right, nothing was changed.")
     everything = "--all" in sys.argv or ask("Delete the settings and the folder of the shell as well?")
