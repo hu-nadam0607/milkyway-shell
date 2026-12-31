@@ -12,7 +12,7 @@ def bt_info(do_scan=False):
         run(["bluetoothctl", "--timeout", "6", "scan", "on"], timeout=9)
     # One query for everything (bluetoothctl would need a process per device and per list)
     bus = "--user" if os.environ.get("MILKYWAY_BT_TEST") else "--system"
-    rc, out, err = run(["busctl", bus, "--json=short", "call", "org.bluez", "/", "org.freedesktop.DBus.ObjectManager", "GetManagedObjects"])
+    rc, out, _ = run(["busctl", bus, "--json=short", "call", "org.bluez", "/", "org.freedesktop.DBus.ObjectManager", "GetManagedObjects"])
     if rc != 0:
         return dict(empty, ok=False, noController=True, error=tr("The Bluetooth service is not running."))
     objs = [{i: {k: v["data"] for k, v in p.items()} for i, p in o.items()} for o in json.loads(out)["data"][0].values()]

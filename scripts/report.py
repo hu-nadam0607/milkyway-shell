@@ -18,7 +18,8 @@ import paths
 HOME = os.path.expanduser("~")
 OUT = os.path.join(os.environ.get("XDG_CACHE_HOME") or HOME + "/.cache", "milkyway-shell/report.md")
 # The only settings that go in; whatever is added to the shell later stays out until it is named here
-SETTINGS = re.compile(r"lang|theme|wpLight|tempo|bounce|cap\w+|own\w+|bar\w*|island\w*|hint\w*|hour\w*|date\w*|idle\w*|shadow\w*|wpLive|clip\w*|upd\w*|night|nightAuto|welcome|toast\w*|dnd")
+SETTINGS = re.compile(r"lang|scheme|wpLight|tempo|bounce|cap\w+|own\w+|bar\w*|island\w*|hint\w*|hour12|date\w*|idle\w*|shadow\w*|wpLive|clip\w*|upd\w*|"
+                      r"night|nightAuto|welcome|notifSecs|osd\w*|dnd")
 
 
 def out(*cmd, wait=8):

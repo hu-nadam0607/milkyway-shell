@@ -99,7 +99,6 @@ PanelWindow {
                     spacing: 6
                     GalaxyIcon {
                         // Turns while it greets you, then rests; touching it sets it going again
-                        id: gal
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: 104; height: 104
                         c1: win.bar.accentColor; c2: win.bar.accent2Color

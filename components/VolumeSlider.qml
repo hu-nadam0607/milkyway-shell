@@ -48,7 +48,6 @@ Item {
     }
 
     Rectangle {
-        id: knob
         width: 12
         height: 12
         radius: 6

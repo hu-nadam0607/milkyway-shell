@@ -77,23 +77,10 @@ def poster(p):
     return dst
 
 
-def cached_colors(ms):
-    try:
-        with open(ms.COLOR_CACHE_PATH, encoding="utf-8") as f:
-            return json.load(f)
-    except Exception:
-        return {}
-
-
-def color_key(p):
-    st = os.stat(p)
-    return f"{os.path.abspath(p)}|{st.st_mtime_ns}|{st.st_size}"
-
-
 def entry(p, colors):
     still = poster_path(p) if is_video(p) else p
     t = thumb_path(p)
-    c = colors.get(color_key(still)) if os.path.isfile(still) else None
+    c = colors.get(ms.color_key(still)) if os.path.isfile(still) else None
     return {"path": p, "name": os.path.splitext(os.path.basename(p))[0], "video": is_video(p),
             "thumb": t if os.path.isfile(t) else "", "c1": c[0] if c else None, "c2": c[1] if c else None}
 
@@ -116,14 +103,14 @@ def make_thumb(p, wc):
 
 
 def cmd_list():
-    colors = cached_colors(ms)
+    colors = ms.load_json(ms.COLOR_CACHE)
     print(json.dumps([entry(p, colors) for p in files()]))
 
 
 def cmd_warm():
     os.nice(12)
     import wp_cache as wc
-    have = cached_colors(ms)
+    have = ms.load_json(ms.COLOR_CACHE)
     todo = [e["path"] for e in (entry(p, have) for p in files()) if not e["thumb"] or not e["c1"]]
 
     def work(p):
@@ -139,7 +126,7 @@ def cmd_warm():
                     ms.extract_dominant_pair(poster(p) if is_video(p) else p)
                 except Exception:
                     pass
-                print(json.dumps(entry(p, cached_colors(ms))), flush=True)
+                print(json.dumps(entry(p, ms.load_json(ms.COLOR_CACHE))), flush=True)
 
 
 def is_light(p, still):
@@ -175,36 +162,22 @@ def cmd_sweep(p, ms_total, fixed=False):
         style.pop("fixedAccent", None)
         if fixed:
             style["fixedAccent"] = fixed
-    b1, b2 = ms.accents_for(style, still)
-    style.update({"wallpaper": still, "accentRgb": list(b1), "accent2Rgb": list(b2),
-                  "accent": ms.rgb_to_hex(b1), "accent2": ms.rgb_to_hex(b2)})
-    ms.save_style(style)
+    ms.set_accents(style, still)
+    b1, b2 = style["accentRgb"], style["accent2Rgb"]
 
     # Only the modules that really have a border colour in them; files are replaced atomically.
-    import re
-    act = ms.ACCENT
-    g1, g2 = re.compile(r'(\bfrom\s*=\s*"#)[0-9a-fA-F]{6}'), re.compile(r'(\bto\s*=\s*"#)[0-9a-fA-F]{6}')
     targets = []
     for f in glob.glob(os.path.join(paths.MODULES, "*.kdl")):       # not the user's own files, so neither user.kdl
         with open(f, encoding="utf-8") as h:
             txt = h.read()
-        if act.search(txt) and not os.path.islink(f):
+        if ms.ACCENT.search(txt) and not os.path.islink(f):
             targets.append((f, txt, os.stat(f).st_mode))
 
     def paint(h1, h2):
         for f, txt, mode in targets:
-            out = []
-            for ln in txt.splitlines(keepends=True):
-                if "milkyway-ignore" not in ln:
-                    code = ms.strip_kdl_comment(ln)
-                    new = act.sub(rf"\g<1>{h1}", code)
-                    if "active-gradient" in new:
-                        new = g2.sub(rf"\g<1>{h2}", g1.sub(rf"\g<1>{h1}", new))
-                    ln = new + ln[len(code):]
-                out.append(ln)
             tmp = f + ".sweep.tmp"
             with open(tmp, "w", encoding="utf-8") as h:
-                h.writelines(out)
+                h.write(ms.map_kdl(txt, lambda code: ms.recolor(code, h1, h2)))
             os.chmod(tmp, mode)
             os.replace(tmp, f)
         subprocess.run(["niri", "msg", "action", "load-config-file"], capture_output=True, check=False)
@@ -218,7 +191,7 @@ def cmd_sweep(p, ms_total, fixed=False):
         e = 0.5 - 0.5 * math.cos(math.pi * t)
         paint(*("".join(f"{round(x + (y - x) * e):02X}" for x, y in zip(a, b)) for a, b in ((a1, b1), (a2, b2))))
         time.sleep(0.045)
-    ms.sync_apps_accent(style["accent"], style["accent2"])   # final value, with backup and validation
+    ms.sync_accent(style)   # final value, with backup and validation
 
 
 def cmd_accent(args):

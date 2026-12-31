@@ -24,7 +24,7 @@ Grid {
             Row {
                 anchors.centerIn: parent
                 height: parent.height; spacing: 9
-                Text { id: icon; anchors.verticalCenter: parent.verticalCenter; text: chip.modelData.id === "niri" ? "󰕰" : chip.modelData.id.startsWith("gnome") ? "\uf361" : "󰍹"; font.family: Theme.fontMono; font.pixelSize: Theme.fsIcon; color: chip.on ? gs.view.accent : Theme.c("#8E9AAF") }
+                Text { anchors.verticalCenter: parent.verticalCenter; text: chip.modelData.id === "niri" ? "󰕰" : chip.modelData.id.startsWith("gnome") ? "\uf361" : "󰍹"; font.family: Theme.fontMono; font.pixelSize: Theme.fsIcon; color: chip.on ? gs.view.accent : Theme.c("#8E9AAF") }
                 Text { anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, gs.cell - 50); elide: Text.ElideRight; textFormat: Text.PlainText; text: chip.modelData.name; font.family: Theme.fontText; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold; color: chip.on ? Theme.c("#FFFFFF") : Theme.c("#A7B9CE") }
             }
             MouseArea { id: over; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { gs.view.info.chosen = chip.index; gs.view.focusInput(); } }

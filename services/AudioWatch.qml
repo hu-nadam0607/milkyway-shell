@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Services.Pipewire
-import qs.core
 
 // Tells when sound starts going to, or coming from, another device
 Scope {

@@ -10,7 +10,6 @@ LockCard {
         anchors.margins: 14
         spacing: 10
         Row {
-            id: notifHdr
             width: parent.width
             spacing: 8
             Text { font.family: Theme.fontText; text: Tr.t("Notifications"); color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.Bold }

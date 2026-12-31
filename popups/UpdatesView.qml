@@ -35,7 +35,7 @@ Column {
                 spacing: 5
                 Item {
                     width: parent.width; height: 22
-                    Text { id: nm; font.family: Theme.fontText; anchors.verticalCenter: parent.verticalCenter; text: card.modelData.name; color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
+                    Text { font.family: Theme.fontText; anchors.verticalCenter: parent.verticalCenter; text: card.modelData.name; color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
                     Text {
                         font.family: Theme.fontText
                         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter

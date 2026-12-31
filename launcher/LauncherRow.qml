@@ -85,7 +85,6 @@ Rectangle {
     }
 
     MouseArea {
-        id: appMouse
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor

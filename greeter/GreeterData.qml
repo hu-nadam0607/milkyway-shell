@@ -47,7 +47,7 @@ Item {
     function nextLayout() { if (gd.names.length > 1) Quickshell.execDetached(["niri", "msg", "action", "switch-layout", "next"]); }
     Process {
         running: true
-        command: ["niri", "msg", "--json", "event-stream"]
+        command: ["setpriv", "--pdeathsig", "TERM", "niri", "msg", "--json", "event-stream"]
         stdout: SplitParser {
             onRead: line => {
                 if (!line.includes("KeyboardLayout")) return;
@@ -72,7 +72,7 @@ Item {
             }
         }
     }
-    Timer { interval: 5000; repeat: true; running: true; triggeredOnStart: true; onTriggered: if (!net.running) net.running = true }
+    Timer { interval: 10000; repeat: true; running: true; triggeredOnStart: true; onTriggered: if (!net.running) net.running = true }
 
     // --- Whose computer it is, and how it looks ---
     FileView {

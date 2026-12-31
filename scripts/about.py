@@ -23,8 +23,11 @@ def niri():
 
 
 def quickshell():
-    m = re.search(r"(\d[\d.]*)\D+revision (\w{7})", out("quickshell", "--version"))
-    return "%s (%s)" % m.groups() if m else tr("Unknown")
+    text = out("quickshell", "--version")
+    version, revision = re.search(r"\d+(\.\d+)+", text), re.search(r"revision (\w{7})", text)      # packages may leave the revision empty
+    if not version:
+        return tr("Unknown")
+    return version[0] + (f" ({revision[1]})" if revision else "")
 
 
 def qt():

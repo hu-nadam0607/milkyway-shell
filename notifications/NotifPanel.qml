@@ -194,7 +194,6 @@ PanelWindow {
             }
 
             Rectangle {
-                id: clearBtn
                 x: 16; y: parent.height - 52
                 width: parent.width - 32; height: 38; radius: 12
                 enabled: lm.count > 0 && !win.clearing

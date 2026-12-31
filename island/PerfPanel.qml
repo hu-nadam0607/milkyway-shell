@@ -194,7 +194,7 @@ Column {
                         required property int index
                         readonly property var f: (pp.stats.fans || [])[index] || ({ name: "", rpm: 0 })
                         width: parent.width; height: 18
-                        Text { id: fi; anchors.verticalCenter: parent.verticalCenter; text: "󰈐"; font.family: Theme.fontMono; font.pixelSize: Theme.fsIcon; color: pp.bar.accent2Color; rotation: pp.fanAngles[fan.index] }
+                        Text { anchors.verticalCenter: parent.verticalCenter; text: "󰈐"; font.family: Theme.fontMono; font.pixelSize: Theme.fsIcon; color: pp.bar.accent2Color; rotation: pp.fanAngles[fan.index] }
                         Text { font.family: Theme.fontText; x: 24; width: parent.width - 110; anchors.verticalCenter: parent.verticalCenter; text: fan.f.name; color: Theme.c("#D0D8E0"); font.pixelSize: Theme.fsText; elide: Text.ElideRight }
                         Text { font.family: Theme.fontText; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: fan.f.rpm + " RPM"; color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
                     }

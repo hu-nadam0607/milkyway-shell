@@ -11,7 +11,7 @@ Column {
     readonly property var d: win.sys.bt
     spacing: 9
 
-    BtPrompt { id: prompt; width: parent.width; bar: pg.bar; onFocusWantedChanged: if (!focusWanted) pg.win.refocus() }
+    BtPrompt { width: parent.width; bar: pg.bar; onFocusWantedChanged: if (!focusWanted) pg.win.refocus() }
     SetRow {
         bar: pg.bar; on: pg.bar.bt.visibleOn; icon: "󰂯"
         title: pg.d.adapterAlias || "Bluetooth"

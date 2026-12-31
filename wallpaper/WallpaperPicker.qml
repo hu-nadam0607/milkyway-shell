@@ -192,7 +192,6 @@ Scope {
         }
 
         Item {
-            id: clipBox
             x: win.frameW
             y: win.topY
             width: win.dw

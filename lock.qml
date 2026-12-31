@@ -51,7 +51,6 @@ ShellRoot {
         id: lock
         locked: true
         WlSessionLockSurface {
-            id: surf
             color: Theme.glass(1)
             LockView {
                 anchors.fill: parent

@@ -75,7 +75,6 @@ PanelWindow {
     }
 
     Item {
-        id: launchHit
         x: launchWin.bar.frameW
         y: launchWin.topY
         width: launchWin.dw

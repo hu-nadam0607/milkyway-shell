@@ -50,5 +50,5 @@ Scope {
             else if (code !== 1 || was) rec.failed();       // 1: the selection was cancelled
         }
     }
-    Process { id: finder; running: true; command: ["sh", "-c", "command -v gpu-screen-recorder setpriv"]; onExited: code => rec.able = code === 0 }
+    Process { id: finder; running: true; command: ["sh", "-c", "command -v gpu-screen-recorder && command -v setpriv"]; onExited: code => rec.able = code === 0 }
 }

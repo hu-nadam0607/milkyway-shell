@@ -13,9 +13,6 @@ fi
 if [ -z "$CUR" ]; then
     CUR=$(ps -eo args | awk '/[s]waybg/ {for(i=1;i<=NF;i++) if($i=="-i") {print $(i+1); exit}}')
 fi
-if [ -z "$CUR" ] && [ -f "$HOME/.cache/milkyway_wallpaper" ]; then
-    CUR=$(head -n1 "$HOME/.cache/milkyway_wallpaper")
-fi
 case "$CUR" in
     "$HOME/.cache/milkyway_wp_"*)
         if [ -f "$CUR.src" ]; then

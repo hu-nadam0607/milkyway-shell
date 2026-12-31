@@ -37,7 +37,6 @@ QtObject {
     readonly property color veil: Qt.rgba((6 + 238 * day) / 255, (8 + 239 * day) / 255, (16 + 235 * day) / 255, 0.4)     // over the wallpaper of the lock screen
 
     // Palette
-    readonly property color bgCard: c("#1A1E26")
     readonly property color bgInput: c("#22FFFFFF")
 
     // Bound to the wallpaper colour by the bar; on its own (lock screen) it stays at this default
@@ -48,7 +47,6 @@ QtObject {
     readonly property color textPrimary: c("#E0E6ED")
     readonly property color textSecondary: c("#9AA5B1")
     readonly property color textMuted: c("#6E7B88")
-    readonly property color borderActive: accentA(0.40)
 
     // Font
     readonly property string fontText: "Inter"
@@ -97,7 +95,6 @@ QtObject {
     readonly property real glassNow: lean ? 1 : glassOpacity
     function glass(a) { a = 1 - (1 - a) * (1 - 0.3 * day);      // dark spots shining through disturb more on a pale surface
         return Qt.rgba((8 + 236 * day) / 255, (10 + 237 * day) / 255, (18 + 233 * day) / 255, a); }
-
 
     readonly property string batteryLow: "󰂃"      // also marks the messages about one
     // Battery icon and colour for 0-100

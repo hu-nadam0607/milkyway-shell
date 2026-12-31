@@ -4,7 +4,6 @@ import QtQuick
 // How dates and times are written, everywhere in the shell. The user picks it in Settings, Date and time;
 // "auto" goes by the language: year first in Hungarian, month first in English.
 QtObject {
-    id: root
     readonly property bool half: Prefs.o.hour12
     readonly property string order: Prefs.o.dateOrder !== "auto" ? Prefs.o.dateOrder : (Tr.en ? "mdy" : "ymd")
 

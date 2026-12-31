@@ -16,7 +16,7 @@ LockCard {
         anchors.fill: parent
         anchors.leftMargin: 14; anchors.rightMargin: 14
         spacing: 12
-        Text { id: dcIcon; width: 26; anchors.verticalCenter: parent.verticalCenter; text: dc.glyph; font.family: Theme.fontMono; font.pixelSize: 22; color: dc.glyphColor }
+        Text { width: 26; anchors.verticalCenter: parent.verticalCenter; text: dc.glyph; font.family: Theme.fontMono; font.pixelSize: 22; color: dc.glyphColor }
         Column {
             width: parent.width - 38 - (dcBat.visible ? dcBat.width + 12 : 0)
             anchors.verticalCenter: parent.verticalCenter

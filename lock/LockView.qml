@@ -40,7 +40,6 @@ Item {
     GlassSlot { index: 1; pics: glass; screenW: view.width; screenH: view.height }
     Rectangle { anchors.fill: parent; color: Theme.glass(1) }
     Image {
-        id: wallImg
         anchors.fill: parent
         source: Theme.fileUrl(Theme.glassWallpaper)
         fillMode: Image.PreserveAspectCrop

@@ -36,7 +36,7 @@ Column {
                     border.width: 1
                     border.color: modelData.active ? av.bar.alphaColor(group.tone, 0.55) : Theme.c("#16FFFFFF")
 
-                    Text { font.family: Theme.fontText; id: dot; x: 8; y: 9; text: dev.modelData.active ? "●" : "○"; color: dev.modelData.active ? group.tone : Theme.c("#6D7D92"); font.pixelSize: Theme.fsText }
+                    Text { font.family: Theme.fontText; x: 8; y: 9; text: dev.modelData.active ? "●" : "○"; color: dev.modelData.active ? group.tone : Theme.c("#6D7D92"); font.pixelSize: Theme.fsText }
                     Text { font.family: Theme.fontText; textFormat: Text.PlainText; x: 28; y: 9; width: parent.width - 36; text: dev.modelData.description; color: dev.modelData.active ? Theme.c("#FFFFFF") : Theme.c("#D4E0EC"); font.pixelSize: Theme.fsText; font.weight: dev.modelData.active ? Font.DemiBold : Font.Normal; elide: Text.ElideRight }
                     MouseArea { id: pick; width: parent.width; height: 30; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: av.sys.run(["audio-set-" + dev.kind, dev.modelData.name]) }
 

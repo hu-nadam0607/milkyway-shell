@@ -49,7 +49,6 @@ Scope {
                 WlrLayershell.namespace: "milkyway-dim"
                 mask: Region {}
                 Rectangle {
-                    id: dark
                     anchors.fill: parent
                     color: "#000000"
                     opacity: iw.dimmed && ready ? 0.65 : 0

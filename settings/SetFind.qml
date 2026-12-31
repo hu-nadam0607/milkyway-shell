@@ -1,6 +1,5 @@
 import QtQuick
 import qs.components
-import qs.core
 
 // Search field with the best matches under it: find(words) gives [{ v: value, t: name, s: second line }]
 Column {

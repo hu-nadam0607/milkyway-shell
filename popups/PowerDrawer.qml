@@ -130,7 +130,6 @@ PanelWindow {
     }
 
     Item {
-        id: powerHit
         x: powerWin.lx
         y: powerWin.topY
         width: powerWin.dw

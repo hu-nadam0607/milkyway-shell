@@ -64,7 +64,7 @@ WHY = {"AuthenticationFailed": "The code did not match, or the device declined."
        "NoReply": "The device did not respond in time."}
 
 
-def hun(e):
+def reason(e):
     return tr(WHY.get(e.get_dbus_name().split(".")[-1], e.get_dbus_message() or "Unknown error"))
 
 
@@ -157,15 +157,15 @@ class ObexAgent(dbus.service.Object):
         asker.drop()
 
     @dbus.service.method(I, in_signature="o", out_signature="s", async_callbacks=("ok", "err"))
-    def AuthorizePush(self, tr, ok, err):
-        p = dbus.Interface(ses.get_object(OB, tr), PROPS).GetAll(OB + ".Transfer1")
+    def AuthorizePush(self, path, ok, err):
+        p = dbus.Interface(ses.get_object(OB, path), PROPS).GetAll(OB + ".Transfer1")
         name = os.path.basename(str(p.get("Name", "")).replace("\\", "/")).lstrip(".") or tr("file")
         mac = str(get(ses, OB, p.get("Session", "/"), OB + ".Session1", "Destination", ""))
         dev = device(mac)
         who = name_of(dev) if dev else mac
 
         def yes(_):
-            track(tr, "in", name, who)
+            track(path, "in", name, who)
             ok("%d-%s" % (time.time(), name))     # obexd writes to its own cache; the finished file is moved from there
         asker.ask("file", yes, err, exc=ObexRejected, device=who, file=name, size=int(p.get("Size", 0)))
 
@@ -254,7 +254,7 @@ def pair(mac):
         put(dev, BZ + ".Device1", "Trusted", True)       # so it can reconnect by itself later
         n = name_of(dev)
         dbus.Interface(sysb.get_object(BZ, dev), BZ + ".Device1").Connect(
-            reply_handler=lambda: end(True, "Csatlakozva: " + n), timeout=20,
+            reply_handler=lambda: end(True, tr("Connected: ") + n), timeout=20,
             error_handler=lambda e: end(True, tr("Paired: ") + n))      # phones often have nothing to connect to
 
     def go(dev):
@@ -264,7 +264,7 @@ def pair(mac):
 
         def fail(e):
             asker.drop()
-            paired(dev) if e.get_dbus_name().endswith("AlreadyExists") else end(False, hun(e))
+            paired(dev) if e.get_dbus_name().endswith("AlreadyExists") else end(False, reason(e))
         d.Pair(reply_handler=lambda: (emit("closed"), paired(dev)), error_handler=fail, timeout=90)
 
     dev = device(mac)
@@ -386,11 +386,11 @@ def push(mac, files):
                 return end(good, tr("Sent: %d files") % total if good else tr("Could not send."))
             f = files.pop(0)
             try:
-                tr, _ = dbus.Interface(ses.get_object(OB, s), OB + ".ObjectPush1").SendFile(f)
-                track(tr, "out", os.path.basename(f), who, step)
+                path, _ = dbus.Interface(ses.get_object(OB, s), OB + ".ObjectPush1").SendFile(f)
+                track(path, "out", os.path.basename(f), who, step)
             except dbus.DBusException as e:
                 close()
-                end(False, hun(e))
+                end(False, reason(e))
         step()
     cl.CreateSession(mac, {"Target": "opp"}, reply_handler=opened, timeout=40,
                      error_handler=lambda e: end(False, tr("The device is not accepting files right now.")))

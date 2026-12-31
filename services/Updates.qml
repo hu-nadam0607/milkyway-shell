@@ -51,7 +51,7 @@ Scope {
         onExited: if (redo) { redo = false; soon.restart(); }
     }
 
-    Timer { id: first; interval: 30000; running: Prefs.o.updOn; onTriggered: if (!up.ready) up.check(false) }
+    Timer { interval: 30000; running: Prefs.o.updOn; onTriggered: if (!up.ready) up.check(false) }
     // Looks at the clock now and then, so sleeping doesn't upset it. After a failure it tries sooner, but less and less often
     Timer {
         interval: 300000; repeat: true; running: Prefs.o.updOn

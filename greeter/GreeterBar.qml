@@ -13,7 +13,6 @@ Item {
 
     component Label: Text { anchors.verticalCenter: parent?.verticalCenter; font.family: Theme.fontText; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold; color: Theme.c("#E6F4FF") }
     component Holder: Item {
-        id: holder
         default property alias items: line.data
         height: 28; width: line.implicitWidth + 30
         anchors.verticalCenter: parent?.verticalCenter

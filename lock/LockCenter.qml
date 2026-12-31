@@ -13,7 +13,6 @@ Column {
     Text {
         font.family: Theme.fontText
         anchors.horizontalCenter: parent.horizontalCenter
-        id: clock
         text: When.digits(lc.view.now.getHours(), lc.view.now.getMinutes())
         color: Theme.c("#FFFFFF")
         font.pixelSize: Math.min(128, lc.view.midW * (When.half ? 0.29 : 0.32))

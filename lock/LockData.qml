@@ -69,7 +69,6 @@ Item {
         Component.onCompleted: if (Theme.glassWallpaper === "") Theme.glassWallpaper = text().trim()
     }
     FileView {
-        id: notifFile
         path: Quickshell.env("XDG_RUNTIME_DIR") + "/milkyway-notifs.json"
         printErrors: false
         watchChanges: true
@@ -100,5 +99,5 @@ Item {
             }
         }
     }
-    Timer { interval: 5000; repeat: true; running: true; triggeredOnStart: true; onTriggered: if (!netProc.running) netProc.running = true }
+    Timer { interval: 10000; repeat: true; running: true; triggeredOnStart: true; onTriggered: if (!netProc.running) netProc.running = true }
 }
