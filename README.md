@@ -45,7 +45,7 @@ Six come with the shell, in 2560x1080: three dark ones, and three light ones tha
 
 **Arch Linux and systems based on it only**, such as EndeavourOS, CachyOS or Manjaro. The installer refuses anything else.
 
-- It is made and tried on Arch Linux itself. The others should work, because they have the same packages, but nobody has tried them yet.
+- It is made and tried on Arch Linux itself, on a single computer with an AMD graphics card (see [Testers wanted](#testers-wanted)). The others should work, because they have the same packages, but nobody has tried them yet.
 - Manjaro gets its packages some weeks later, so Niri or Quickshell may still be too old there. Needed are Niri 26.12 or newer and Quickshell 0.3.
 - Not SteamOS (its system is read-only) and not Artix (no systemd).
 - Any desktop may be there already: KDE Plasma, GNOME, Hyprland, COSMIC, Sway, Xfce… **Niri is installed next to it as a dependency**, and you choose
@@ -128,10 +128,14 @@ networks, addresses and your place are left out, and nothing is sent anywhere. R
 
 ## Testers wanted
 
-So far the shell has been tried on one computer. If you have any of these, you can tell us something we can't find out ourselves:
+**Known limits:** so far the shell has only run on the computer it is made on, with an Intel processor and an AMD graphics card. It was
+[never put on a freshly installed system](https://github.com/hu-nadam0607/milkyway-shell/issues/2), and
+[never run with an NVIDIA card](https://github.com/hu-nadam0607/milkyway-shell/issues/1). Both have an issue with a list of what to look at; that is the place to write if you tried one of them.
+
+If you have any of these, you can tell us something we can't find out ourselves:
 
 - a freshly installed Arch Linux, or EndeavourOS, CachyOS or Manjaro
-- an NVIDIA or Intel graphics card
+- an NVIDIA or Intel graphics card, or an AMD processor
 - a laptop, or more than one screen
 - a Niri configuration of your own, or KDE Plasma, Hyprland, COSMIC or another desktop next to it
 
