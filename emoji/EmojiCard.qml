@@ -5,7 +5,7 @@ import Quickshell.Wayland
 import qs.components
 import qs.core
 
-// Emoji picker (Mod+.): arrows and Enter or a click put one on the clipboard, where the history (Mod+C) keeps it like anything else.
+// Emoji picker (Mod+S): arrows and Enter or a click put one on the clipboard, where the history (Mod+C) keeps it like anything else.
 // Typing searches in Hungarian and English, Tab goes through the groups. The list is only in memory while the card is open.
 DropCard {
     id: win

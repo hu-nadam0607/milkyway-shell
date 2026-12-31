@@ -43,7 +43,7 @@ PROGRAMS = {"maximize.sh": ("windows", "Maximise window")}
 MEDIA = {"XF86AudioRaiseVolume": "Louder", "XF86AudioLowerVolume": "Quieter", "XF86AudioMute": "Mute", "XF86AudioMicMute": "Mute microphone",
          "XF86AudioPlay": "Play, pause", "XF86AudioNext": "Next track", "XF86AudioPrev": "Previous track", "XF86AudioStop": "Stop",
          "XF86MonBrightnessUp": "Brighter", "XF86MonBrightnessDown": "Darker"}
-KEYS = {"Left": "←", "Right": "→", "Up": "↑", "Down": "↓", "Return": "Enter", "Escape": "Esc", "Print": "PrtSc", "Super": "Mod", "Period": ".", "WheelScrollUp": "wheel ↑",
+KEYS = {"Left": "←", "Right": "→", "Up": "↑", "Down": "↓", "Return": "Enter", "Escape": "Esc", "Print": "PrtSc", "Super": "Mod", "WheelScrollUp": "wheel ↑",
         "WheelScrollDown": "wheel ↓", "XF86AudioRaiseVolume": "Vol +", "XF86AudioLowerVolume": "Vol −", "XF86AudioMute": "Mute", "XF86AudioMicMute": "Mic",
         "XF86AudioPlay": "Play", "XF86AudioNext": "Next", "XF86AudioPrev": "Prev", "XF86AudioStop": "Stop", "XF86MonBrightnessUp": "☀ +", "XF86MonBrightnessDown": "☀ −"}
 

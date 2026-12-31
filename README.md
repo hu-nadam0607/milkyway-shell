@@ -172,7 +172,7 @@ Settings (Mod+I). Only game mode comes after this file.
 - The list of shortcuts (Mod+F1) is read from your Niri configuration; `hotkey-overlay-title="..."` on a bind gives it a text of your own.
 - Clipboard history (Mod+C) is on by default and lives in `~/.cache/milkyway-shell/clipboard`. Copies marked as secret by
   password managers aren't kept. It can be turned off under Programs, Clipboard.
-- The emoji picker (Mod+.) finds them by their English and Hungarian names, whichever language is set. What you pick goes to the clipboard,
+- The emoji picker (Mod+S) finds them by their English and Hungarian names, whichever language is set. What you pick goes to the clipboard,
   and with it into the history, where it can be found by its name too.
 - The tray icon for updates only looks (pacman, AUR, APT, DNF, Zypper, XBPS, Flatpak, Snap: whatever is installed), half a minute after login and then every
   few hours; nothing is ever installed by it. On Arch it needs `pacman-contrib`. The page is under Programs, Updates.

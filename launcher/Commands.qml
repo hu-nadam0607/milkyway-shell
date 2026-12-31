@@ -21,7 +21,7 @@ Singleton {
         { name: "Random", desc: Tr.t("Set a random wallpaper"), glyph: "󰒝", keys: "random veletlen véletlen", cmd: ipc("randomWallpaper") },
         { name: "Overview", desc: Tr.t("Every workspace at a glance (tap Super)"), glyph: "󰕰", keys: "overview workspaces attekintes áttekintés attekinto áttekintő munkateruletek munkaterületek", cmd: "niri msg action open-overview" },
         { name: "Clipboard", desc: Tr.t("Clipboard history (Mod+C)"), glyph: "󰆒", keys: "clipboard vagolap vágólap masolas másolás", cmd: ipc("toggleClipboard") },
-        { name: "Emoji", desc: Tr.t("Emoji picker (Mod+.)"), glyph: "󰇵", keys: "emoji smiley szmajli szmájli hangulatjel", cmd: ipc("toggleEmoji") },
+        { name: "Emoji", desc: Tr.t("Emoji picker (Mod+S)"), glyph: "󰇵", keys: "emoji smiley szmajli szmájli hangulatjel", cmd: ipc("toggleEmoji") },
         { name: "Shortcuts", desc: Tr.t("Every shortcut (Mod+F1)"), glyph: "󰌌", keys: "shortcuts keys gyorsbillentyuk gyorsbillentyűk billentyuk billentyűk help sugo súgó", cmd: ipc("toggleShortcuts") },
         { name: "Welcome", desc: Tr.t("Welcome screen with the main shortcuts"), glyph: "󰋗", keys: "welcome udvozlo üdvözlő kezdes kezdés", cmd: ipc("openWelcome") },
         { name: "Lock", desc: Tr.t("Lock the screen (Mod+L)"), glyph: "󰌾", keys: "lock zarolas zárolás", cmd: "setsid -f '" + Quickshell.shellDir + "/lock.sh'" },
