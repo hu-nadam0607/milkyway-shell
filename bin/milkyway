@@ -45,7 +45,9 @@ logout)
 greeter)
     case ${2:-} in
     on | off)
-        sudo "$DIR/scripts/greeter-setup.sh" "$2" "${LANG:-en}" || exit 1
+        # In the language chosen in Settings
+        lang=en; grep -qE '"lang": *"hu"' "${XDG_CONFIG_HOME:-$HOME/.config}/milkyway-shell/prefs.json" 2>/dev/null && lang=hu
+        sudo "$DIR/scripts/greeter-setup.sh" "$2" "$lang" || exit 1
         quickshell ipc -p "$DIR/shell.qml" call milkyway greeterChanged >/dev/null 2>&1
         exit 0
         ;;

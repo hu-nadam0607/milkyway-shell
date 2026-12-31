@@ -20,14 +20,15 @@ git clone https://github.com/hu-nadam0607/milkyway-shell ~/.config/quickshell/mi
 ~/.config/quickshell/milkyway-shell/install.sh
 ```
 
-1. **Biztonsági mentés.** Minden más előtt másolat készül ide: `~/milkyway-backup/<dátum>/`, lásd lentebb. Ha ez nem sikerül, a telepítő megáll.
-2. **Csomagok.** Felsorolja, mi hiányzik, és kérdez, mielőtt a `pacman`-t hívja. Köztük van a `greetd` és a `greetd-agreety` a bejelentkező képernyőhöz;
+1. **Nyelv.** Magyar vagy angol; a shell is ezen indul. A `--lang=hu` vagy `--lang=en` előre megválaszolja.
+2. **Biztonsági mentés.** Minden más előtt másolat készül ide: `~/milkyway-backup/<dátum>/`, lásd lentebb. Ha ez nem sikerül, a telepítő megáll.
+3. **Csomagok.** Felsorolja, mi hiányzik, és kérdez, mielőtt a `pacman`-t hívja. Köztük van a `greetd` és a `greetd-agreety` a bejelentkező képernyőhöz;
    attól, hogy települnek, még nem csinálnak semmit. A nem kötelező csomagokra külön kérdez, ami pedig csak az AUR-ban van, azt rád hagyja.
-3. **Niri.** Ha már van beállításod, megkérdezi, hogy megtartsa-e, és a shellt mellé tegye-e.
-4. **A lista.** Látod, mi minden fog történni, és még egyszer kérdez. Ha itt nemet mondasz, a saját mappádban nem változott semmi.
-5. **Más programok színei.** Külön kérdés, ha van olyan, amit ismer.
-6. **A bejelentkező képernyő.** Az utolsó kérdés: a shellét használod, vagy marad a mostani? Alapból marad a mostani.
-7. **Indítsd újra a gépet te magad**, amikor neked megfelel, és bejelentkezéskor válaszd a Nirit. A telepítő soha nem indítja újra.
+4. **Niri.** Ha már van beállításod, megkérdezi, hogy megtartsa-e, és a shellt mellé tegye-e.
+5. **A lista.** Látod, mi minden fog történni, és még egyszer kérdez. Ha itt nemet mondasz, a saját mappádban nem változott semmi.
+6. **Más programok színei.** Külön kérdés, ha van olyan, amit ismer.
+7. **A bejelentkező képernyő.** Az utolsó kérdés: a shellét használod, vagy marad a mostani? Alapból marad a mostani.
+8. **Indítsd újra a gépet te magad**, amikor neked megfelel, és bejelentkezéskor válaszd a Nirit. A telepítő soha nem indítja újra.
 
 Ha közben valami elromlik, a telepítő visszateszi, amit addig csinált.
 

@@ -60,7 +60,7 @@ git clone https://github.com/hu-nadam0607/milkyway-shell ~/.config/quickshell/mi
 ~/.config/quickshell/milkyway-shell/install.sh
 ```
 
-The installer first makes a backup of your settings and of how you log in (`~/milkyway-backup`), then lists what it is going to do, and asks. Missing
+The installer speaks English and Hungarian (magyarul is) and asks which one first. Then it makes a backup of your settings and of how you log in (`~/milkyway-backup`), lists what it is going to do, and asks. Missing
 packages, Niri among them, are installed with `pacman` after a question of its own; what is only in the AUR it names and leaves to you. At the end it asks
 whether to use the login screen of the shell; apart from that everything happens in your home folder. Then restart the computer yourself, and choose Niri.
 

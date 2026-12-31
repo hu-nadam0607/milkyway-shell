@@ -21,14 +21,15 @@ git clone https://github.com/hu-nadam0607/milkyway-shell ~/.config/quickshell/mi
 ~/.config/quickshell/milkyway-shell/install.sh
 ```
 
-1. **Backup.** Before anything else a copy goes to `~/milkyway-backup/<date>/`, see below. If that fails, the installer stops.
-2. **Packages.** It lists what is missing and asks before it calls `pacman`. `greetd` and `greetd-agreety` are among them, for the login screen; being
+1. **Language.** Hungarian or English; the shell starts in it too. `--lang=hu` or `--lang=en` answers it beforehand.
+2. **Backup.** Before anything else a copy goes to `~/milkyway-backup/<date>/`, see below. If that fails, the installer stops.
+3. **Packages.** It lists what is missing and asks before it calls `pacman`. `greetd` and `greetd-agreety` are among them, for the login screen; being
    installed they do nothing yet. Optional packages are a question of their own, and what is only in the AUR is left to you.
-3. **Niri.** If you have a configuration already, it asks whether to keep it and put the shell next to it.
-4. **The list.** You see everything that is going to happen, and are asked once more. If you say no here, nothing in your home folder has changed.
-5. **Colours of other programs.** Another question, if there are any it knows.
-6. **The login screen.** The last question: use the one of the shell, or keep the one you have? No is the answer offered.
-7. **Restart the computer yourself** when it suits you, and choose Niri when logging in. The installer never restarts it.
+4. **Niri.** If you have a configuration already, it asks whether to keep it and put the shell next to it.
+5. **The list.** You see everything that is going to happen, and are asked once more. If you say no here, nothing in your home folder has changed.
+6. **Colours of other programs.** Another question, if there are any it knows.
+7. **The login screen.** The last question: use the one of the shell, or keep the one you have? No is the answer offered.
+8. **Restart the computer yourself** when it suits you, and choose Niri when logging in. The installer never restarts it.
 
 If something fails in between, the installer puts back what it had done so far.
 

@@ -13,6 +13,7 @@
           --niri      Niri itself
           --greetd    greetd, which the login screen of the shell runs on
           --packages  the packages the installer brought along
+  --lang=hu, --lang=en   goes with any of these. Otherwise the installation asks, and the rest speaks the language chosen in Settings
   backup                 a copy of the settings and of how one logs in, to ~/milkyway-backup, with a restore.sh that needs nothing but a shell
   check                  only says which packages are missing
 What gets replaced is kept in ~/.local/state/milkyway-shell/setup/originals; journal.json there says where it belongs.
@@ -42,11 +43,37 @@ STATE = os.path.join(HOME, ".local/state/milkyway-shell")
 SETUP = os.path.join(STATE, "setup")
 JOURNAL, ORIGINALS, PLACED, BASE = (os.path.join(SETUP, n) for n in ("journal.json", "originals", "placed", "niri-base"))
 BROUGHT = os.path.join(STATE, "packages.json")          # what the installer had pacman install
-HU = (os.environ.get("LC_ALL") or os.environ.get("LC_MESSAGES") or os.environ.get("LANG") or "").startswith("hu")
-WORDS = {}
-if HU:
-    with open(os.path.join(ROOT, "lang/hu-setup.json"), encoding="utf-8") as _f:
-        WORDS = json.load(_f)
+HU, WORDS = False, {}
+
+
+def speak(hungarian):
+    global HU, WORDS
+    HU, WORDS = hungarian, {}
+    if HU:
+        with open(os.path.join(ROOT, "lang/hu-setup.json"), encoding="utf-8") as f:
+            WORDS = json.load(f)
+
+
+def language():
+    """Told on the command line, else as chosen in Settings, else as the system"""
+    told = [a.removeprefix("--lang=") for a in sys.argv if a.startswith("--lang=")]
+    try:
+        with open(os.path.join(CONFIG, "milkyway-shell/prefs.json"), encoding="utf-8") as f:
+            told.append(json.load(f).get("lang"))
+    except (OSError, ValueError, AttributeError):
+        pass
+    system = os.environ.get("LC_ALL") or os.environ.get("LC_MESSAGES") or os.environ.get("LANG") or ""
+    speak(next((t for t in told if t), system).startswith("hu"))
+
+
+def choose_language():
+    """The first question of the installation, in both languages; the shell starts in this one as well"""
+    if "--yes" in sys.argv or any(a.startswith("--lang=") for a in sys.argv) or not sys.stdin.isatty():
+        return
+    print("\n  1  Magyar\n  2  English\n")
+    answer = input(f"Nyelv / Language [{1 if HU else 2}] ").strip().lower()
+    if answer:
+        speak(answer[0] in "1mh")
 INTERFACE = "org.gnome.desktop.interface"
 
 
@@ -1464,12 +1491,19 @@ def remove():
 
 if __name__ == "__main__":
     if os.geteuid() == 0:
+        language()
         stop("Don't run this as root; it asks for your password when it needs it.")
     command = sys.argv[1] if len(sys.argv) > 1 else ""
+    language()
     known = {"install": {"--dry-run", "--yes", "--beside", "--replace", "--no-themes", "--anyway", "--greeter"}, "update": {"--no-pull"},
              "remove": {"--dry-run", "--yes", "--all", "--niri", "--greetd", "--packages"}, "check": set(), "backup": set()}
-    if command not in known or set(sys.argv[2:]) - known[command]:
+    if command not in known or set(sys.argv[2:]) - known[command] - {"--lang=hu", "--lang=en"}:
         sys.exit(__doc__)
+    try:
+        if command == "install":
+            choose_language()
+    except (KeyboardInterrupt, EOFError):
+        stop("\nInterrupted.")
     if command in ("install", "check") and (reason := unfit()):
         print(reason)
         sys.exit(1)
