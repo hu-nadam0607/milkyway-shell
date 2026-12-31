@@ -327,6 +327,8 @@ ShellRoot {
         notifIcon: root.toast.icon
         notifCount: notifs.history.length
         hintVisible: root.hintVisible
+        islandBusy: root.settingsOpen || root.card !== "" || wpPicker.open || Theme.overview
+        bt.onNote: (title, text) => root.notice("Bluetooth", title, text, "󰂯")
         hint: root.hint
         gameMode: gameMode.active
         recorder: recorder

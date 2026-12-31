@@ -55,6 +55,7 @@ PanelWindow {
     property string notifIcon: ""
     property int notifCount: 0
     property bool hintVisible: false
+    property bool islandBusy: false      // something else hangs where the island opens
     property var hint: ({ icon: "", title: "", text: "", on: false })
     property bool gameMode: false
     property var recorder: null          // Recorder

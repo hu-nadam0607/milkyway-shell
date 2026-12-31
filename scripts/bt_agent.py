@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bluetooth agent for milkyway-shell: pairing with codes, visibility, receiving and sending files.
 Lives only as long as there is something to do. One JSON per line: commands on stdin, events on stdout."""
-import json, os, shutil, subprocess, sys, time
+import json, os, shutil, sys, time
 import dbus, dbus.service, dbus.mainloop.glib
 from gi.repository import GLib, Gio
 from lang import t as tr
@@ -54,8 +54,9 @@ def name_of(path):
     return str(get(sysb, BZ, path, BZ + ".Device1", "Alias", tr("Unknown device")))
 
 
-def notify(title, body):
-    subprocess.Popen(["notify-send", "-a", "Bluetooth", "-i", "bluetooth", title, body], stderr=subprocess.DEVNULL)
+def note(title, body):
+    """For the island and the list of notifications"""
+    emit("note", title=title, text=body)
 
 
 WHY = {"AuthenticationFailed": "The code did not match, or the device declined.", "AuthenticationCanceled": "Pairing was cancelled.",
@@ -186,49 +187,66 @@ def deliver(src, name):
     return dst
 
 
-def track(path, way, name, who, done=None):
-    transfers[path] = dict(way=way, name=name, who=who, size=0, file="", done=done)
-
+def track(path, way, name, who, done=None, before=0, whole=0):
+    """Follows a transfer to its end. "before" and "whole" are the bytes of all the files, if there are several."""
     def changed(iface, ch, _inv):
         t = transfers.get(path)
         if not t:
             return
-        p = dbus.Interface(ses.get_object(OB, path), PROPS)
         try:
-            a = p.GetAll(OB + ".Transfer1")
+            a = dbus.Interface(ses.get_object(OB, path), PROPS).GetAll(OB + ".Transfer1")
             t["size"], t["file"] = int(a.get("Size", t["size"])), str(a.get("Filename", t["file"]))
         except dbus.DBusException:
             pass
         st = str(ch.get("Status", ""))
         if st in ("complete", "error"):
-            m.remove()
-            transfers.pop(path)
-            emit("progress", name="", ratio=0)
-            finish(t, st == "complete")
-        elif "Transferred" in ch and t["size"]:
-            emit("progress", name=name, way=way, ratio=round(int(ch["Transferred"]) / t["size"], 3))
-    m = ses.add_signal_receiver(changed, "PropertiesChanged", PROPS, path=path)
-    emit("progress", name=name, way=way, ratio=0)
+            settle(path, st == "complete")
+        elif "Transferred" in ch and (whole or t["size"]):
+            emit("progress", name=name, way=way, ratio=round(min(1, (before + int(ch["Transferred"])) / (whole or t["size"])), 3))
+    match = ses.add_signal_receiver(changed, "PropertiesChanged", PROPS, path=path)
+    transfers[path] = dict(way=way, name=name, who=who, size=0, file="", done=done, match=match, cancelled=False)
+    if way == "in":
+        emit("progress", name=name, way=way, ratio=0)
 
 
-def finish(t, good):
-    if t["way"] == "in":
-        if good:
-            try:
-                notify(tr("File received: ") + t["who"], deliver(t["file"], t["name"]))
-            except OSError as e:
-                good = False
-                print(e, file=sys.stderr)
-        if not good:
-            notify(tr("Could not receive the file"), t["name"])
-    elif not good:
-        notify(tr("Could not send the file"), t["name"])
+def settle(path, good):
+    t = transfers.pop(path, None)
+    if not t:
+        return
+    t["match"].remove()
     if t["done"]:
         t["done"](good)
+        return
+    if good:
+        emit("progress", name=t["name"], way="in", ratio=1)
+    emit("progress", name="", ratio=0)
+    if good:
+        try:
+            note(tr("File received: ") + t["who"], deliver(t["file"], t["name"]).replace(os.path.expanduser("~"), "~", 1))
+        except OSError as e:
+            good = False
+            print(e, file=sys.stderr)
+    if not good:
+        note(tr("Receiving was cancelled") if t["cancelled"] else tr("Could not receive the file"), t["name"] + " • " + t["who"])
     idle()
 
 
-state = dict(registered=False, obex=False, until=0, timer=0, pairing=0, sending=False, picking=False, old_timeout=None)
+def gone(path, _interfaces):
+    """The other side may vanish without a word; if it did say something, that arrives first"""
+    if path in transfers:
+        GLib.timeout_add(500, lambda: settle(path, False))
+
+
+def cancel():
+    if state["stop"]:
+        state["stop"]()
+    for path, t in list(transfers.items()):
+        t["cancelled"] = True
+        dbus.Interface(ses.get_object(OB, path), OB + ".Transfer1").Cancel(reply_handler=lambda: None, error_handler=lambda e: print(e, file=sys.stderr))
+        GLib.timeout_add(1500, lambda path=path: settle(path, False))      # in case nobody confirms it
+
+
+state = dict(registered=False, obex=False, until=0, timer=0, pairing=0, sending=False, picking=False, stop=None, old_timeout=None)
 
 
 def register():
@@ -357,43 +375,58 @@ def send(mac):
 
 
 def push(mac, files):
-    state["sending"] = True
+    if state["sending"]:
+        return note(tr("Could not send the file"), tr("Another operation is already running."))
     dev = device(mac)
     who = name_of(dev) if dev else mac
+    what = os.path.basename(files[0]) if len(files) == 1 else tr("%d files") % len(files)
+    sizes = [os.path.getsize(f) for f in files]
     cl = dbus.Interface(ses.get_object(OB, "/org/bluez/obex"), OB + ".Client1")
-    emit("progress", name=os.path.basename(files[0]), way="out", ratio=0)
+    job = dict(session=None, cancelled=False)
 
-    def end(good, text):
-        state["sending"] = False
+    def stop():
+        job["cancelled"] = True
+        if not job["session"]:      # still calling the other device
+            end(False)
+
+    def end(good, why=""):
+        if job["session"]:
+            cl.RemoveSession(job["session"], reply_handler=lambda: None, error_handler=lambda e: None)
+        state["sending"], state["stop"] = False, None
+        if good:
+            emit("progress", name=what, way="out", ratio=1)
         emit("progress", name="", ratio=0)
-        emit("result", ok=good, text=text)
+        if good:
+            note(tr("Sent: ") + who, what)
+        else:
+            note(tr("Sending was cancelled") if job["cancelled"] else tr("Could not send the file"), what + " • " + (why or who))
         idle()
 
-    def opened(s):
-        total = len(files)
+    def opened(session):
+        if job["cancelled"]:
+            cl.RemoveSession(session, reply_handler=lambda: None, error_handler=lambda e: None)
+            return
+        job["session"] = session
+        step(0)
 
-        def close():
-            try:
-                cl.RemoveSession(s)
-            except dbus.DBusException:
-                pass
+    def failed(_error):
+        if not job["cancelled"]:
+            end(False, tr("The device is not accepting files right now."))
 
-        def step(good=True):
-            if not good or not files:
-                close()
-                if good:
-                    notify(tr("Sent: ") + who, tr("%d files") % total)
-                return end(good, tr("Sent: %d files") % total if good else tr("Could not send."))
-            f = files.pop(0)
-            try:
-                path, _ = dbus.Interface(ses.get_object(OB, s), OB + ".ObjectPush1").SendFile(f)
-                track(path, "out", os.path.basename(f), who, step)
-            except dbus.DBusException as e:
-                close()
-                end(False, reason(e))
-        step()
-    cl.CreateSession(mac, {"Target": "opp"}, reply_handler=opened, timeout=40,
-                     error_handler=lambda e: end(False, tr("The device is not accepting files right now.")))
+    def step(i):
+        if i == len(files):
+            return end(True)
+        if job["cancelled"]:
+            return end(False)
+        try:
+            path, _ = dbus.Interface(ses.get_object(OB, job["session"]), OB + ".ObjectPush1").SendFile(files[i])
+        except dbus.DBusException as e:
+            return end(False, reason(e))
+        track(path, "out", os.path.basename(files[i]), who, lambda good: step(i + 1) if good else end(False), sum(sizes[:i]), sum(sizes))
+
+    state["sending"], state["stop"] = True, stop
+    emit("progress", name=what, way="out", ratio=0)
+    cl.CreateSession(mac, {"Target": "opp"}, reply_handler=opened, timeout=40, error_handler=failed)
 
 
 def busy():
@@ -411,7 +444,7 @@ def on_line(ch, cond):
         return False
     try:
         c = json.loads(line)
-        {"pair": lambda: pair(c["mac"]), "visible": lambda: visible(bool(c["on"])), "send": lambda: send(c["mac"]),
+        {"pair": lambda: pair(c["mac"]), "visible": lambda: visible(bool(c["on"])), "send": lambda: send(c["mac"]), "cancel": cancel,
          "reply": lambda: asker.reply(c["id"], bool(c["ok"]), str(c.get("text", "")))}[c["cmd"]]()
     except Exception as e:
         print(repr(e), file=sys.stderr)
@@ -424,6 +457,7 @@ if __name__ == "__main__":
     Agent(sysb, AGENT)
     ObexAgent(ses, OBEX_AGENT)
     sysb.add_signal_receiver(dev_changed, "PropertiesChanged", PROPS, path_keyword="path")
+    ses.add_signal_receiver(gone, "InterfacesRemoved", OM, bus_name=OB)
     io = GLib.IOChannel.unix_new(0)
     io.set_encoding("utf-8")
     GLib.io_add_watch(io, GLib.PRIORITY_DEFAULT, GLib.IO_IN | GLib.IO_HUP, on_line)

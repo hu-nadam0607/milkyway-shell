@@ -4,7 +4,7 @@ import Quickshell.Wayland
 import qs.components
 import qs.core
 
-// The island opened: one window that morphs between the tabs, a notification, the volume display and short hints.
+// The island opened: one window that morphs between the tabs, a notification, the volume display, short hints and a file on its way.
 // The window never resizes, only the shape drawn inside it does.
 PanelWindow {
     id: drop
@@ -17,11 +17,15 @@ PanelWindow {
     readonly property bool showsNotif: bar.notifVisible && !bar.expanded && !showsHint
     readonly property bool showsHint: bar.hintVisible && !bar.expanded     // brief, so it may go before a notification
     readonly property bool showsVolume: bar.volumeOsdVisible && !bar.expanded && !bar.notifVisible && !showsHint
-    readonly property bool wanted: bar.expanded || showsNotif || showsVolume || showsHint
+    // Can take minutes, so it makes way for everything else, and for a film in full screen
+    readonly property bool showsTransfer: bar.bt.transfer !== null && !bar.islandBusy && !bar.covered && !bar.expanded && !bar.notifVisible && !showsVolume && !showsHint
+    readonly property bool wanted: bar.expanded || showsNotif || showsVolume || showsHint || showsTransfer
     readonly property bool ticking: content.ticking
 
-    readonly property real targetW: bar.expanded ? content.implicitWidth : (showsNotif ? toast.implicitWidth : (showsVolume ? Math.max(220, volume.implicitWidth + 44) : (showsHint ? Math.max(220, hint.implicitWidth + 48) : pillWidth)))
-    readonly property real targetH: bar.expanded ? content.implicitHeight : (showsNotif ? 68 : (showsVolume || showsHint ? 42 : 0))
+    readonly property real targetW: bar.expanded ? content.implicitWidth : showsNotif ? toast.implicitWidth
+        : showsVolume ? Math.max(220, volume.implicitWidth + 44) : showsHint ? Math.max(220, hint.implicitWidth + 48)
+        : showsTransfer ? transfer.implicitWidth + 44 : pillWidth
+    readonly property real targetH: bar.expanded ? content.implicitHeight : (showsNotif ? 68 : (showsVolume || showsHint || showsTransfer ? 42 : 0))
     readonly property real dropW: widthM.value
     readonly property real dropH: heightM.value
     // A hint of overshoot on the way out, a clean landing on the way back
@@ -101,6 +105,7 @@ PanelWindow {
         IslandToast { id: toast; anchors.fill: parent; bar: drop.bar; shown: drop.showsNotif }
         IslandVolume { id: volume; anchors.centerIn: parent; bar: drop.bar; shown: drop.showsVolume }
         IslandHint { id: hint; anchors.centerIn: parent; bar: drop.bar; shown: drop.showsHint }
+        IslandTransfer { id: transfer; anchors.centerIn: parent; bar: drop.bar; shown: drop.showsTransfer }
         IslandContent {
             id: content
             bar: drop.bar

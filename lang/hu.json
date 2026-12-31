@@ -135,7 +135,6 @@
  "Could not refresh – click to try again": "Nem sikerült frissíteni – kattints az újrapróbáláshoz",
  "Could not save the appearance": "Nem sikerült elmenteni a megjelenést",
  "Could not send the file": "Nem sikerült a küldés",
- "Could not send.": "Nem sikerült a küldés.",
  "Crop": "Metszet",
  "Currently in use": "Most ez van beállítva",
  "Custom colour": "Saját szín",
@@ -491,7 +490,6 @@
  "Send file": "Fájl küldése",
  "Send over Bluetooth": "Küldés Bluetoothon",
  "Sent: ": "Elküldve: ",
- "Sent: %d files": "Elküldve: %d fájl",
  "Server domain, e.g. university.edu": "Kiszolgáló tartománya, pl. egyetem.hu",
  "Set a random wallpaper": "Véletlenszerű háttérkép beállítása",
  "Set height": "Magasság állítása",
@@ -724,5 +722,7 @@
  "Should it fail three times, %1 starts by itself; it is still installed.": "Ha háromszor nem indul el, magától a(z) %1 jön be; az telepítve maradt.",
  "Should it fail three times, you can log in as text.": "Ha háromszor nem indul el, szövegesen tudsz bejelentkezni.",
  "The login screen you have now stays installed, and comes back by itself should ours fail.": "A mostani bejelentkező képernyőd telepítve marad, és magától visszajön, ha a miénk nem indulna el.",
- "By hand, also from the text console: sudo milkyway-greeter-off": "Kézzel, szöveges bejelentkezésből is: sudo milkyway-greeter-off"
+ "By hand, also from the text console: sudo milkyway-greeter-off": "Kézzel, szöveges bejelentkezésből is: sudo milkyway-greeter-off",
+ "Sending was cancelled": "Küldés megszakítva",
+ "Receiving was cancelled": "Fogadás megszakítva"
 }

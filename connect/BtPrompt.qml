@@ -88,4 +88,5 @@ Column {
         Rectangle { y: 25; width: parent.width; height: 2; radius: 1; color: Theme.c("#26FFFFFF") }
         Rectangle { y: 24; width: parent.width * (bp.a.transfer ? bp.a.transfer.ratio : 0); height: 4; radius: 2; color: bp.bar.accent2Color }
     }
+    PillButton { visible: bp.a.transfer !== null; anchors.right: parent.right; bar: bp.bar; text: Tr.t("Cancel"); onClicked: bp.a.cancel() }
 }
