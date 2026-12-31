@@ -724,5 +724,19 @@
  "The login screen you have now stays installed, and comes back by itself should ours fail.": "A mostani bejelentkező képernyőd telepítve marad, és magától visszajön, ha a miénk nem indulna el.",
  "By hand, also from the text console: sudo milkyway-greeter-off": "Kézzel, szöveges bejelentkezésből is: sudo milkyway-greeter-off",
  "Sending was cancelled": "Küldés megszakítva",
- "Receiving was cancelled": "Fogadás megszakítva"
+ "Receiving was cancelled": "Fogadás megszakítva",
+ "Emoji": "Emoji",
+ "Emoji picker (Mod+.)": "Emojiválasztó (Mod+.)",
+ "All of them": "Mind",
+ "Smileys": "Szmájlik",
+ "People and gestures": "Emberek és mozdulatok",
+ "Animals and nature": "Állatok és természet",
+ "Food and drink": "Étel és ital",
+ "Travel and places": "Utazás és helyek",
+ "Activities": "Programok és sport",
+ "Objects": "Tárgyak",
+ "Symbols": "Jelek",
+ "Flags": "Zászlók",
+ "Picked lately": "Legutóbbiak",
+ "Enter: to the clipboard, then Ctrl+V.": "Enter: a vágólapra, utána Ctrl+V."
 }

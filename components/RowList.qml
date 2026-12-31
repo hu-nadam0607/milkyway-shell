@@ -10,6 +10,7 @@ Item {
     property int count: 0
     property int most: 8                 // rows to show at once
     property real rowH: 36
+    property bool marked: true           // draws the marker of the selected row itself
     property bool live: true             // may it animate?
     property color accent: Theme.accent
     property int selected: 0
@@ -63,12 +64,14 @@ Item {
         }
     }
 
-    // Rows slide under a resting pointer while scrolling; only a pointer that really moved may select
-    property point lastPointer
+    // Rows slide under a resting pointer while scrolling or unfolding; only one that really moved, on the screen, may select
+    property var lastPointer: null
     function pointAt(index, x, y) {
-        if (x === rl.lastPointer.x && y === rl.lastPointer.y) return;
-        rl.lastPointer = Qt.point(x, y);
+        const was = rl.lastPointer, now = rl.mapToItem(null, x, y);
+        rl.lastPointer = now;
+        if (!was || (Math.abs(now.x - was.x) < 1 && Math.abs(now.y - was.y) < 1)) return false;
         rl.selected = index;
+        return true;
     }
 
     Item {
@@ -82,7 +85,7 @@ Item {
             y: at - rl.pos
             radius: 10
             color: Qt.rgba(rl.accent.r, rl.accent.g, rl.accent.b, 0.22)
-            visible: rl.count > 0
+            visible: rl.marked && rl.count > 0
             Behavior on height { enabled: rl.live; NumberAnimation { duration: Theme.ms(160); easing.type: Easing.OutCubic } }
             Rectangle {
                 width: 3; height: parent.height - 18; radius: 1.5

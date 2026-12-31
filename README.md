@@ -25,7 +25,7 @@ The whole video, a minute and a half in 1080p with sound: [download it](https://
 | ![Notifications](assets/readme/notifications.jpg) | ![Overview](assets/readme/overview.jpg) |
 | ![Login screen](assets/readme/login.jpg) | ![Lock screen](assets/readme/lock.jpg) |
 
-**What is in it:** an island with dashboard, media, performance and weather; launcher, notifications, clipboard history, wallpapers (moving ones
+**What is in it:** an island with dashboard, media, performance and weather; launcher, notifications, clipboard history, emoji picker, wallpapers (moving ones
 too), quick switches, power menu, lock screen, idle handling, administrator password prompt (polkit), a list of all shortcuts, and settings for
 network, Bluetooth, sound, screens, keyboard, mouse, colours and default programs. It speaks English and Hungarian.
 
@@ -172,6 +172,8 @@ Settings (Mod+I). Only game mode comes after this file.
 - The list of shortcuts (Mod+F1) is read from your Niri configuration; `hotkey-overlay-title="..."` on a bind gives it a text of your own.
 - Clipboard history (Mod+C) is on by default and lives in `~/.cache/milkyway-shell/clipboard`. Copies marked as secret by
   password managers aren't kept. It can be turned off under Programs, Clipboard.
+- The emoji picker (Mod+.) finds them by their English and Hungarian names, whichever language is set. What you pick goes to the clipboard,
+  and with it into the history, where it can be found by its name too.
 - The tray icon for updates only looks (pacman, AUR, APT, DNF, Zypper, XBPS, Flatpak, Snap: whatever is installed), half a minute after login and then every
   few hours; nothing is ever installed by it. On Arch it needs `pacman-contrib`. The page is under Programs, Updates.
 - Game mode (quick switches, bottom edge) stops every animation, transparency, blur and a live wallpaper, in Niri and in the shell,
@@ -184,7 +186,7 @@ Settings (Mod+I). Only game mode comes after this file.
 ## Packages
 
 Needs `niri`, `quickshell` 0.3, `python`, `python-pillow`, `python-gobject`, `networkmanager`, `bluez-utils`, `pipewire` with `wireplumber`, `pipewire-pulse` and `libpulse`, `awww`, `greetd` with `greetd-agreety`, `polkit`,
-`xdg-desktop-portal-gnome`, `grim`, `slurp`, `wl-clipboard`, `cliphist`, `ffmpeg`, `libnotify`, `curl`, `playerctl`, `inter-font` and JetBrainsMono Nerd Font.
+`xdg-desktop-portal-gnome`, `grim`, `slurp`, `wl-clipboard`, `cliphist`, `ffmpeg`, `libnotify`, `curl`, `playerctl`, `inter-font`, `noto-fonts-emoji` and JetBrainsMono Nerd Font.
 
 The installer offers to install all of these, and the optional ones below that are in Arch's own repositories.
 
@@ -238,7 +240,7 @@ opens web pages, files and the like, and any other program works as well. How ea
 | Folder | What |
 |---|---|
 | `shell.qml`, `core/`, `components/` | entry point; settings, theme, springs and translation; shared parts |
-| `bar/`, `frame/`, `island/`, `popups/`, `quick/`, `launcher/`, `notifications/`, `settings/`, `wallpaper/`, `welcome/`, `connect/`, `screenshot/`, `record/`, `auth/`, `clipboard/`, `help/` | one folder per surface |
+| `bar/`, `frame/`, `island/`, `popups/`, `quick/`, `launcher/`, `notifications/`, `settings/`, `wallpaper/`, `welcome/`, `connect/`, `screenshot/`, `record/`, `auth/`, `clipboard/`, `emoji/`, `help/` | one folder per surface |
 | `lock.qml`, `lock.sh`, `lock/` | lock screen, a process of its own |
 | `greeter.qml`, `greeter/` | login screen, run by greetd |
 | `services/`, `scripts/` | what works in the background; Python and shell helpers |
@@ -260,4 +262,5 @@ Nothing personal is stored in this folder. Settings live in `~/.config/milkyway-
 [GPL-3.0-or-later](LICENSE), © 2026 hu-nadam0607. It comes without any warranty.
 
 The signs on the folder icons (`themes/icons/glyphs.json`) are from [Material Design Icons](https://pictogrammers.com/library/mdi/), Apache License 2.0
-([text](themes/icons/LICENSE-glyphs)). Weather data by [Open-Meteo](https://open-meteo.com) (CC BY 4.0). The wallpapers in `wallpapers/`, which the pictures and the video show too, are AI-generated (see [above](#wallpapers)). The music of the video was made for this project.
+([text](themes/icons/LICENSE-glyphs)). The names of the emoji (`emoji/emoji.tsv`) come from [emojibase](https://github.com/milesj/emojibase) (MIT) and
+[Unicode CLDR](https://cldr.unicode.org) (Unicode License v3), by way of GTK ([texts](emoji/LICENSE-names)). Weather data by [Open-Meteo](https://open-meteo.com) (CC BY 4.0). The wallpapers in `wallpapers/`, which the pictures and the video show too, are AI-generated (see [above](#wallpapers)). The music of the video was made for this project.

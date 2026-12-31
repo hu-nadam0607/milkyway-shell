@@ -4,12 +4,13 @@ import Quickshell.Io
 import Quickshell.Wayland
 import qs.components
 import qs.core
+import qs.emoji
 
 // Clipboard history (Mod+C): Enter puts an entry back on the clipboard, Delete forgets it, typing searches
 DropCard {
     id: win
     signal done()
-    property var items: []               // { id, text, image }, the newest first
+    property var items: []               // { id, text, image }, for an emoji also { name, find }; the newest first
     property var hits: []
     property var thumbs: ({})            // id -> file
     property bool loaded: false
@@ -22,7 +23,7 @@ DropCard {
     readonly property var script: ["python3", Quickshell.shellPath("scripts/clipboard.py")]
     function look(keep) {
         const q = field.text.trim().toLowerCase();
-        win.hits = q === "" ? win.items : win.items.filter(i => i.text.toLowerCase().includes(q));
+        win.hits = q === "" ? win.items : win.items.filter(i => i.text.toLowerCase().includes(q) || (i.find && i.find.includes(Emoji.fold(q))));
         if (keep) rows.stay(); else rows.toStart();
     }
     function take(item) {

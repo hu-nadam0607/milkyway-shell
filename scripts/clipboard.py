@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Clipboard history, kept by cliphist in a database of the shell's own (~/.cache/milkyway-shell/clipboard).
   store <n>     takes a new entry from stdin and keeps the last n; run by wl-paste --watch
-  list          {"items": [...]} on the first line, then {"thumb": {id: file}} for every picture
+  list          {"items": [...]} on the first line (an emoji comes with its name and the words that find it), then {"thumb": {id: file}} for every picture
   copy <id>     back onto the clipboard
   delete <id>
   wipe
@@ -18,6 +18,21 @@ def store(keep):
     os.umask(0o077)
     os.makedirs(DIR, exist_ok=True)
     os.execvp("cliphist", [*CLIPHIST, "-max-items", str(int(keep)), "store"])
+
+
+def name_emoji(items):
+    """An emoji can't be typed into the search, its name can"""
+    some = [i for i in items if not i["image"] and len(i["text"]) < 12 and not i["text"].isascii()]
+    if not some:
+        return
+    from lang import english
+    name = 3 if english() else 2
+    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "emoji/emoji.tsv"), encoding="utf-8") as f:
+        known = {line[:line.index("\t")]: line for line in f}
+    for i in some:
+        if line := known.get(i["text"].strip()):
+            parts = line.rstrip("\n").split("\t")
+            i["name"], i["find"] = parts[name], parts[4]
 
 
 def main(args):
@@ -43,6 +58,7 @@ def main(args):
         # Browsers hand over a picture together with a bit of HTML pointing at it
         near = {str(int(n) + d) for n in pictures for d in (-1, 1)}
         items = [i for i in items if not (i["id"] in near and re.match(r"\s*(<meta [^>]*>)?\s*<img ", i["text"]))]
+        name_emoji(items)
         print(json.dumps({"items": items}), flush=True)
         thumbs = os.path.join(DIR, "thumbs")
         os.makedirs(thumbs, exist_ok=True)

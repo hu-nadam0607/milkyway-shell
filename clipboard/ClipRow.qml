@@ -37,7 +37,7 @@ Item {
         anchors.right: x.left; anchors.rightMargin: 8
         anchors.verticalCenter: parent.verticalCenter
         font.family: Theme.fontText; font.pixelSize: Theme.fsText
-        text: row.item?.text || ""
+        text: (row.item?.text || "") + (row.item?.name ? "   " + row.item.name : "")
         textFormat: Text.PlainText
         color: row.sel ? Theme.c("#FFFFFF") : Theme.c("#D0D8E0")
         maximumLineCount: 2; wrapMode: Text.Wrap; elide: Text.ElideRight

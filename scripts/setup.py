@@ -178,7 +178,7 @@ NEEDED = [
     ("networkmanager", "nmcli"), ("bluez", lambda: os.path.exists("/usr/lib/bluetooth/bluetoothd")), ("bluez-utils", "bluetoothctl"), ("pipewire", "pipewire"), ("wireplumber", "wpctl"), ("libpulse", "pactl"),
     ("awww", "awww"), ("polkit", "pkexec"), ("grim", "grim"), ("slurp", "slurp"), ("wl-clipboard", "wl-copy"),
     ("cliphist", "cliphist"), ("ffmpeg", "ffmpeg"), ("libnotify", "notify-send"), ("curl", "curl"), ("playerctl", "playerctl"),
-    ("inter-font", font("Inter")), ("ttf-jetbrains-mono-nerd", font("JetBrainsMono Nerd Font")),
+    ("inter-font", font("Inter")), ("noto-fonts-emoji", font("Noto Color Emoji")), ("ttf-jetbrains-mono-nerd", font("JetBrainsMono Nerd Font")),
     # What talks to PulseAudio, the sound page of the shell among it, needs one of the two servers
     ("pipewire-pulse", lambda: os.path.exists("/usr/lib/systemd/user/pipewire-pulse.service") or shutil.which("pulseaudio") is not None),
     # Niri wants a portal and ffmpeg a JACK, no matter which. Left to choose, pacman offers the portal of COSMIC and a second sound server first.

@@ -16,7 +16,7 @@ CONF = os.path.join(paths.NIRI, "config.kdl")
 
 SHELL = {
     "toggleLauncher": "Applications", "togglePower": "Power menu", "toggleSettings": "Settings", "toggleNotifs": "Notifications",
-    "toggleQuick": "Quick switches", "toggleWallpapers": "Wallpapers", "toggleClipboard": "Clipboard history", "toggleShortcuts": "Shortcuts",
+    "toggleQuick": "Quick switches", "toggleWallpapers": "Wallpapers", "toggleClipboard": "Clipboard history", "toggleShortcuts": "Shortcuts", "toggleEmoji": "Emoji",
     "lock": "Lock", "screenshotFull": "Screenshot", "screenshotRegion": "Screenshot of an area", "recordFull": "Screen recording", "recordRegion": "Recording of an area",
     "toggleGameMode": "Game mode", "toggleLiveWallpaper": "Live wallpaper", "toggleDnd": "Do not disturb",
     "toggleNightShift": "Night Shift", "randomWallpaper": "Random wallpaper", "openWelcome": "Welcome screen",
@@ -43,7 +43,7 @@ PROGRAMS = {"maximize.sh": ("windows", "Maximise window")}
 MEDIA = {"XF86AudioRaiseVolume": "Louder", "XF86AudioLowerVolume": "Quieter", "XF86AudioMute": "Mute", "XF86AudioMicMute": "Mute microphone",
          "XF86AudioPlay": "Play, pause", "XF86AudioNext": "Next track", "XF86AudioPrev": "Previous track", "XF86AudioStop": "Stop",
          "XF86MonBrightnessUp": "Brighter", "XF86MonBrightnessDown": "Darker"}
-KEYS = {"Left": "←", "Right": "→", "Up": "↑", "Down": "↓", "Return": "Enter", "Escape": "Esc", "Print": "PrtSc", "Super": "Mod", "WheelScrollUp": "wheel ↑",
+KEYS = {"Left": "←", "Right": "→", "Up": "↑", "Down": "↓", "Return": "Enter", "Escape": "Esc", "Print": "PrtSc", "Super": "Mod", "Period": ".", "WheelScrollUp": "wheel ↑",
         "WheelScrollDown": "wheel ↓", "XF86AudioRaiseVolume": "Vol +", "XF86AudioLowerVolume": "Vol −", "XF86AudioMute": "Mute", "XF86AudioMicMute": "Mic",
         "XF86AudioPlay": "Play", "XF86AudioNext": "Next", "XF86AudioPrev": "Prev", "XF86AudioStop": "Stop", "XF86MonBrightnessUp": "☀ +", "XF86MonBrightnessDown": "☀ −"}
 

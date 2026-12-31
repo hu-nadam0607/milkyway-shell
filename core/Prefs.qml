@@ -118,6 +118,7 @@ Singleton {
             property bool recMic: false         // and what is said
             property bool clipOn: true          // remember what was copied
             property int clipMax: 100
+            property string emojiLast: ""       // the ones picked lately, the newest first
             property bool updOn: true           // look for updates of the installed programs
             property int updHours: 3
             property string updSkip: ""         // package managers left out, by their id in updates.py

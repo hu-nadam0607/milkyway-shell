@@ -7,6 +7,7 @@ import qs.auth
 import qs.bar
 import qs.clipboard
 import qs.core
+import qs.emoji
 import qs.help
 import qs.lock
 import qs.notifications
@@ -53,7 +54,7 @@ ShellRoot {
         root.launcherOpen = !root.launcherOpen;
         if (root.launcherOpen) topBar.focusLauncher();
     }
-    // Cards that only exist while they are open: "clip" or "keys"
+    // Cards that only exist while they are open: "clip", "keys" or "emoji"
     property string card: ""
     function toggleCard(which) {
         root.closeOthers("card");
@@ -62,6 +63,7 @@ ShellRoot {
         root.card = root.card === which ? "" : which;
         if (root.card === "clip") clipCard.activeAsync = true;
         if (root.card === "keys") keysCard.activeAsync = true;
+        if (root.card === "emoji") emojiCard.activeAsync = true;
     }
     function togglePower() { root.closeOthers("power"); root.powerMenuOpen = !root.powerMenuOpen; }
     function toggleSettings() { root.closeOthers("settings"); root.settingsOpen = !root.settingsOpen; }
@@ -124,6 +126,7 @@ ShellRoot {
         function toggleWallpapers(): void { wpPicker.toggle(); }
         function toggleClipboard(): void { root.toggleCard("clip"); }
         function toggleShortcuts(): void { root.toggleCard("keys"); }
+        function toggleEmoji(): void { root.toggleCard("emoji"); }
         function openWelcome(): void { welcome.show(); }
         function setScheme(s: string): void { if (["auto", "light", "dark"].includes(s)) Prefs.o.scheme = s; }
         function setLanguage(l: string): void { if (["hu", "en"].includes(l)) Prefs.o.lang = l; }
@@ -267,6 +270,10 @@ ShellRoot {
     LazyLoader {
         id: keysCard
         Shortcuts { bar: topBar; open: root.card === "keys"; onDone: root.card = ""; onGone: Qt.callLater(() => { if (root.card !== "keys") keysCard.active = false; }) }
+    }
+    LazyLoader {
+        id: emojiCard
+        EmojiCard { bar: topBar; open: root.card === "emoji"; onDone: root.card = ""; onGone: Qt.callLater(() => { if (root.card !== "emoji") emojiCard.active = false; }) }
     }
     LazyLoader {
         id: keepCard
