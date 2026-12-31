@@ -1,0 +1,19 @@
+// The overview: the workspaces as cards, with bar and frame staying where they are
+overview {
+    zoom 0.5
+    backdrop-color "#0B1020"
+
+    workspace-shadow {
+        softness 36
+        spread 6
+        offset x=0 y=8
+        color "#00000080"
+    }
+}
+
+// Super alone opens it. Niri's hot corner would do the same at the top left, where the launcher opens
+gestures {
+    hot-corners {
+        off
+    }
+}

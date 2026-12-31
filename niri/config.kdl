@@ -7,6 +7,9 @@ include optional=true "modules/cursor.kdl"
 include "modules/input.kdl"
 include "modules/outputs.kdl"
 include "modules/layout.kdl"
+include "modules/overview.kdl"
+// Written by the shell: what lies behind the workspaces in the overview, light or dark
+include optional=true "modules/backdrop.kdl"
 include "modules/autostart.kdl"
 // Only there if the shell colours Qt programs too
 include optional=true "modules/qt.kdl"

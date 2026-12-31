@@ -18,6 +18,7 @@ import signal
 import subprocess
 import sys
 
+import paths
 from backend import toolkits
 
 HOME = os.path.expanduser("~")
@@ -193,6 +194,13 @@ def yazi(p):
         subprocess.run(["ya", "emit-to", "0", "app:theme"], check=False, timeout=5)
 
 
+def backdrop(p):
+    """What lies behind the workspaces in Niri's overview. Next to a configuration of the user's own that is theirs to choose."""
+    if not paths.BESIDE and os.path.isdir(paths.MODULES):
+        write(os.path.join(paths.MODULES, "backdrop.kdl"),
+              ('// Written by milkyway-shell, follows the light or dark theme\noverview {\n    backdrop-color "%s"\n}\n' % ("#D3DCEA" if p["light"] else "#0B1020")).encode())
+
+
 def both_palettes(accent, accent2):
     return {n: palette(n == "light", accent, accent2) for n in ("light", "dark")}
 
@@ -211,6 +219,7 @@ def main():
     changed = write(STATE, json.dumps(p, indent=1).encode())
     ghostty(p)
     yazi(p)
+    backdrop(p)
     toolkits.apply(p, both_palettes(sys.argv[2].upper(), sys.argv[3].upper()), write, changed, sys.argv[4:])
 
 

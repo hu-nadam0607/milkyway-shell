@@ -30,6 +30,9 @@ QtObject {
     // A subdued accent: sinks into the glass in both themes
     function dim(col, k) { return light ? Palette.mix(col, glassColor, Math.min(0.75, (k - 1) * 0.5)) : Qt.darker(col, k); }
     readonly property color ink: light ? "#17305C" : "#FFFFFF"             // lines and stars drawn by shaders
+    property bool overview: false                                          // Niri shows the workspaces as cards
+    property real frameK: overview ? 0 : 1                                 // on those the shadow of the frame has no business
+    Behavior on frameK { NumberAnimation { duration: theme.ms(220); easing.type: Easing.OutCubic } }
     readonly property real shadowK: 1 - 0.58 * day                         // a pale surface needs less shadow
     readonly property color veil: Qt.rgba((6 + 238 * day) / 255, (8 + 239 * day) / 255, (16 + 235 * day) / 255, 0.4)     // over the wallpaper of the lock screen
 

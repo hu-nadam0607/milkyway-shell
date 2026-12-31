@@ -22,6 +22,9 @@ binds {
     Mod+Shift+Down { move-column-to-workspace-down; }
     Mod+Shift+K    { move-column-to-workspace-up; }
     Mod+Shift+J    { move-column-to-workspace-down; }
+    // ... to a new one that opens right above or below
+    Mod+Ctrl+Up   { move-column-to-new-workspace-above; }
+    Mod+Ctrl+Down { move-column-to-new-workspace-below; }
     Mod+Shift+1 { move-column-to-workspace 1; }
     Mod+Shift+2 { move-column-to-workspace 2; }
     Mod+Shift+3 { move-column-to-workspace 3; }

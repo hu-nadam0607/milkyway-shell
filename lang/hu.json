@@ -678,5 +678,8 @@
  "You can still switch by hand; it stays that way until the next time": "Közben kézzel is átkapcsolhatod, a következő időpontig úgy marad",
  "You see the effect while dragging, even when it is off": "Húzás közben kikapcsolva is látod a hatását",
  "Your palm won't move the pointer": "A tenyered nem mozdítja el a mutatót",
- "Your password is needed afterwards": "Utána a jelszavad kell"
+ "Your password is needed afterwards": "Utána a jelszavad kell",
+ "Every workspace at a glance (tap Super)": "Minden munkaterület egyben (koppints a Superre)",
+ "Window to a new one above": "Ablak új munkaterületre, fölé",
+ "Window to a new one below": "Ablak új munkaterületre, alá"
 }

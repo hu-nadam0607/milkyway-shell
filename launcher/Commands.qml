@@ -19,6 +19,7 @@ Singleton {
         { name: "Wallpaper", desc: Tr.t("Open the wallpaper picker (Mod+Shift+W)"), glyph: "󰸉", keys: "wallpaper hatterkep háttérkép", cmd: ipc("toggleWallpapers") },
         { name: "Scheme", desc: Tr.t("Light or dark theme, or automatic"), glyph: "󰔎", keys: "scheme theme tema téma", fill: "> scheme " },
         { name: "Random", desc: Tr.t("Set a random wallpaper"), glyph: "󰒝", keys: "random veletlen véletlen", cmd: ipc("randomWallpaper") },
+        { name: "Overview", desc: Tr.t("Every workspace at a glance (tap Super)"), glyph: "󰕰", keys: "overview workspaces attekintes áttekintés attekinto áttekintő munkateruletek munkaterületek", cmd: "niri msg action open-overview" },
         { name: "Clipboard", desc: Tr.t("Clipboard history (Mod+C)"), glyph: "󰆒", keys: "clipboard vagolap vágólap masolas másolás", cmd: ipc("toggleClipboard") },
         { name: "Shortcuts", desc: Tr.t("Every shortcut (Mod+F1)"), glyph: "󰌌", keys: "shortcuts keys gyorsbillentyuk gyorsbillentyűk billentyuk billentyűk help sugo súgó", cmd: ipc("toggleShortcuts") },
         { name: "Welcome", desc: Tr.t("Welcome screen with the main shortcuts"), glyph: "󰋗", keys: "welcome udvozlo üdvözlő kezdes kezdés", cmd: ipc("openWelcome") },

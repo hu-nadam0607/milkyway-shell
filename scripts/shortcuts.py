@@ -31,6 +31,7 @@ WINDOWS = {
 WORKSPACES = {
     "focus-workspace-up": "Previous workspace", "focus-workspace-down": "Next workspace", "focus-workspace": "Jump to a workspace",
     "move-column-to-workspace-up": "Window to the previous", "move-column-to-workspace-down": "Window to the next", "move-column-to-workspace": "Take window along",
+    "move-column-to-new-workspace-above": "Window to a new one above", "move-column-to-new-workspace-below": "Window to a new one below",
     "focus-workspace-previous": "Back to the last one", "toggle-overview": "Overview",
 }
 SYSTEM = {"quit": "Log out", "power-off-monitors": "Turn the screen off", "show-hotkey-overlay": "Niri's own list", "screenshot": "Screenshot of an area",
@@ -61,6 +62,8 @@ def binds(path, seen, out):
                 if b.a is None or b.word.startswith(("/-", "//")):
                     continue
                 action = next(kdl.nodes(text, b.a, b.b), None)
+                if action and action.word in ("press", "release") and action.a is not None:
+                    action = next(kdl.nodes(text, action.a, action.b), None)
                 if action:
                     # "Super+Shift+W" and "Shift+Mod+W" are the same keys to Niri
                     *mods, last = b.word.lower().split("+")

@@ -45,7 +45,7 @@ Six come with the shell, in 2560x1080: three dark ones, and three light ones tha
 **Arch Linux and systems based on it only**, such as EndeavourOS, CachyOS or Manjaro. The installer refuses anything else.
 
 - It is made and tried on Arch Linux itself. The others should work, because they have the same packages, but nobody has tried them yet.
-- Manjaro gets its packages some weeks later, so Niri or Quickshell may still be too old there. Needed are Niri 26.04 or newer and Quickshell 0.3.
+- Manjaro gets its packages some weeks later, so Niri or Quickshell may still be too old there. Needed are Niri 26.12 or newer and Quickshell 0.3.
 - Not SteamOS (its system is read-only) and not Artix (no systemd).
 - Any desktop may be there already: KDE Plasma, GNOME, Hyprland, COSMIC, Sway, Xfce… **Niri is installed next to it as a dependency**, and you choose
   between them when logging in.
@@ -134,6 +134,8 @@ Settings (Mod+I). Only game mode comes after this file.
 
 ## Worth knowing
 
+- Tap Super on its own for the overview: all workspaces as cards. Niri's hot corner at the top left is off; `gestures { hot-corners { top-left; }; }`
+  in your `user.kdl` brings it back.
 - With several screens each gets wallpaper, frame and a bar with its own workspaces; the panels open on the main one, chosen in Settings.
   Tested with simulated screens only.
 - The Monitor page of Settings writes `modules/outputs.kdl` in the Niri configuration of the shell, and only the lines that were changed.

@@ -9,8 +9,8 @@ Item {
     property real sx: 0                 // where this piece sits on the screen
     property real sy: 0
     clip: true
-    visible: Prefs.o.shadow > 0
-    opacity: Theme.shadowK * Prefs.o.shadow / 100
+    visible: Prefs.o.shadow > 0 && Theme.frameK > 0
+    opacity: Theme.frameK * Theme.shadowK * Prefs.o.shadow / 100
     BorderImage {
         x: fs.bar.frameW - fs.sx
         y: fs.bar.barH - fs.sy

@@ -194,6 +194,12 @@ ShellRoot {
     // --- Services ---
     IdleWatch { gameMode: root.gaming }
     Component.onCompleted: Night.check()      // the timer and the saved state apply from the start
+    // The overview has the screen to itself: what is open under it goes
+    Binding { target: Theme; property: "overview"; value: niri.overview }
+    Connections {
+        target: niri
+        function onOverviewChanged() { if (niri.overview) { root.closeOthers(""); root.expanded = false; topBar.activePopup = ""; } }
+    }
     NiriState { id: niri; onSwitched: output => { if (output === topBar.output) topBar.triggerWsPulse(); }
                 onLayoutSwitched: name => root.showHint("layout", "󰌌", Tr.t("Layout"), name, true)
                 onConfigFailed: Quickshell.execDetached(["python3", Quickshell.shellPath("scripts/niri_error.py")]) }

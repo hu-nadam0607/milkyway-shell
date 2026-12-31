@@ -934,7 +934,7 @@ def untouched(folder):
         return re.sub(r"#[0-9A-Fa-f]{6,8}\b|(?<=opacity )[\d.]+|(?<=blur )\w+", "", kdl.read(path))
     for path in glob.glob(folder + "/**", recursive=True):
         first = os.path.join(PLACED, os.path.relpath(path, HOME))
-        if not os.path.isfile(path) or path.endswith((".sync.bak", "/modules/cursor.kdl", "/modules/game.kdl")):
+        if not os.path.isfile(path) or path.endswith((".sync.bak", "/modules/cursor.kdl", "/modules/backdrop.kdl", "/modules/game.kdl")):
             continue
         if not os.path.exists(first) or look(path) != look(first):
             return False

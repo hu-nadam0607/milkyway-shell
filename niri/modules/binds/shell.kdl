@@ -9,6 +9,11 @@ binds {
     Mod+F1 repeat=false { spawn "~/.local/bin/milkyway" "toggleShortcuts"; }
     Mod+L repeat=false { spawn "~/.local/bin/milkyway" "lock"; }
 
+    // Every workspace at a glance: tap Super on its own. Shortcuts with Super stay what they are
+    Super {
+        release { toggle-overview; }
+    }
+
     // Screenshots: whole screen, region. Saved to ~/Pictures/Screenshots
     Mod+Print { spawn "~/.local/bin/milkyway" "screenshotFull"; }
     Mod+Shift+S { spawn "~/.local/bin/milkyway" "screenshotRegion"; }
