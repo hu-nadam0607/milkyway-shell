@@ -5,7 +5,7 @@ import qs.components
 import qs.core
 
 // One side of the screen frame: the narrow strip and its two rounded corners in a single window.
-// Also watches the spots that open on hover (right edge: notifications, near the bottom: wallpapers on the left, quick switches on the right).
+// Also watches the spots that open on hover (right edge: notifications, left near the bottom: wallpapers).
 PanelWindow {
     id: side
 
@@ -13,7 +13,6 @@ PanelWindow {
     property bool right: false
     readonly property bool rightTabs: right && !bar.plain
     readonly property bool leftTabs: !right && !bar.plain
-    readonly property bool quickHovered: rightTabs && Prefs.o.edgeQuick && quick.hovered
     readonly property bool edgeHovered: edgeHover.hovered || (rightTabs && Prefs.o.edgeNotifs && tab.hovered) || (leftTabs && Prefs.o.edgeWallpaper && walls.hovered)
     readonly property real bw: bar.frameBorderW
     readonly property real cw: bar.frameW + bar.innerR
@@ -35,14 +34,13 @@ PanelWindow {
         width: side.bar.frameW
         height: side.height - 7
         Region { x: tab.x + tab.width - tab.tabW; y: tab.y + 8; width: side.rightTabs ? tab.tabW : 0; height: side.rightTabs ? tab.height - 16 : 0 }
-        Region { x: quick.x + quick.width - quick.tabW; y: quick.y + 8; width: side.rightTabs ? quick.tabW : 0; height: side.rightTabs ? quick.height - 16 : 0 }
         Region { x: walls.x; y: walls.y + 8; width: side.leftTabs ? walls.tabW : 0; height: side.leftTabs ? walls.height - 16 : 0 }
     }
 
     Item {
         visible: side.right
         x: side.cw - 3; y: 7
-        width: 3; height: quick.y                // below that the quick switches are at home
+        width: 3; height: side.height - side.cw - 7
         HoverHandler { id: edgeHover }
     }
 
@@ -168,23 +166,13 @@ PanelWindow {
         sx: side.bar.scrW - side.cw
         sy: side.bar.barH - side.bw + y
     }
-    // Just above the bottom corner, where the quick switches come out
-    QuickTab {
-        id: quick
-        visible: side.rightTabs
-        bar: side.bar
-        width: side.cw; height: 76
-        y: side.height - side.cw - height + 12
-        sx: side.bar.scrW - side.cw
-        sy: side.bar.barH - side.bw + y
-    }
-    // The same on the left, for the wallpapers
+    // Just above the bottom corner, where the wallpapers come out
     WallpaperTab {
         id: walls
         visible: side.leftTabs
         bar: side.bar
         width: side.cw; height: 76
-        y: quick.y
-        sy: quick.sy
+        y: side.height - side.bar.frameW - (side.bar.cornerGap ?? 0) - height + (height - side.bar.notifTabH) / 2
+        sy: side.bar.barH - side.bw + y
     }
 }

@@ -8,7 +8,7 @@ Item {
     property var bar
     property var island
     readonly property bool hovered: zoneHover.hovered
-    readonly property real closedW: Math.max(108, core.implicitWidth + title.fullW + 32)
+    readonly property real closedW: Math.max(108, core.implicitWidth + recording.width + title.fullW + 32)
     readonly property var vizLevels: viz.shown
     function step(dt) { viz.step(dt); }
 
@@ -65,10 +65,23 @@ Item {
                 }
             }
 
+            Loader {
+                id: recording
+                active: Boolean(ip.bar.recorder?.active)
+                visible: active
+                width: item ? item.implicitWidth + 14 : 0
+                height: 20
+                anchors.verticalCenter: parent.verticalCenter
+                sourceComponent: Item {
+                    implicitWidth: label.implicitWidth
+                    RecordLabel { id: label; x: 14; anchors.verticalCenter: parent.verticalCenter; bar: ip.bar }
+                }
+            }
+
             Item {
                 id: title
                 property string text: ""
-                readonly property string wanted: Prefs.o.barTitle ? ip.bar.activeWindowTitle : ""
+                readonly property string wanted: Prefs.o.barTitle && !recording.active ? ip.bar.activeWindowTitle : ""
                 readonly property real fullW: wanted !== "" ? Math.min(300, Math.ceil(titleRow.implicitWidth) + 8) : 0
                 onWantedChanged: if (wanted !== "") text = wanted.length > 30 ? wanted.substring(0, 30) + "…" : wanted
                 Component.onCompleted: wantedChanged()

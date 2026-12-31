@@ -18,7 +18,9 @@ Singleton {
         bar: { barWs: true, barMedia: true, barBt: true, barWifi: true, barVolume: true, trayCollapse: true, capLeft: true, capMedia: true, capTray: true, capSystem: true, capFill: true, capSunk: true },
         island: { barTitle: true, viz: true, islandHover: true, islandTab: -1, osd: true, osdMs: 1600, hintKeys: true, hintAudio: true },
         notif: { dnd: false, notifSecs: 5, lockContent: true },
-        edges: { edgeLauncher: true, edgePower: true, edgeNotifs: true, edgeQuick: true, edgeWallpaper: true, notifTab: true, quickTab: true, wpTab: true, hoverWait: 0 },
+        edges: { edgeLauncher: true, edgePower: true, edgeNotifs: true, edgeQuick: true, edgeWallpaper: true, notifTab: true, quickTab: true, wpTab: true, hoverWait: 0,
+                 quickBt: true, quickWifi: true, quickGame: true, quickLive: true, quickShot: true, quickRec: true },
+        record: { recSound: true, recMic: false },
         clip: { clipOn: true, clipMax: 100 },
         updates: { updOn: true, updHours: 3, updSkip: "" },
         date: { hour12: false, dateOrder: "auto", dateNames: true, dateDay: true, clockDate: false, clockLong: true },
@@ -60,6 +62,12 @@ Singleton {
             property bool notifTab: true
             property bool quickTab: true
             property bool wpTab: true
+            property bool quickBt: true         // which of the quick switches are there
+            property bool quickWifi: true
+            property bool quickGame: true
+            property bool quickLive: true
+            property bool quickShot: true
+            property bool quickRec: true
             property bool barWs: true
             property bool barTitle: true
             property bool barMedia: true
@@ -101,6 +109,8 @@ Singleton {
             property int idleOff: 15
             property bool idleMedia: true
             property bool idleFull: true
+            property bool recSound: true        // recordings of the screen have what is playing
+            property bool recMic: false         // and what is said
             property bool clipOn: true          // remember what was copied
             property int clipMax: 100
             property bool updOn: true           // look for updates of the installed programs

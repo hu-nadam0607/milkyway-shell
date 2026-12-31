@@ -39,7 +39,7 @@ PanelWindow {
         bar: { file: "SettingsBar.qml", title: Tr.t("Bar"), desc: Tr.t("What is shown, and what sits in a capsule") },
         island: { file: "SettingsIsland.qml", title: "Island", desc: Tr.t("What it shows closed and open, short hints") },
         notif: { file: "SettingsNotif.qml", title: Tr.t("Notifications"), desc: Tr.t("Do not disturb, timing, lock screen") },
-        edges: { file: "SettingsEdges.qml", title: Tr.t("Open on hover"), desc: Tr.t("What opens from the edge of the screen, and how fast") },
+        edges: { file: "SettingsEdges.qml", title: Tr.t("Edges and switches"), desc: Tr.t("What opens from the edges, and the quick switches") },
         apps: { file: "SettingsApps.qml", title: Tr.t("Opening files"), desc: Tr.t("Which program opens files and links") },
         auto: { file: "SettingsAuto.qml", title: Tr.t("Autostart"), desc: Tr.t("What starts at login") },
         clip: { file: "SettingsClip.qml", title: Tr.t("Clipboard"), desc: Tr.t("History, opens with Mod+C") },

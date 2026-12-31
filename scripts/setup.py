@@ -168,6 +168,7 @@ NICE = [
     ("adw-gtk-theme", lambda: os.path.isdir("/usr/share/themes/adw-gtk3"), False, "colours of GTK programs"),
     ("qtengine", plugin("platformthemes", "engine"), True, "colours of Qt programs"),
     ("darkly-bin", plugin("styles", "arkly"), True, "colours of Qt programs"),
+    ("gpu-screen-recorder", "gpu-screen-recorder", False, "recording the screen"),
     ("mpvpaper", "mpvpaper", True, "live wallpapers"),
     ("sawari-git", "sawari", True, "visualiser"),
     ("papirus-icon-theme", lambda: os.path.isdir("/usr/share/icons/Papirus"), False, "pictures of the programs"),
@@ -556,6 +557,19 @@ def themes():
     return found
 
 
+def recordings():
+    """Where the shell puts recordings of the screen, in the system's own folder for videos"""
+    return out("bash", os.path.join(ROOT, "scripts/record.sh"), "folder")
+
+
+def recordings_folder():
+    if path := recordings():
+        try:
+            os.makedirs(path, exist_ok=True)
+        except OSError:
+            pass            # the recorder tries again, and says so if it can't
+
+
 def wallpaper():
     """Our pictures go beside the user's own. For the first login: a picture there was, or one of ours"""
     folder, chosen = os.path.join(HOME, "Pictures/Wallpapers"), os.path.join(CONFIG, "milkyway-shell/last_wallpaper")
@@ -648,6 +662,9 @@ def remember(j):
     for path in MADE:
         while path := os.path.dirname(path):
             homes.add(path)
+    if (path := recordings()).startswith(HOME + "/"):       # removed only while nothing is in it
+        rel = os.path.relpath(path, HOME)
+        homes |= {rel, os.path.dirname(rel)}
     j["empty"] = sorted((p for p in homes if not os.path.isdir(os.path.join(HOME, p))), key=len, reverse=True)
     write_journal(j)
 
@@ -783,6 +800,7 @@ def install():
             # Icons and cursor are settings of all desktops together, so where there are others they wait to be switched on
             write(prefs, json.dumps({"lang": "hu" if HU else "en", **({"ownIcons": False, "ownCursor": False} if others and not chosen else {})}))
         wallpaper()
+        recordings_folder()
         neighbours(j, units)
         put_themes(j, chosen)
     except (OSError, shutil.Error, KeyboardInterrupt) as e:
@@ -898,6 +916,7 @@ def update():
             note(here, here)
         if read_journal() is not None:
             spare()
+    recordings_folder()
     check()
     say("\nDone. The new version starts after \"milkyway restart\" or at the next login.")
 

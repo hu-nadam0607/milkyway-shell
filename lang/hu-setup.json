@@ -1,6 +1,7 @@
 {
  "Nobody to ask; run it with --yes to go without questions.": "Nincs kit megkérdezni; --yes kapcsolóval kérdés nélkül fut.",
  "screen sharing": "képernyőmegosztás",
+ "recording the screen": "képernyőfelvétel",
  "X11 programs": "X11-es programok",
  "USB drives": "pendrive-ok",
  "sending files over Bluetooth": "fájlküldés Bluetoothon",

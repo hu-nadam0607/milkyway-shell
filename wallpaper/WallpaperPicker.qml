@@ -130,7 +130,7 @@ Scope {
         readonly property bool tabbed: Prefs.o.wpTab         // without the tab it comes out of the bare frame at the same place
         readonly property real tabOut: win.tabbed && root.bar ? root.bar.notifTabOut : 0
         readonly property real tabH: root.bar ? root.bar.notifTabH : 44
-        readonly property real tabBottom: win.botY - win.innerR + 12 - (76 - win.tabH) / 2
+        readonly property real tabBottom: win.botY - (root.bar ? root.bar.cornerGap : 27)
         readonly property real q: win.p < 1 ? win.p * (2 - win.p) : win.p          // height leads, width follows
         readonly property real grown: Math.min(1, win.p * 3)
         Binding { target: root.bar; when: root.bar !== null; property: "wallpapersShown"; value: win.p > 0.003 }

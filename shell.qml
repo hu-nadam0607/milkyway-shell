@@ -11,6 +11,7 @@ import qs.help
 import qs.lock
 import qs.notifications
 import qs.quick
+import qs.record
 import qs.screenshot
 import qs.services
 import qs.settings
@@ -79,6 +80,7 @@ ShellRoot {
         root.notifPanelOpen = !root.notifPanelOpen;
     }
     function toggleQuick() {
+        if (topBar.quickEmpty) { root.openSettings("edges"); return; }       // nothing in it: that is where to change it
         if (!root.quickOpen) { root.closeOthers("quick"); topBar.activePopup = ""; }
         root.quickOpen = !root.quickOpen;
     }
@@ -94,6 +96,17 @@ ShellRoot {
         root.launcherOpen = false;
         root.expanded = false;
         shots.take(region, wait);
+    }
+
+    // The same again stops it
+    function record(region) {
+        if (recorder.active) { recorder.stop(); return; }
+        if (!recorder.able) { notifs.post(Tr.t("Screen recording"), Tr.t("Failed"), Tr.f("It needs the package %1.", "gpu-screen-recorder"), "󰑊"); return; }
+        wpPicker.closePicker();
+        root.closeOthers("");
+        root.expanded = false;
+        topBar.activePopup = "";
+        recorder.start(region, 450);
     }
 
     // quickshell ipc -p shell.qml call milkyway <function>
@@ -125,6 +138,8 @@ ShellRoot {
 
         function screenshotFull(): void { root.takeScreenshot(false, 0); }
         function screenshotRegion(): void { root.takeScreenshot(true, 0); }
+        function recordFull(): void { root.record(false); }
+        function recordRegion(): void { root.record(true); }
 
         // Called by the lock screen: get the reveal ready underneath it, then play it
         function unlockPrepare(): void { lockReveal.prepare(); }
@@ -266,6 +281,14 @@ ShellRoot {
         onFailed: notifs.post(Tr.t("Screenshot"), Tr.t("Failed"), Tr.t("The picture could not be saved."), "")
     }
 
+    Recorder {
+        id: recorder
+        function tell(what, file) { notifs.post(Tr.t("Screen recording"), what, file.replace(Quickshell.env("HOME") + "/", "~/"), "󰑊"); }
+        onSaved: (file, region, time) => tell((region ? Tr.t("Region") : Tr.t("Whole screen")) + " · " + time, file)
+        onBroken: (file, time) => tell(Tr.t("Interrupted") + " · " + time, file)
+        onFailed: notifs.post(Tr.t("Screen recording"), Tr.t("Failed"), Tr.t("The screen could not be recorded."), "󰑊")
+    }
+
     // --- Wallpaper ---
     WallpaperLayer {
         id: wpLayer
@@ -303,6 +326,7 @@ ShellRoot {
         hintVisible: root.hintVisible
         hint: root.hint
         gameMode: gameMode.active
+        recorder: recorder
         usb: usbWatch
         updates: updates
         screenSetup: screenSetup
@@ -349,6 +373,7 @@ ShellRoot {
     QuickPanel {
         bar: topBar
         game: gameMode
+        recorder: recorder
         wallpaper: wpLayer
         open: root.quickOpen
         hoverAllowed: !topBar.pinned && !(wpPicker.open && !wpPicker.byHover) && !(root.notifPanelOpen && !notifPanel.byHover)

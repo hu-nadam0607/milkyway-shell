@@ -57,6 +57,7 @@ PanelWindow {
     property bool hintVisible: false
     property var hint: ({ icon: "", title: "", text: "", on: false })
     property bool gameMode: false
+    property var recorder: null          // Recorder
     property var usb: null               // UsbWatch
     property var updates: null           // Updates
     property var screenSetup: null       // ScreenSetup
@@ -248,12 +249,14 @@ PanelWindow {
     property bool wallpapersShown: false         // and for WallpaperPicker
     readonly property real notifTabOut: 8        // how far the tab sticks out of the frame
     readonly property real notifTabH: 44
+    readonly property real cornerGap: innerR + 13        // from the corner of the frame to a tab beside it, so that its curve stays whole
     readonly property bool rightEdgeHovered: rightSide.edgeHovered
-    readonly property bool quickHovered: rightSide.quickHovered
+    property bool quickEmpty: false              // every quick switch was taken out in Settings
+    readonly property bool quickHovered: bottomSide.quickHovered
     readonly property bool wallpapersHovered: leftSide.edgeHovered
     FrameSide { id: leftSide; bar: bar.self }
     FrameSide { id: rightSide; bar: bar.self; right: true }
-    FrameBottom { bar: bar.self }
+    FrameBottom { id: bottomSide; bar: bar.self }
 
     IslandDrop { id: island; bar: bar.self; pillWidth: pill.closedW; pillHovered: pill.hovered }
     LauncherDrawer { id: launcherDrawer; bar: bar.self }

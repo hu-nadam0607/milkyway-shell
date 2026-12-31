@@ -17,7 +17,8 @@ CONF = os.path.join(paths.NIRI, "config.kdl")
 SHELL = {
     "toggleLauncher": "Applications", "togglePower": "Power menu", "toggleSettings": "Settings", "toggleNotifs": "Notifications",
     "toggleQuick": "Quick switches", "toggleWallpapers": "Wallpapers", "toggleClipboard": "Clipboard history", "toggleShortcuts": "Shortcuts",
-    "lock": "Lock", "screenshotFull": "Screenshot", "screenshotRegion": "Screenshot of an area", "toggleGameMode": "Game mode", "toggleLiveWallpaper": "Live wallpaper", "toggleDnd": "Do not disturb",
+    "lock": "Lock", "screenshotFull": "Screenshot", "screenshotRegion": "Screenshot of an area", "recordFull": "Screen recording", "recordRegion": "Recording of an area",
+    "toggleGameMode": "Game mode", "toggleLiveWallpaper": "Live wallpaper", "toggleDnd": "Do not disturb",
     "toggleNightShift": "Night Shift", "randomWallpaper": "Random wallpaper", "openWelcome": "Welcome screen",
 }
 WINDOWS = {

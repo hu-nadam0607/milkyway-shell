@@ -134,6 +134,10 @@ Settings (Mod+I). Only game mode comes after this file.
 
 ## Worth knowing
 
+- Which quick switches are there is up to you: Mod+I, Bar and Island, Edges and switches. The panel opens from the bottom edge, beside the right corner.
+- Recording the screen: the last of the quick switches, on the bottom edge beside the right corner (with `gpu-screen-recorder` installed). Choose the whole screen or an area, with or
+  without sound and microphone. The videos go to `Milkyway-shell_ScreenRecords` in your Videos folder. For a shortcut, bind `milkyway recordFull` or
+  `milkyway recordRegion` in `user.kdl`; the same again stops it.
 - The launcher finds open windows too, by title or program: Enter goes there. It also does sums (`12,5*(3+4)`, `200+10%`, `sqrt(2)`; angles in
   degrees), and Enter copies the result.
 - Tap Super on its own for the overview: all workspaces as cards. Niri's hot corner at the top left is off; `gestures { hot-corners { top-left; }; }`
@@ -148,7 +152,7 @@ Settings (Mod+I). Only game mode comes after this file.
   password managers aren't kept. It can be turned off under Programs, Clipboard.
 - The tray icon for updates only looks (pacman, AUR, APT, DNF, Zypper, XBPS, Flatpak, Snap: whatever is installed), half a minute after login and then every
   few hours; nothing is ever installed by it. On Arch it needs `pacman-contrib`. The page is under Programs, Updates.
-- Game mode (quick switches, bottom right corner) stops every animation, transparency, blur and a live wallpaper, in Niri and in the shell,
+- Game mode (quick switches, bottom edge) stops every animation, transparency, blur and a live wallpaper, in Niri and in the shell,
   until it is switched off or you log out. No setting is changed by it.
 - "Check for updates" on the About page only looks (`git fetch`), and only when you press it; `milkyway update` does the updating.
 - Screen sharing goes through Niri's own portal setting (`niri-portals.conf`, with `xdg-desktop-portal-gnome`). A `portals.conf` of yours in
@@ -158,15 +162,61 @@ Settings (Mod+I). Only game mode comes after this file.
 ## Packages
 
 Needs `niri`, `quickshell` 0.3, `python`, `python-pillow`, `python-gobject`, `networkmanager`, `bluez-utils`, `pipewire` with `wireplumber`, `pipewire-pulse` and `libpulse`, `awww`, `polkit`,
-`xdg-desktop-portal-gnome`, `grim`, `slurp`, `wl-clipboard`, `cliphist`, `ffmpeg`, `libnotify`, `curl`, `playerctl`, `inter-font` and JetBrainsMono Nerd Font. Optional: `mpvpaper` (live wallpapers), `sawari` (visualiser),
-`hyprlock` (stand-in should the lock screen fail), `fastfetch`, and what `themes/README.md` lists.
+`xdg-desktop-portal-gnome`, `grim`, `slurp`, `wl-clipboard`, `cliphist`, `ffmpeg`, `libnotify`, `curl`, `playerctl`, `inter-font` and JetBrainsMono Nerd Font.
+
+The installer offers to install all of these, and the optional ones below that are in Arch's own repositories.
+
+### From the AUR, by yourself
+
+The installer leaves these to you. **The shell works without them**; only what stands beside them is missing.
+
+| Package | What it gives |
+|---|---|
+| [`mpvpaper`](https://aur.archlinux.org/packages/mpvpaper) | live wallpapers (videos) |
+| [`sawari-git`](https://aur.archlinux.org/packages/sawari-git) | the music visualiser in the island and on its media page |
+| [`qtengine`](https://aur.archlinux.org/packages/qtengine) and [`darkly-bin`](https://aur.archlinux.org/packages/darkly-bin) | Qt programs in the colours of the shell; they belong together |
+
+With an AUR helper such as `paru` or `yay` (have a look at the build files first, as with anything from the AUR):
+
+```sh
+paru -S mpvpaper sawari-git qtengine darkly-bin
+```
+
+Then `milkyway restart`; for the colours of Qt programs log out and in once. `milkyway check` tells what is still missing.
+
+### Optional, from Arch's repositories
+
+| Package | What it gives |
+|---|---|
+| `gpu-screen-recorder` | recording the screen |
+| `hyprlock` | stand-in should the lock screen fail |
+| `papirus-icon-theme`, `librsvg`, `python-cairo` | pictures of the programs, icons and the mouse cursor of the shell |
+| `adw-gtk-theme` | GTK programs in the colours of the shell |
+| `pacman-contrib` | looking for updates |
+| `udisks2` | USB drives |
+| `bluez-obex`, `zenity` | sending files over Bluetooth |
+| `xwayland-satellite` | X11 programs |
+| `fastfetch` | `milkyway-fetch` |
+
+### What we use it with
+
+The shell is made and tried every day with the programs below, and they take on its colours. None of them is required: Mod+I, Programs decides what
+opens web pages, files and the like, and any other program works as well. How each is set up: [`themes/README.md`](themes/README.md).
+
+| For | Program |
+|---|---|
+| Terminal | Ghostty (Mod+T), with zsh and Starship |
+| Files | Luciole, Nautilus, Thunar; Yazi in the terminal |
+| Web | qutebrowser |
+| Writing code | Neovim with LazyVim, Qt Creator |
+| Pictures and video | Blender, Shotcut |
 
 ## Layout
 
 | Folder | What |
 |---|---|
 | `shell.qml`, `core/`, `components/` | entry point; settings, theme, springs and translation; shared parts |
-| `bar/`, `frame/`, `island/`, `popups/`, `quick/`, `launcher/`, `notifications/`, `settings/`, `wallpaper/`, `welcome/`, `connect/`, `screenshot/`, `auth/`, `clipboard/`, `help/` | one folder per surface |
+| `bar/`, `frame/`, `island/`, `popups/`, `quick/`, `launcher/`, `notifications/`, `settings/`, `wallpaper/`, `welcome/`, `connect/`, `screenshot/`, `record/`, `auth/`, `clipboard/`, `help/` | one folder per surface |
 | `lock.qml`, `lock.sh`, `lock/` | lock screen, a process of its own |
 | `services/`, `scripts/` | what works in the background; Python and shell helpers |
 | `themes/` | colours for other programs, see its README |
