@@ -129,8 +129,9 @@ networks, addresses and your place are left out, and nothing is sent anywhere. R
 ## Testers wanted
 
 **Known limits:** so far the shell has only run on the computer it is made on, with an Intel processor and an AMD graphics card. It was
-[never put on a freshly installed system](https://github.com/hu-nadam0607/milkyway-shell/issues/2), and
-[never run with an NVIDIA card](https://github.com/hu-nadam0607/milkyway-shell/issues/1). Both have an issue with a list of what to look at; that is the place to write if you tried one of them.
+[never put on a freshly installed system](https://github.com/hu-nadam0607/milkyway-shell/issues/2),
+[never run with an NVIDIA card](https://github.com/hu-nadam0607/milkyway-shell/issues/1), and its
+[battery display never ran on a real laptop](https://github.com/hu-nadam0607/milkyway-shell/issues/3). Each has an issue with a list of what to look at; that is the place to write if you tried one of them.
 
 If you have any of these, you can tell us something we can't find out ourselves:
 
@@ -165,7 +166,7 @@ Settings (Mod+I). Only game mode comes after this file.
   `tuned` with `tuned-ppd`; a computer that has only two of them shows two. With TLP or auto-cpufreq they are missing, as those do the same job by themselves.
   For a shortcut, bind `milkyway setPowerMode power-saver` (or `balanced`, `performance`) in `user.kdl`.
 - A laptop has its battery on the bar, left of Bluetooth: charge, whether it is charging, and the time left or until it is full. It warns at 20, 10 and
-  5 percent. The lock and login screens show it too. So far this was only tried with a simulated battery.
+  5 percent. The lock and login screens show it too. So far this was only tried with a simulated battery: [testers wanted](https://github.com/hu-nadam0607/milkyway-shell/issues/3).
 - Recording the screen: the last of the quick switches, on the bottom edge beside the right corner (with `gpu-screen-recorder` installed). Choose the whole screen or an area, with or
   without sound and microphone. The videos go to `Milkyway-shell_ScreenRecords` in your Videos folder. For a shortcut, bind `milkyway recordFull` or
   `milkyway recordRegion` in `user.kdl`; the same again stops it.
