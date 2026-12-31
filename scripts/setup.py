@@ -188,12 +188,20 @@ NEEDED = [
     ("greetd", "greetd"), ("greetd-agreety", "agreety"),
     ("xdg-desktop-portal-gtk", lambda: bool(glob.glob("/usr/share/xdg-desktop-portal/portals/*.portal"))),
 ]
+
+
+def monitors():
+    """External monitors that ddcutil could talk to, as long as it isn't installed. Whether they answer can only be asked with it."""
+    return [s["name"] for s in brightness.screens() if s["why"] == "package"]
+
+
 # the same, is it in the AUR, and what it is good for
 NICE = [
     ("xdg-desktop-portal-gnome", lambda: os.path.exists("/usr/lib/xdg-desktop-portal-gnome"), False, "screen sharing"),
     ("xwayland-satellite", "xwayland-satellite", False, "X11 programs"),
     ("udisks2", "udisksctl", False, "USB drives"),
-    ("ddcutil", "ddcutil", False, "brightness of an external monitor"),
+    # Only wanted where there is a monitor to talk to
+    ("ddcutil", lambda: shutil.which("ddcutil") is not None or not monitors(), False, "brightness of an external monitor"),
     ("bluez-obex", "obexctl", False, "sending files over Bluetooth"),
     ("zenity", "zenity", False, "choosing the files to send"),
     ("hyprlock", "hyprlock", False, "stand-in for the lock screen"),
@@ -265,15 +273,20 @@ def fetch(packages):
 def provide(dry):
     """What is missing gets installed, Niri in the first place"""
     needed, nice, aur = missing()
+    # Comes along with what is needed if there is a monitor for it, but the shell does without
+    ddc = [p for p, _ in nice if p == "ddcutil"]
+    nice = [(p, why) for p, why in nice if p != "ddcutil"]
     if "niri" in needed:
         say("\nThe shell runs on Niri, which isn't here yet. It is installed as an ordinary package, next to the desktop you have.")
-    if needed:
+    if ddc:
+        say("\nExternal monitor found: %s. Its brightness can be set with ddcutil, so that is installed too, and then the monitor is asked.", ", ".join(monitors()))
+    if needed or ddc:
         say("\nMissing, and needed:")
-        print("  " + " ".join(needed))
+        print("  " + " ".join(needed + ddc))
         if dry:
             say("  These would be installed with pacman, after a question.")
         elif ask("Install them with pacman? It asks for your password.", True):
-            if not fetch(needed):
+            if not fetch(needed + ddc):
                 say("\npacman could not install them. If it didn't find some of them, bring the system up to date first: sudo pacman -Syu")
     if nice:
         say("\nOptional, but something is left out without them:")
@@ -285,7 +298,11 @@ def provide(dry):
         say("\nThese are in the AUR, so they are left to you; the shell works without them:")
         for p, why in aur:
             print(f"  {p}: {why}")
-    light()
+    if ddc and there("ddcutil"):
+        out("udevadm", "settle", "--timeout=5")          # until the user may use the lines
+    if not light() and ddc and not dry and there("ddcutil"):
+        if ask("\nNo monitor answers, so ddcutil does nothing here. Remove it again? (Not if you are going to switch DDC/CI on.)", True) and pacman("-Rns", "ddcutil"):
+            write(BROUGHT, json.dumps(sorted(installed(brought()))))
     left = missing()[0]
     if left and not dry and "--anyway" not in sys.argv:
         stop("\nStill missing: %s. Run this again once they are there. Nothing else was changed.", " ".join(left))
@@ -296,7 +313,7 @@ def has(package):
 
 
 def light():
-    """Says of every screen whether its brightness can be set from the shell"""
+    """Says of every screen whether its brightness can be set from the shell. False if ddcutil is of no use, as every monitor is silent."""
     found = brightness.screens()
     if found:
         say("\nBrightness from the shell (Mod+I, Monitor):")
@@ -311,6 +328,8 @@ def light():
             say("  %s: the monitor doesn't answer. Look for DDC/CI in its own menu; some monitors can't do it.", s["name"])
         else:
             say("  %s: can't be set from the computer", s["name"])
+    asked = [s["why"] for s in found if s["how"] == "ddc"]
+    return any(why not in ("silent", "none") for why in asked)
 
 
 def check():

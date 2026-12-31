@@ -52,12 +52,24 @@ def buses(connector):
     return [b[4:] for b in dict.fromkeys(below) if re.fullmatch(r"i2c-\d+", b)]
 
 
+def found_by_ddcutil(connector):
+    """The driver of NVIDIA doesn't say which line belongs to which connector; ddcutil finds it by the name of the monitor"""
+    try:
+        text = subprocess.run(["ddcutil", "detect", "--brief"], capture_output=True, text=True, timeout=15, check=False).stdout
+    except (OSError, subprocess.SubprocessError):
+        return []
+    own = [part for part in text.split("\n\n") if re.search(rf"^\s*DRM connector:\s+{re.escape(os.path.basename(connector))}\s*$", part, re.M)]
+    return re.findall(r"/dev/i2c-(\d+)", "\n".join(own))
+
+
 def monitor(connector):
     if shutil.which("ddcutil") is None:
         return {"how": "ddc", "why": "package"}
-    lines = buses(connector)
-    if not any(os.path.exists("/dev/i2c-" + b) for b in lines):
-        return {"how": "ddc", "why": "module" if not glob.glob("/dev/i2c-*") else "none"}
+    if not glob.glob("/dev/i2c-*"):
+        return {"how": "ddc", "why": "module"}
+    lines = [b for b in buses(connector) if os.path.exists("/dev/i2c-" + b)] or found_by_ddcutil(connector)
+    if not lines:
+        return {"how": "ddc", "why": "silent"}
     lines = [b for b in lines if os.access("/dev/i2c-" + b, os.R_OK | os.W_OK)]
     if not lines:
         return {"how": "ddc", "why": "access"}
@@ -74,7 +86,9 @@ def monitor(connector):
 
 def one(connector):
     name = re.sub(r"^card\d+-", "", os.path.basename(connector))
-    return {"name": name, "id": "", "max": 0, "value": 0, "why": "", **(panel if name.startswith(INSIDE) else monitor)(connector)}
+    # The screen of a virtual machine is no monitor
+    how = panel if name.startswith(INSIDE) else (lambda _: {"how": "ddc", "why": "none"}) if name.startswith("Virtual") else monitor
+    return {"name": name, "id": "", "max": 0, "value": 0, "why": "", **how(connector)}
 
 
 def screens():
