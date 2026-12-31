@@ -162,11 +162,16 @@ PanelWindow {
                 }
             }
 
-            PillButton {
+            Row {
                 anchors.right: parent.right; anchors.rightMargin: 20
                 y: (win.headH - height) / 2
-                bar: win.bar; lit: Prefs.o.dnd; text: Prefs.o.dnd ? Tr.t("Muted") : Tr.t("Do not disturb")
-                onClicked: Prefs.o.dnd = !Prefs.o.dnd
+                spacing: 6
+                PillButton {
+                    bar: win.bar; lit: Prefs.o.dnd
+                    text: !Prefs.o.dnd ? Tr.t("Do not disturb") : Dnd.end !== "" ? Tr.f("Muted until %1", Dnd.end) : Tr.t("Muted")
+                    onClicked: Prefs.o.dnd = !Prefs.o.dnd
+                }
+                PillButton { visible: !Prefs.o.dnd; bar: win.bar; text: Tr.t("for 1 hour"); onClicked: Dnd.hour() }
             }
 
             ListView {

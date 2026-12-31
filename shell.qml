@@ -212,7 +212,7 @@ ShellRoot {
 
     // --- Services ---
     IdleWatch { gameMode: root.gaming }
-    Component.onCompleted: Night.check()      // the timer and the saved state apply from the start
+    Component.onCompleted: { Night.wake(); Dnd.wake(); }      // their schedules and what was saved apply from the start
     // The overview has the screen to itself: what is open under it goes
     Binding { target: Theme; property: "overview"; value: niri.overview }
     Connections {

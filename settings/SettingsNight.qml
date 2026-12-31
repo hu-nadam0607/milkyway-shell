@@ -11,7 +11,7 @@ Column {
     SetRow {
         bar: pg.bar; icon: "󰖔"; title: "Night Shift"; clickable: true; on: Night.on
         sub: Night.error !== "" ? Night.error : (Night.on ? Tr.t("On, ") + Prefs.o.nightK + " K" : Tr.t("Switched off"))
-            + (Prefs.o.nightAuto && Prefs.o.nightFrom !== Prefs.o.nightTo ? "  •  " + (Night.on ? Tr.f("turns off at %1", Night.hhmm(Prefs.o.nightTo)) : Tr.f("turns on at %1", Night.hhmm(Prefs.o.nightFrom))) : "")
+            + (Night.end !== "" ? "  •  " + Tr.f("turns off at %1", Night.end) : Night.start !== "" ? "  •  " + Tr.f("turns on at %1", Night.start) : "")
         onClicked: Night.toggle()
         Toggle { bar: pg.bar; on: Night.on; anchors.verticalCenter: parent.verticalCenter; onToggled: Night.toggle() }
     }
@@ -58,31 +58,5 @@ Column {
     }
 
     SetHead { bar: pg.bar; text: Tr.t("Schedule") }
-    SetSwitch { bar: pg.bar; key: "nightAuto"; icon: "󰔛"; title: Tr.t("Turn on and off automatically"); sub: Tr.t("You can still switch by hand; it stays that way until the next time"); on: val }
-    Repeater {
-        model: Prefs.o.nightAuto ? [{ k: "nightFrom", i: "󰖔", t: Tr.t("Turn on") }, { k: "nightTo", i: "󰖙", t: Tr.t("Power") }] : []
-        SetRow {
-            id: tr
-            required property var modelData
-            readonly property int val: Prefs.o[modelData.k]
-            function put(m) { Prefs.o[modelData.k] = (m + 1440) % 1440; }
-            bar: pg.bar; icon: modelData.i; title: modelData.t; sub: Tr.t("In steps of 15 minutes")
-            PillButton { anchors.verticalCenter: parent.verticalCenter; bar: pg.bar; text: "−"; onClicked: tr.put(tr.val - 15) }
-            VolumeSlider {
-                width: 220; anchors.verticalCenter: parent.verticalCenter
-                value: Math.round(tr.val / 15); maxValue: 95; accentColor: pg.bar.accentColor
-                onMoved: p => tr.put(p * 15)
-            }
-            PillButton { anchors.verticalCenter: parent.verticalCenter; bar: pg.bar; text: "+"; onClicked: tr.put(tr.val + 15) }
-            Text {
-                font.family: Theme.fontText; width: When.half ? 72 : 48; anchors.verticalCenter: parent.verticalCenter
-                horizontalAlignment: Text.AlignRight; text: Night.hhmm(tr.val); color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText
-                font.weight: Font.DemiBold
-            }
-        }
-    }
-    Text {
-        font.family: Theme.fontText; visible: Prefs.o.nightAuto && Prefs.o.nightFrom === Prefs.o.nightTo
-        text: Tr.t("Both times are the same, so the schedule does nothing now."); color: Theme.c("#FFD166"); font.pixelSize: Theme.fsText
-    }
+    SetTimes { bar: pg.bar; name: "night" }
 }

@@ -17,7 +17,7 @@ Singleton {
         motion: { tempo: 100, bounce: 100, spinPace: 1, wsPulse: true, wpLive: true, wpMs: 1500 },
         bar: { barWs: true, barMedia: true, barBt: true, barWifi: true, barVolume: true, trayCollapse: true, capLeft: true, capMedia: true, capTray: true, capSystem: true, capFill: true, capSunk: true },
         island: { barTitle: true, viz: true, islandHover: true, islandTab: -1, osd: true, osdMs: 1600, hintKeys: true, hintAudio: true },
-        notif: { dnd: false, notifSecs: 5, lockContent: true },
+        notif: { dnd: false, dndAuto: false, dndFrom: 1320, dndTo: 420, notifSecs: 5, lockContent: true },
         edges: { edgeLauncher: true, edgePower: true, edgeNotifs: true, edgeQuick: true, edgeWallpaper: true, notifTab: true, quickTab: true, wpTab: true, hoverWait: 0,
                  quickBt: true, quickWifi: true, quickGame: true, quickLive: true, quickShot: true, quickRec: true },
         record: { recSound: true, recMic: false },
@@ -96,6 +96,11 @@ Singleton {
             property bool wpLive: true          // a live wallpaper moves
             property int wpMs: 1500
             property bool dnd: false
+            property bool dndAuto: false
+            property int dndFrom: 1320          // minutes since midnight
+            property int dndTo: 420
+            property int dndUntil: 0            // muted until then, in minutes since 1970; 0: no such end
+            property string dndMark: ""         // the last scheduled switch that was carried out
             property int notifSecs: 5
             property bool osd: true
             property int osdMs: 1600

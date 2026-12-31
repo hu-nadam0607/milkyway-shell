@@ -174,6 +174,8 @@ Settings (Mod+I). Only game mode comes after this file.
   password managers aren't kept. It can be turned off under Programs, Clipboard.
 - The emoji picker (Mod+S) finds them by their English and Hungarian names, whichever language is set. What you pick goes to the clipboard,
   and with it into the history, where it can be found by its name too.
+- Do not disturb goes on and off by itself if you like (Mod+I, Bar and Island, Notifications), or for an hour from the notification panel.
+  Urgent ones still come through, and nothing is lost: all of them are in the list.
 - The tray icon for updates only looks (pacman, AUR, APT, DNF, Zypper, XBPS, Flatpak, Snap: whatever is installed), half a minute after login and then every
   few hours; nothing is ever installed by it. On Arch it needs `pacman-contrib`. The page is under Programs, Updates.
 - Game mode (quick switches, bottom edge) stops every animation, transparency, blur and a live wallpaper, in Niri and in the shell,
