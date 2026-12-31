@@ -40,6 +40,7 @@ PanelWindow {
 
     // --- Fed by shell.qml ---
     property var workspaces: []
+    property var niriState: null         // NiriState, for the windows in the launcher
     property string activeWindowTitle: ""
     property bool expanded: false
     property bool launcherOpen: false

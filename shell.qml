@@ -285,6 +285,7 @@ ShellRoot {
     // --- Bar, frame, island and the panels hanging off them ---
     TopBar {
         id: topBar
+        niriState: niri
         workspaces: niri.workspaces.filter(w => topBar.output === "" || w.output === topBar.output)
         activeWindowTitle: others.length > 0 ? (niri.titles[output] || "") : niri.title
         expanded: root.expanded

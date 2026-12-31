@@ -2,7 +2,7 @@ import QtQuick
 import qs.components
 import qs.core
 
-// An app, or one of the > commands
+// An app, an open window, the result of a sum, or one of the > commands
 Rectangle {
     id: row
     property int index: -1
@@ -31,12 +31,12 @@ Rectangle {
                 font.family: Theme.fontMono
                 color: row.launcher.accent
                 font.pixelSize: Theme.fsIcon
-                visible: Boolean(row.item?.isCommand)
+                visible: Boolean(row.item?.isCommand || row.item?.isSum)
             }
 
             AppIcon {
                 anchors.fill: parent
-                visible: !row.item?.isCommand
+                visible: !row.item?.isCommand && !row.item?.isSum
                 accent: row.launcher.accent
                 name: row.item?.icon || ""
                 source: visible ? AppIcons.of(row.item?.icon || "") : ""
@@ -44,7 +44,7 @@ Rectangle {
         }
 
         Column {
-            width: parent.width - 50
+            width: parent.width - 40 - (tag.visible ? tag.width + 10 : 0)
             anchors.verticalCenter: parent.verticalCenter
             spacing: 1
 
@@ -55,7 +55,7 @@ Rectangle {
                 color: row.index === row.list.selected ? Theme.c("#FFFFFF") : Theme.c("#D0D8E0")
                 Behavior on color { ColorAnimation { duration: Theme.ms(160) } }
                 font.pixelSize: Theme.fsText
-                font.weight: row.item?.isCommand ? Font.Bold : Font.Medium
+                font.weight: row.item?.isCommand || row.item?.isSum ? Font.Bold : Font.Medium
                 elide: Text.ElideRight
                 width: parent.width
             }
@@ -70,6 +70,18 @@ Rectangle {
                 width: parent.width
             }
         }
+    }
+
+    // Where the window is, or what Enter does with the result
+    Text {
+        id: tag
+        visible: text !== ""
+        anchors.right: parent.right; anchors.rightMargin: 12
+        anchors.verticalCenter: parent.verticalCenter
+        font.family: Theme.fontText
+        text: row.item?.tag || ""
+        color: row.item?.isWindow ? row.launcher.accent : Theme.textMuted
+        font.pixelSize: Theme.fsText
     }
 
     MouseArea {

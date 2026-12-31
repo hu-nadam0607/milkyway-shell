@@ -89,6 +89,7 @@ PanelWindow {
             y: 12
             width: launchWin.targetW - 24
             open: launchWin.bar.launcherOpen
+            niri: launchWin.bar.niriState
             accent: launchWin.bar.accentColor
             accent2: launchWin.bar.accent2Color
             opacity: Math.max(0.0, Math.min(1.0, (launchWin.openProg - 0.12) / 0.7))

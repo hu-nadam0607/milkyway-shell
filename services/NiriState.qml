@@ -16,6 +16,15 @@ Scope {
 
     property var _windows: ({})
     property int _focused: -1
+    function _keep(w) { return { title: w.title, app_id: w.app_id, workspace_id: w.workspace_id }; }
+    // For the launcher, asked while somebody types: [{ id, title, app, workspace, focused }]
+    function openWindows() {
+        return Object.keys(ns._windows).map(id => {
+            const w = ns._windows[id], ws = ns.workspaces.find(s => s.id === w.workspace_id);
+            return { id: Number(id), title: w.title || "", app: w.app_id || "", workspace: ws ? ws.name || String(ws.idx) : "", focused: Number(id) === ns._focused };
+        });
+    }
+    function focusWindow(id) { Quickshell.execDetached(["niri", "msg", "action", "focus-window", "--id", String(id)]); }
     function _refreshTitle() {
         const name = w => w ? (w.title || w.app_id || "") : "";
         ns.title = name(ns._windows[ns._focused]);
@@ -51,7 +60,7 @@ Scope {
             const map = {};
             ns._focused = -1;
             for (const w of e.windows) {
-                map[w.id] = { title: w.title, app_id: w.app_id };
+                map[w.id] = ns._keep(w);
                 if (w.is_focused) ns._focused = w.id;
             }
             ns._windows = map;
@@ -59,7 +68,7 @@ Scope {
         },
         WindowOpenedOrChanged: e => {
             const w = e.window;
-            ns._windows[w.id] = { title: w.title, app_id: w.app_id };
+            ns._windows[w.id] = ns._keep(w);
             if (w.is_focused) ns._focused = w.id;
             ns._refreshTitle();
         },

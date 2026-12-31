@@ -2,11 +2,13 @@ import QtQuick
 import Quickshell
 import qs.components
 import qs.core
+import "calc.js" as Calc
 
 Column {
     id: root
 
     property bool open: false
+    property var niri: null
     property string searchQuery: ""
 
     signal requestClose()
@@ -66,7 +68,23 @@ Column {
             return q === "" || name.startsWith(q) ? 0 : name.includes(" " + q) ? 1 : 2;
         };
         result.sort((a, b) => rank(a) - rank(b) || (a.name || "").localeCompare(b.name || ""));
-        return result;
+        return root.sums(raw).concat(root.windows(q), result);
+    }
+    function sums(raw) {
+        const v = Calc.sum(raw);
+        return v === null ? [] : [{ isSum: true, name: "= " + Calc.show(v, Tr.comma, true), copy: Calc.show(v, Tr.comma, false), glyph: "󰃬", tag: Tr.t("Enter: copy") }];
+    }
+    // Open windows with a word that starts with the text, in their title or in the name of the program. From the second letter on,
+    // because a single one fits nearly every title.
+    function windows(q) {
+        if (q.length < 2 || !root.niri) return [];
+        const inWord = c => /\d/.test(c) || c.toUpperCase() !== c;
+        const hit = s => { const t = s.toLowerCase(); let i = t.indexOf(q); while (i > 0 && inWord(t[i - 1])) i = t.indexOf(q, i + 1); return i !== -1; };
+        return root.niri.openWindows().map(w => {
+            const app = DesktopEntries.heuristicLookup(w.app), name = app ? app.name : w.app;
+            return { isWindow: true, id: w.id, name: w.title || name, app: name, icon: app ? app.icon : w.app, focused: w.focused,
+                     tag: Tr.f("workspace %1", w.workspace), hit: hit(name) || hit(w.app) ? 2 : hit(w.title) ? 1 : 0 };
+        }).filter(w => w.hit > 0).sort((a, b) => a.focused - b.focused || b.hit - a.hit || a.name.localeCompare(b.name)).slice(0, 5);
     }
 
     function resetAndFocus() {
@@ -79,6 +97,8 @@ Column {
         if (!item) return;
         if (item.fill) { searchInput.text = item.fill; return; }      // goes on with a second step
         if (item.scheme) { Prefs.o.scheme = item.scheme; root.requestClose(); return; }
+        if (item.isWindow) { root.requestClose(); root.niri.focusWindow(item.id); return; }
+        if (item.isSum) { Quickshell.execDetached(["wl-copy", "--", item.copy]); root.requestClose(); return; }
         if (item.isCommand) {
             root.requestClose();
             Apps.run(["sh", "-c", item.cmd]);
@@ -141,7 +161,7 @@ Column {
                 Text {
                     font.family: Theme.fontText
                     anchors.fill: parent
-                    text: Tr.t("Search apps… (> commands)")
+                    text: Tr.t("Apps, windows, sums… (> commands)")
                     color: Theme.textMuted
                     font.pixelSize: Theme.fsText
                     visible: searchInput.text === ""

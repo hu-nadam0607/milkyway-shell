@@ -134,6 +134,8 @@ Settings (Mod+I). Only game mode comes after this file.
 
 ## Worth knowing
 
+- The launcher finds open windows too, by title or program: Enter goes there. It also does sums (`12,5*(3+4)`, `200+10%`, `sqrt(2)`; angles in
+  degrees), and Enter copies the result.
 - Tap Super on its own for the overview: all workspaces as cards. Niri's hot corner at the top left is off; `gestures { hot-corners { top-left; }; }`
   in your `user.kdl` brings it back.
 - With several screens each gets wallpaper, frame and a bar with its own workspaces; the panels open on the main one, chosen in Settings.
