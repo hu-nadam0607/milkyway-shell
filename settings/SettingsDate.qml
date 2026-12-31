@@ -35,11 +35,17 @@ Column {
         width: parent.width
         bottomPadding: 6
         Text { font.family: Theme.fontText; anchors.horizontalCenter: parent.horizontalCenter; text: When.time(clock.date); color: Theme.c("#FFFFFF"); font.pixelSize: 40; font.weight: Font.Bold }
-        Text { font.family: Theme.fontText; anchors.horizontalCenter: parent.horizontalCenter; text: When.date(clock.date); color: pg.bar.accentColor; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
+        Text {
+            font.family: Theme.fontText; anchors.horizontalCenter: parent.horizontalCenter; text: When.date(clock.date); color: pg.bar.accentColor
+            font.pixelSize: Theme.fsText; font.weight: Font.DemiBold
+        }
     }
 
     SetHead { bar: pg.bar; text: Tr.t("Time") }
-    SetChoice { bar: pg.bar; key: "hour12"; icon: "󰥔"; title: Tr.t("Clock"); sub: Tr.t("On the bar, in the island and on the lock screen"); options: [{ v: false, t: Tr.t("24 hour") }, { v: true, t: Tr.t("12 hour") }] }
+    SetChoice {
+        bar: pg.bar; key: "hour12"; icon: "󰥔"; title: Tr.t("Clock"); sub: Tr.t("On the bar, in the island and on the lock screen")
+        options: [{ v: false, t: Tr.t("24 hour") }, { v: true, t: Tr.t("12 hour") }]
+    }
 
     SetHead { bar: pg.bar; text: Tr.t("Date") }
     Wide {

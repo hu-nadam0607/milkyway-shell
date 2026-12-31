@@ -32,7 +32,11 @@ Column {
             onClicked: pg.choose(modelData)
         }
     }
-    Text { font.family: Theme.fontText; width: parent.width; wrapMode: Text.WordWrap; text: Tr.t("The name you search for and the place you pick are sent to the weather service Open-Meteo."); color: Theme.c("#8FA2B8"); font.pixelSize: Theme.fsText }
+    Text {
+        font.family: Theme.fontText; width: parent.width; wrapMode: Text.WordWrap
+        text: Tr.t("The name you search for and the place you pick are sent to the weather service Open-Meteo."); color: Theme.c("#8FA2B8")
+        font.pixelSize: Theme.fsText
+    }
 
     // Done here rather than in the row, because clearing the list destroys the row itself
     function choose(d) {

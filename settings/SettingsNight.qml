@@ -23,7 +23,10 @@ Column {
         readonly property int hi: 6500
         width: parent.width; height: 118; radius: 14; color: Theme.c("#10FFFFFF"); border.width: 1; border.color: Theme.c("#16FFFFFF")
         Text { font.family: Theme.fontText; x: 20; y: 12; text: Prefs.o.nightK + " K"; color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsDisplay; font.weight: Font.Bold }
-        Text { font.family: Theme.fontText; anchors.right: parent.right; anchors.rightMargin: 20; y: 17; text: Tr.t("You see the effect while dragging, even when it is off"); color: Theme.c("#8FA2B8"); font.pixelSize: Theme.fsText }
+        Text {
+            font.family: Theme.fontText; anchors.right: parent.right; anchors.rightMargin: 20; y: 17
+            text: Tr.t("You see the effect while dragging, even when it is off"); color: Theme.c("#8FA2B8"); font.pixelSize: Theme.fsText
+        }
         Rectangle {
             id: strip
             x: 20; y: 51; width: parent.width - 40; height: 12; radius: 6
@@ -71,8 +74,15 @@ Column {
                 onMoved: p => tr.put(p * 15)
             }
             PillButton { anchors.verticalCenter: parent.verticalCenter; bar: pg.bar; text: "+"; onClicked: tr.put(tr.val + 15) }
-            Text { font.family: Theme.fontText; width: When.half ? 72 : 48; anchors.verticalCenter: parent.verticalCenter; horizontalAlignment: Text.AlignRight; text: Night.hhmm(tr.val); color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
+            Text {
+                font.family: Theme.fontText; width: When.half ? 72 : 48; anchors.verticalCenter: parent.verticalCenter
+                horizontalAlignment: Text.AlignRight; text: Night.hhmm(tr.val); color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText
+                font.weight: Font.DemiBold
+            }
         }
     }
-    Text { font.family: Theme.fontText; visible: Prefs.o.nightAuto && Prefs.o.nightFrom === Prefs.o.nightTo; text: Tr.t("Both times are the same, so the schedule does nothing now."); color: Theme.c("#FFD166"); font.pixelSize: Theme.fsText }
+    Text {
+        font.family: Theme.fontText; visible: Prefs.o.nightAuto && Prefs.o.nightFrom === Prefs.o.nightTo
+        text: Tr.t("Both times are the same, so the schedule does nothing now."); color: Theme.c("#FFD166"); font.pixelSize: Theme.fsText
+    }
 }

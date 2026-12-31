@@ -49,6 +49,9 @@ Column {
             PillButton { bar: pg.bar; text: Tr.t("Connect"); onClicked: net.join() }
         }
     }
-    Text { font.family: Theme.fontText; visible: Boolean(pg.d.enabled) && nets.count === 0; text: pg.win.sys.scanning ? Tr.t("Searching…") : Tr.t("No other networks nearby."); color: Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText }
+    Text {
+        font.family: Theme.fontText; visible: Boolean(pg.d.enabled) && nets.count === 0
+        text: pg.win.sys.scanning ? Tr.t("Searching…") : Tr.t("No other networks nearby."); color: Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText
+    }
     VpnList { width: parent.width; bar: pg.bar; info: pg.d; onAction: (args, hint) => pg.win.sys.run(args, hint); onHiddenRequested: pg.win.sys.form = { mode: "hidden" } }
 }

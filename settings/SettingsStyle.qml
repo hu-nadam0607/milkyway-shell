@@ -20,7 +20,10 @@ Column {
         sub: Prefs.o.scheme !== "auto" ? Tr.t("Stays this way when the wallpaper changes") : (Prefs.o.wpLight ? Tr.t("Follows the wallpaper, light right now") : Tr.t("Follows the wallpaper, dark right now"))
         options: [{ v: "auto", t: Tr.t("Auto") }, { v: "light", t: Tr.t("Light") }, { v: "dark", t: Tr.t("Dark") }]
     }
-    SetChoice { bar: pg.bar; key: "fontStep"; icon: "󰛖"; title: Tr.t("Font size"); sub: Tr.t("In the whole shell"); options: [{ v: -1, t: Tr.t("Smaller") }, { v: 0, t: Tr.t("Normal") }, { v: 1, t: Tr.t("Larger") }] }
+    SetChoice {
+        bar: pg.bar; key: "fontStep"; icon: "󰛖"; title: Tr.t("Font size"); sub: Tr.t("In the whole shell")
+        options: [{ v: -1, t: Tr.t("Smaller") }, { v: 0, t: Tr.t("Normal") }, { v: 1, t: Tr.t("Larger") }]
+    }
 
     SetHead { bar: pg.bar; text: Tr.t("Accent colour") }
     SetRow {
@@ -49,7 +52,10 @@ Column {
                         border.width: sw.sel ? 2 : 1; border.color: sw.sel ? Theme.c("#FFFFFF") : Theme.c("#44FFFFFF")
                         gradient: Gradient { GradientStop { position: 0; color: sw.modelData.a } GradientStop { position: 1; color: sw.modelData.b } }
                     }
-                    Text { font.family: Theme.fontText; anchors.horizontalCenter: parent.horizontalCenter; y: 42; text: sw.modelData.n; color: sw.sel ? Theme.c("#FFFFFF") : Theme.c("#9FB2C6"); font.pixelSize: Theme.fsText }
+                    Text {
+                        font.family: Theme.fontText; anchors.horizontalCenter: parent.horizontalCenter; y: 42; text: sw.modelData.n
+                        color: sw.sel ? Theme.c("#FFFFFF") : Theme.c("#9FB2C6"); font.pixelSize: Theme.fsText
+                    }
                     MouseArea { id: sma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: pg.pick(sw.modelData.a, sw.modelData.b) }
                 }
             }

@@ -33,8 +33,14 @@ Item {
             spacing: 6
             Text { font.family: Theme.fontText; id: starT; text: "✦"; color: it.bar.accentColor; font.pixelSize: Theme.fsText }
             Text { font.family: Theme.fontText; id: appT; text: it.bar.notifApp; color: it.bar.accentColor; textFormat: Text.PlainText; font.pixelSize: Theme.fsText; font.bold: true }
-            Text { font.family: Theme.fontText; id: sumT; width: parent.width - starT.width - appT.width - 12; elide: Text.ElideRight; text: "•  " + it.bar.notifSummary; color: Theme.textPrimary; textFormat: Text.PlainText; font.pixelSize: Theme.fsText; font.bold: true }
+            Text {
+                font.family: Theme.fontText; id: sumT; width: parent.width - starT.width - appT.width - 12; elide: Text.ElideRight
+                text: "•  " + it.bar.notifSummary; color: Theme.textPrimary; textFormat: Text.PlainText; font.pixelSize: Theme.fsText; font.bold: true
+            }
         }
-        Text { font.family: Theme.fontText; id: bodyT; width: parent.width; visible: text !== ""; text: it.bar.notifBody; color: Theme.textSecondary; textFormat: Text.PlainText; font.pixelSize: Theme.fsText; elide: Text.ElideRight; maximumLineCount: 1 }
+        Text {
+            font.family: Theme.fontText; id: bodyT; width: parent.width; visible: text !== ""; text: it.bar.notifBody; color: Theme.textSecondary
+            textFormat: Text.PlainText; font.pixelSize: Theme.fsText; elide: Text.ElideRight; maximumLineCount: 1
+        }
     }
 }

@@ -24,8 +24,14 @@ Column {
             bar: pg.bar; icon: "󰌌"; on: index === 0
             title: pg.names[modelData] || modelData
             sub: index === 0 ? Tr.t("In use after logging in") : modelData
-            PillButton { visible: row.index > 0; anchors.verticalCenter: parent.verticalCenter; bar: pg.bar; text: Tr.t("Make it the first"); onClicked: setup.set("layouts", [row.modelData].concat(pg.layouts.filter(l => l !== row.modelData))) }
-            PillButton { visible: pg.layouts.length > 1; anchors.verticalCenter: parent.verticalCenter; bar: pg.bar; text: "✕"; onClicked: setup.set("layouts", pg.layouts.filter(l => l !== row.modelData)) }
+            PillButton {
+                visible: row.index > 0; anchors.verticalCenter: parent.verticalCenter; bar: pg.bar; text: Tr.t("Make it the first")
+                onClicked: setup.set("layouts", [row.modelData].concat(pg.layouts.filter(l => l !== row.modelData)))
+            }
+            PillButton {
+                visible: pg.layouts.length > 1; anchors.verticalCenter: parent.verticalCenter; bar: pg.bar; text: "✕"
+                onClicked: setup.set("layouts", pg.layouts.filter(l => l !== row.modelData))
+            }
         }
     }
     SetFind {

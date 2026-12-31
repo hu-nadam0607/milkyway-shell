@@ -22,6 +22,9 @@ Row {
         anchors.verticalCenter: parent.verticalCenter
         spacing: 3
         Text { font.family: Theme.fontText; text: hd.title; color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText + 2; font.weight: Font.Bold }
-        Text { font.family: Theme.fontText; width: parent.width; text: hd.text; color: Theme.c("#DCE7F4"); font.pixelSize: Theme.fsText; wrapMode: Text.Wrap; maximumLineCount: 5; elide: Text.ElideRight; textFormat: Text.PlainText }
+        Text {
+            font.family: Theme.fontText; width: parent.width; text: hd.text; color: Theme.c("#DCE7F4"); font.pixelSize: Theme.fsText
+            wrapMode: Text.Wrap; maximumLineCount: 5; elide: Text.ElideRight; textFormat: Text.PlainText
+        }
     }
 }

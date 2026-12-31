@@ -26,7 +26,10 @@ Column {
                 accentColor: pg.bar.accentColor
                 onMoved: p => { if (row.modelData.blur) pg.win.style.setGlass(Theme.glassOpacity, p / 100); else pg.win.style.setGlass(1 - p / 100, Theme.glassBlur); }
             }
-            Text { font.family: Theme.fontText; width: 38; anchors.verticalCenter: parent.verticalCenter; horizontalAlignment: Text.AlignRight; text: row.pct + "%"; color: Theme.c("#C6D3E2"); font.pixelSize: Theme.fsText }
+            Text {
+                font.family: Theme.fontText; width: 38; anchors.verticalCenter: parent.verticalCenter; horizontalAlignment: Text.AlignRight
+                text: row.pct + "%"; color: Theme.c("#C6D3E2"); font.pixelSize: Theme.fsText
+            }
         }
     }
     SetSlider { bar: pg.bar; key: "shadow"; step: 5; icon: "󰘷"; title: Tr.t("Shadow"); sub: Tr.t("Around the frame and the panels; 0% = none") }

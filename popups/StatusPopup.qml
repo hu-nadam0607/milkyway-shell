@@ -146,7 +146,10 @@ PanelWindow {
                 TrayMenu { visible: pop.trayMode; width: parent.width; bar: pop.bar; item: pop.trayItem; open: pop.visible && pop.trayMode; onDone: pop.bar.activePopup = "" }
 
                 PopupHeader { visible: !pop.trayMode; width: parent.width; bar: pop.bar; sys: sys; kind: pop.shownMode }
-                Text { font.family: Theme.fontText; visible: sys.message !== ""; width: parent.width; wrapMode: Text.WordWrap; text: sys.message; color: Theme.c("#FFD166"); font.pixelSize: Theme.fsText }
+                Text {
+                    font.family: Theme.fontText; visible: sys.message !== ""; width: parent.width; wrapMode: Text.WordWrap; text: sys.message
+                    color: Theme.c("#FFD166"); font.pixelSize: Theme.fsText
+                }
 
                 NetForm {
                     visible: pop.shownMode === "wifi" && form !== null

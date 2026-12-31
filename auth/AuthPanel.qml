@@ -62,7 +62,12 @@ DropCard {
     }
 
     DropCardHead { bar: win.bar; icon: "󰒃"; title: Tr.t("Administrator rights needed"); text: win.message }
-    AuthField { id: field; width: parent.width; bar: win.bar; busy: win.busy; visibleText: win.flow !== null && win.flow.responseVisible; bad: win.noteBad && win.note !== ""; onAccepted: text => win.submit(text); onEdited: win.note = "" }
+    AuthField {
+        id: field; width: parent.width; bar: win.bar; busy: win.busy; visibleText: win.flow !== null && win.flow.responseVisible
+        bad: win.noteBad && win.note !== ""
+        onAccepted: text => win.submit(text)
+        onEdited: win.note = ""
+    }
 
     Text {
         font.family: Theme.fontText
@@ -86,7 +91,10 @@ DropCard {
                 color: several && whoMa.containsMouse ? win.bar.accentColor : Theme.c("#C6D3E2"); font.pixelSize: Theme.fsText
                 MouseArea { id: whoMa; anchors.fill: parent; enabled: parent.several; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.nextIdentity() }
             }
-            Text { font.family: Theme.fontText; width: parent.width; elide: Text.ElideMiddle; text: win.action; color: Theme.c("#7E91A8"); font.pixelSize: Theme.fsText - 2; textFormat: Text.PlainText }
+            Text {
+                font.family: Theme.fontText; width: parent.width; elide: Text.ElideMiddle; text: win.action; color: Theme.c("#7E91A8")
+                font.pixelSize: Theme.fsText - 2; textFormat: Text.PlainText
+            }
         }
         Row {
             id: buttons

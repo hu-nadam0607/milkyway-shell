@@ -29,7 +29,11 @@ Column {
         Column {
             x: 10; width: parent.width - 66; anchors.verticalCenter: parent.verticalCenter
             Text { font.family: Theme.fontText; text: Tr.t("Visible and receiving"); color: Theme.c("#EAF2FB"); font.pixelSize: Theme.fsText }
-            Text { font.family: Theme.fontText; width: parent.width; elide: Text.ElideRight; text: bl.bar.bt.visibleOn ? Tr.t("Other devices can see this computer now") : Tr.t("Pair or send files from a phone"); color: Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText }
+            Text {
+                font.family: Theme.fontText; width: parent.width; elide: Text.ElideRight
+                text: bl.bar.bt.visibleOn ? Tr.t("Other devices can see this computer now") : Tr.t("Pair or send files from a phone")
+                color: Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText
+            }
         }
         Rectangle {
             anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
@@ -51,7 +55,10 @@ Column {
             visible: list.length > 0
             width: bl.width
             spacing: 6
-            Text { font.family: Theme.fontText; text: sec.modelData[0]; color: sec.kind === "connected" ? bl.bar.accentColor : Theme.c("#9AA9BE"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
+            Text {
+                font.family: Theme.fontText; text: sec.modelData[0]; color: sec.kind === "connected" ? bl.bar.accentColor : Theme.c("#9AA9BE")
+                font.pixelSize: Theme.fsText; font.weight: Font.DemiBold
+            }
             Repeater {
                 model: sec.list
                 Rectangle {
@@ -76,14 +83,28 @@ Column {
                             else if (!bl.bar.bt.pairing) { bl.bar.bt.pair(d.mac); bl.action([], Tr.t("Pairing: ") + d.name); }
                         }
                     }
-                    Text { id: gl; x: 10; width: 20; horizontalAlignment: Text.AlignHCenter; anchors.verticalCenter: parent.verticalCenter; text: bl.bar.bt.glyph(row.modelData.icon); font.family: Theme.fontMono; font.pixelSize: Theme.fsIcon; color: row.on ? bl.bar.accentColor : Theme.c("#9EB2C8") }
-                    Text { font.family: Theme.fontText; anchors.left: gl.right; anchors.leftMargin: 8; anchors.right: end.left; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter; text: row.modelData.name; color: Theme.c("#EAF2FB"); font.pixelSize: Theme.fsText; elide: Text.ElideRight; textFormat: Text.PlainText }
+                    Text {
+                        id: gl; x: 10; width: 20; horizontalAlignment: Text.AlignHCenter; anchors.verticalCenter: parent.verticalCenter
+                        text: bl.bar.bt.glyph(row.modelData.icon); font.family: Theme.fontMono; font.pixelSize: Theme.fsIcon
+                        color: row.on ? bl.bar.accentColor : Theme.c("#9EB2C8")
+                    }
+                    Text {
+                        font.family: Theme.fontText; anchors.left: gl.right; anchors.leftMargin: 8; anchors.right: end.left; anchors.rightMargin: 8
+                        anchors.verticalCenter: parent.verticalCenter; text: row.modelData.name; color: Theme.c("#EAF2FB")
+                        font.pixelSize: Theme.fsText; elide: Text.ElideRight; textFormat: Text.PlainText
+                    }
                     Row {
                         id: end
                         anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
                         spacing: 8
-                        Text { visible: row.pct >= 0; text: Theme.batteryIcon(row.pct); font.family: Theme.fontMono; font.pixelSize: Theme.fsIcon; color: Theme.batteryColor(row.pct); anchors.verticalCenter: parent.verticalCenter }
-                        Text { font.family: Theme.fontText; visible: row.pct >= 0; text: row.pct + "%"; color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; anchors.verticalCenter: parent.verticalCenter }
+                        Text {
+                            visible: row.pct >= 0; text: Theme.batteryIcon(row.pct); font.family: Theme.fontMono; font.pixelSize: Theme.fsIcon
+                            color: Theme.batteryColor(row.pct); anchors.verticalCenter: parent.verticalCenter
+                        }
+                        Text {
+                            font.family: Theme.fontText; visible: row.pct >= 0; text: row.pct + "%"; color: Theme.c("#FFFFFF")
+                            font.pixelSize: Theme.fsText; anchors.verticalCenter: parent.verticalCenter
+                        }
                         Text {
                             font.family: Theme.fontText
                             text: row.on ? (ma.containsMouse ? Tr.t("Disconnect") : Tr.t("Connected")) : (sec.kind === "paired" ? Tr.t("Connect") : Tr.t("Pair"))
@@ -93,7 +114,10 @@ Column {
                         Text {
                             visible: sec.kind !== "available" && Boolean(row.modelData.canSend)
                             text: "󰒊"; font.family: Theme.fontMono; font.pixelSize: Theme.fsIcon; color: sMa.containsMouse ? Theme.c("#FFFFFF") : bl.bar.accent2Color; anchors.verticalCenter: parent.verticalCenter
-                            MouseArea { id: sMa; anchors.fill: parent; anchors.margins: -6; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { bl.bar.bt.sendFile(row.modelData.mac); bl.bar.activePopup = ""; } }
+                            MouseArea {
+                                id: sMa; anchors.fill: parent; anchors.margins: -6; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                onClicked: { bl.bar.bt.sendFile(row.modelData.mac); bl.bar.activePopup = ""; }
+                            }
                         }
                     }
                 }

@@ -35,7 +35,10 @@ Column {
                 spacing: 5
                 Item {
                     width: parent.width; height: 22
-                    Text { font.family: Theme.fontText; anchors.verticalCenter: parent.verticalCenter; text: card.modelData.name; color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
+                    Text {
+                        font.family: Theme.fontText; anchors.verticalCenter: parent.verticalCenter; text: card.modelData.name
+                        color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold
+                    }
                     Text {
                         font.family: Theme.fontText
                         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
@@ -43,15 +46,27 @@ Column {
                         color: card.some ? uv.bar.accentColor : Theme.c("#9FB2C6"); font.pixelSize: Theme.fsText; font.weight: card.some ? Font.DemiBold : Font.Normal
                     }
                 }
-                Text { font.family: Theme.fontText; visible: text !== ""; width: parent.width; wrapMode: Text.WordWrap; text: card.modelData.error; color: Theme.c("#FFD166"); font.pixelSize: Theme.fsText }
+                Text {
+                    font.family: Theme.fontText; visible: text !== ""; width: parent.width; wrapMode: Text.WordWrap; text: card.modelData.error
+                    color: Theme.c("#FFD166"); font.pixelSize: Theme.fsText
+                }
                 Repeater {
                     model: card.wide ? card.items : card.items.slice(0, uv.few)
                     Item {
                         id: line
                         required property var modelData
                         width: list.width; height: 18
-                        Text { font.family: Theme.fontText; anchors.left: parent.left; anchors.right: ver.left; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: line.modelData[0]; textFormat: Text.PlainText; elide: Text.ElideRight; color: Theme.c("#EAF2FB"); font.pixelSize: Theme.fsText }
-                        Text { id: ver; font.family: Theme.fontText; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, parent.width * 0.6); text: line.modelData[1] !== "" ? line.modelData[1] + " → " + line.modelData[2] : line.modelData[2]; textFormat: Text.PlainText; elide: Text.ElideMiddle; color: Theme.c("#9FB2C6"); font.pixelSize: Theme.fsText }
+                        Text {
+                            font.family: Theme.fontText; anchors.left: parent.left; anchors.right: ver.left; anchors.rightMargin: 10
+                            anchors.verticalCenter: parent.verticalCenter; text: line.modelData[0]; textFormat: Text.PlainText; elide: Text.ElideRight
+                            color: Theme.c("#EAF2FB"); font.pixelSize: Theme.fsText
+                        }
+                        Text {
+                            id: ver; font.family: Theme.fontText; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                            width: Math.min(implicitWidth, parent.width * 0.6)
+                            text: line.modelData[1] !== "" ? line.modelData[1] + " → " + line.modelData[2] : line.modelData[2]
+                            textFormat: Text.PlainText; elide: Text.ElideMiddle; color: Theme.c("#9FB2C6"); font.pixelSize: Theme.fsText
+                        }
                     }
                 }
                 Item {

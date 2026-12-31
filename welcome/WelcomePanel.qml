@@ -106,7 +106,10 @@ PanelWindow {
                         HoverHandler { id: galHover }
                         Timer { id: greet; interval: 7000; running: win.ready }
                     }
-                    Text { font.family: Theme.fontText; anchors.horizontalCenter: parent.horizontalCenter; text: texts.title; color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsDisplay + 8; font.weight: Font.Bold }
+                    Text {
+                        font.family: Theme.fontText; anchors.horizontalCenter: parent.horizontalCenter; text: texts.title; color: Theme.c("#FFFFFF")
+                        font.pixelSize: Theme.fsDisplay + 8; font.weight: Font.Bold
+                    }
                     Text { font.family: Theme.fontText; anchors.horizontalCenter: parent.horizontalCenter; text: texts.sub; color: Theme.c("#C6D3E2"); font.pixelSize: Theme.fsText + 1 }
                 }
 
@@ -150,10 +153,17 @@ PanelWindow {
                                     Behavior on scale { NumberAnimation { duration: Theme.ms(180); easing.type: Easing.OutBack } }
                                 }
                             }
-                            Text { font.family: Theme.fontText; anchors.verticalCenter: parent.verticalCenter; text: texts.always; color: tick.containsMouse ? Theme.c("#FFFFFF") : Theme.c("#DCE6F2"); font.pixelSize: Theme.fsText }
+                            Text {
+                                font.family: Theme.fontText; anchors.verticalCenter: parent.verticalCenter; text: texts.always
+                                color: tick.containsMouse ? Theme.c("#FFFFFF") : Theme.c("#DCE6F2"); font.pixelSize: Theme.fsText
+                            }
                         }
                     }
-                    PillButton { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; bar: win.bar; main: true; height: 34; text: "   " + texts.start + "   "; onClicked: win.closeRequested() }
+                    PillButton {
+                        anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; bar: win.bar; main: true; height: 34
+                        text: "   " + texts.start + "   "
+                        onClicked: win.closeRequested()
+                    }
                 }
             }
         }

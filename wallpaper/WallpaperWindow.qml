@@ -20,8 +20,14 @@ PanelWindow {
     WlrLayershell.namespace: "milkyway-wallpaper"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
-    Image { id: layer0; anchors.fill: parent; opacity: exact ? 0 : 1; readonly property bool exact: win.fits(this); source: Theme.fileUrl(Theme.wpSlot0); fillMode: Image.PreserveAspectCrop; asynchronous: true; cache: true }
-    Image { id: layer1; anchors.fill: parent; opacity: exact ? 0 : 1; readonly property bool exact: win.fits(this); source: Theme.fileUrl(Theme.wpSlot1); fillMode: Image.PreserveAspectCrop; asynchronous: true; cache: true }
+    Image {
+        id: layer0; anchors.fill: parent; opacity: exact ? 0 : 1; readonly property bool exact: win.fits(this); source: Theme.fileUrl(Theme.wpSlot0)
+        fillMode: Image.PreserveAspectCrop; asynchronous: true; cache: true
+    }
+    Image {
+        id: layer1; anchors.fill: parent; opacity: exact ? 0 : 1; readonly property bool exact: win.fits(this); source: Theme.fileUrl(Theme.wpSlot1)
+        fillMode: Image.PreserveAspectCrop; asynchronous: true; cache: true
+    }
     // Pictures at screen size need no cropping; only other sizes get a cropped copy
     function fits(i) { return i.status !== Image.Ready || (i.implicitWidth === win.width && i.implicitHeight === win.height); }
     ShaderEffectSource { id: src0; sourceItem: layer0.exact ? null : layer0; hideSource: true; width: 1; height: 1; opacity: 0 }

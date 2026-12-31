@@ -46,8 +46,15 @@ Item {
         y: (mc.wantedHeight - implicitHeight) / 2
         spacing: 2
 
-        Text { font.family: Theme.fontText; textFormat: Text.PlainText; width: parent.width; text: mc.player ? (mc.line(mc.player.trackTitle) || Tr.t("Unknown track")) : Tr.t("No music playing"); color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold; elide: Text.ElideRight }
-        Text { font.family: Theme.fontText; textFormat: Text.PlainText; width: parent.width; visible: text !== ""; text: mc.player ? mc.line(mc.player.trackArtist) : ""; color: Theme.c("#9FB2C6"); font.pixelSize: Theme.fsText; elide: Text.ElideRight }
+        Text {
+            font.family: Theme.fontText; textFormat: Text.PlainText; width: parent.width
+            text: mc.player ? (mc.line(mc.player.trackTitle) || Tr.t("Unknown track")) : Tr.t("No music playing"); color: Theme.c("#FFFFFF")
+            font.pixelSize: Theme.fsText; font.weight: Font.DemiBold; elide: Text.ElideRight
+        }
+        Text {
+            font.family: Theme.fontText; textFormat: Text.PlainText; width: parent.width; visible: text !== ""
+            text: mc.player ? mc.line(mc.player.trackArtist) : ""; color: Theme.c("#9FB2C6"); font.pixelSize: Theme.fsText; elide: Text.ElideRight
+        }
         Item { width: 1; height: 6 }
 
         Row {

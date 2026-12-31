@@ -12,7 +12,10 @@ Item {
         Text { text: "󰸉"; font.family: Theme.fontMono; font.pixelSize: Theme.fsIconL; color: ph.picker.c1; anchors.verticalCenter: parent.verticalCenter }
         Column {
             anchors.verticalCenter: parent.verticalCenter
-            Text { font.family: Theme.fontText; text: ph.picker.item ? ph.picker.item.name : Tr.t("No results"); color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold; elide: Text.ElideMiddle; width: Math.min(implicitWidth, 460) }
+            Text {
+                font.family: Theme.fontText; text: ph.picker.item ? ph.picker.item.name : Tr.t("No results"); color: Theme.c("#FFFFFF")
+                font.pixelSize: Theme.fsText; font.weight: Font.DemiBold; elide: Text.ElideMiddle; width: Math.min(implicitWidth, 460)
+            }
             Text {
                 font.family: Theme.fontText
                 text: (ph.picker.count > 0 ? (ph.picker.selected + 1) + " / " + ph.picker.count : "0 / " + ph.picker.all.length)
@@ -61,7 +64,10 @@ Item {
                 width: pillText.implicitWidth + 26; height: 30; radius: 15
                 color: on ? ph.picker.alpha(ph.picker.c1, 0.30) : (pillMa.containsMouse ? Theme.c("#20FFFFFF") : Theme.c("#10FFFFFF"))
                 border.width: 1; border.color: on ? ph.picker.alpha(ph.picker.c1, 0.8) : Theme.c("#1CFFFFFF")
-                Text { font.family: Theme.fontText; id: pillText; anchors.centerIn: parent; text: pill.modelData[1]; color: pill.on ? Theme.c("#FFFFFF") : Theme.c("#B4C3D4"); font.pixelSize: Theme.fsText; font.weight: Font.Medium }
+                Text {
+                    font.family: Theme.fontText; id: pillText; anchors.centerIn: parent; text: pill.modelData[1]
+                    color: pill.on ? Theme.c("#FFFFFF") : Theme.c("#B4C3D4"); font.pixelSize: Theme.fsText; font.weight: Font.Medium
+                }
                 MouseArea { id: pillMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: ph.picker.setFilter(pill.modelData[0]) }
             }
         }
@@ -76,7 +82,10 @@ Item {
                 id: rndRow
                 anchors.centerIn: parent; spacing: 7
                 Text { text: "󰒝"; font.family: Theme.fontMono; font.pixelSize: Theme.fsIcon; color: Theme.c("#FFFFFF"); anchors.verticalCenter: parent.verticalCenter }
-                Text { font.family: Theme.fontText; text: Tr.t("Random"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold; color: Theme.c("#FFFFFF"); anchors.verticalCenter: parent.verticalCenter }
+                Text {
+                    font.family: Theme.fontText; text: Tr.t("Random"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold
+                    color: Theme.c("#FFFFFF"); anchors.verticalCenter: parent.verticalCenter
+                }
             }
             MouseArea { id: rndMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: ph.randomClicked() }
         }

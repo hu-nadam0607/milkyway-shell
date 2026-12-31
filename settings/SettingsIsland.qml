@@ -37,7 +37,11 @@ Column {
 
     SetHead { bar: pg.bar; text: Tr.t("Short hints") }
     SetSwitch { bar: pg.bar; key: "osd"; icon: "󰕾"; title: Tr.t("Volume bar in the Island"); sub: Tr.t("Appears when the volume changes") }
-    SetSlider { visible: Prefs.o.osd; bar: pg.bar; key: "osdMs"; min: 600; max: 5000; step: 200; fmt: v => (v / 1000).toFixed(1).replace(".", Tr.comma) + Tr.t(" s"); icon: "󰔛"; title: Tr.t("How long it shows"); sub: Tr.t("After the last change") }
+    SetSlider {
+        visible: Prefs.o.osd; bar: pg.bar; key: "osdMs"; min: 600; max: 5000; step: 200
+        fmt: v => (v / 1000).toFixed(1).replace(".", Tr.comma) + Tr.t(" s"); icon: "󰔛"; title: Tr.t("How long it shows")
+        sub: Tr.t("After the last change")
+    }
     SetSwitch { bar: pg.bar; key: "hintKeys"; icon: "󰪛"; title: "Caps Lock, Num Lock"; sub: Tr.t("When switched; not kept in the list") }
     SetSwitch { bar: pg.bar; key: "hintAudio"; icon: "󰓃"; title: Tr.t("Change of audio device"); sub: Tr.t("Which speaker or microphone took over") }
 }

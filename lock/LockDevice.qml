@@ -21,15 +21,21 @@ LockCard {
             width: parent.width - 38 - (dcBat.visible ? dcBat.width + 12 : 0)
             anchors.verticalCenter: parent.verticalCenter
             spacing: 1
-            Text { font.family: Theme.fontText; width: parent.width; elide: Text.ElideRight; text: dc.title; textFormat: Text.PlainText; color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
-            Text { font.family: Theme.fontText; width: parent.width; elide: Text.ElideRight; text: dc.detail; color: Theme.c("#A7B9CE"); font.pixelSize: Theme.fsText}
+            Text {
+                font.family: Theme.fontText; width: parent.width; elide: Text.ElideRight; text: dc.title; textFormat: Text.PlainText
+                color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold
+            }
+            Text { font.family: Theme.fontText; width: parent.width; elide: Text.ElideRight; text: dc.detail; color: Theme.c("#A7B9CE"); font.pixelSize: Theme.fsText }
         }
         Row {
             id: dcBat
             visible: dc.battery >= 0
             anchors.verticalCenter: parent.verticalCenter
             spacing: 4
-            Text { anchors.verticalCenter: parent.verticalCenter; text: Theme.batteryIcon(dc.battery); font.family: Theme.fontMono; font.pixelSize: Theme.fsIconL; color: Theme.batteryColor(dc.battery) }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter; text: Theme.batteryIcon(dc.battery); font.family: Theme.fontMono
+                font.pixelSize: Theme.fsIconL; color: Theme.batteryColor(dc.battery)
+            }
             Text { font.family: Theme.fontText; anchors.verticalCenter: parent.verticalCenter; text: dc.battery + "%"; color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.Bold }
         }
     }

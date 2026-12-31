@@ -32,7 +32,10 @@ Column {
             anchors.right: parent.right; anchors.rightMargin: 14
             anchors.verticalCenter: parent.verticalCenter
             spacing: 7
-            Text { font.family: Theme.fontText; width: parent.width; elide: Text.ElideRight; text: "✦ " + weather.city; color: lw.view.accent; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
+            Text {
+                font.family: Theme.fontText; width: parent.width; elide: Text.ElideRight; text: "✦ " + weather.city; color: lw.view.accent
+                font.pixelSize: Theme.fsText; font.weight: Font.DemiBold
+            }
             Text {
                 font.family: Theme.fontText
                 width: parent.width
@@ -70,8 +73,14 @@ Column {
                     required property var modelData
                     width: parent.width / 5
                     spacing: 2
-                    Text { font.family: Theme.fontText; anchors.horizontalCenter: parent.horizontalCenter; text: dc.modelData.name; color: Theme.c("#EAF2FB"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
-                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: weather.icon(weather.fxFor(dc.modelData.code, 0, 0), false); font.family: Theme.fontMono; font.pixelSize: 22; color: lw.view.accent }
+                    Text {
+                        font.family: Theme.fontText; anchors.horizontalCenter: parent.horizontalCenter; text: dc.modelData.name
+                        color: Theme.c("#EAF2FB"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold
+                    }
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter; text: weather.icon(weather.fxFor(dc.modelData.code, 0, 0), false)
+                        font.family: Theme.fontMono; font.pixelSize: 22; color: lw.view.accent
+                    }
                     WarmthBar {
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: parent.width - 22; height: 12
@@ -84,7 +93,10 @@ Column {
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: parent.width - 16; height: 17
                         Text { font.family: Theme.fontText; text: dc.modelData.lo + "°"; color: Theme.c("#9FB2C6"); font.pixelSize: Theme.fsText }
-                        Text { font.family: Theme.fontText; anchors.right: parent.right; text: dc.modelData.hi + "°"; color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
+                        Text {
+                            font.family: Theme.fontText; anchors.right: parent.right; text: dc.modelData.hi + "°"; color: Theme.c("#FFFFFF")
+                            font.pixelSize: Theme.fsText; font.weight: Font.DemiBold
+                        }
                     }
                 }
             }

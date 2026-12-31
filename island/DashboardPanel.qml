@@ -60,8 +60,16 @@ Column {
             }
             Column {
                 anchors.centerIn: clockRing
-                Text { font.family: Theme.fontText; anchors.horizontalCenter: parent.horizontalCenter; text: When.digits(dp.now.getHours(), dp.now.getMinutes()); color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsDisplay; font.weight: Font.Bold }
-                Text { font.family: Theme.fontText; anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatTime(dp.now, "ss") + (When.half ? " " + When.sign(dp.now.getHours()) : ""); color: dp.bar.accent2Color; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
+                Text {
+                    font.family: Theme.fontText; anchors.horizontalCenter: parent.horizontalCenter
+                    text: When.digits(dp.now.getHours(), dp.now.getMinutes()); color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsDisplay
+                    font.weight: Font.Bold
+                }
+                Text {
+                    font.family: Theme.fontText; anchors.horizontalCenter: parent.horizontalCenter
+                    text: Qt.formatTime(dp.now, "ss") + (When.half ? " " + When.sign(dp.now.getHours()) : ""); color: dp.bar.accent2Color
+                    font.pixelSize: Theme.fsText; font.weight: Font.DemiBold
+                }
             }
             Text {
                 font.family: Theme.fontText
@@ -106,7 +114,12 @@ Column {
                     rowSpacing: 2
                     Repeater {
                         model: Tr.en ? ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] : ["H", "K", "Sz", "Cs", "P", "Szo", "V"]
-                        Text { font.family: Theme.fontText; required property string modelData; required property int index; width: 28; height: 22; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; text: modelData; color: index > 4 ? dp.bar.alphaColor(dp.bar.accent2Color, 0.8) : Theme.c("#7F93A9"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
+                        Text {
+                            font.family: Theme.fontText; required property string modelData; required property int index; width: 28; height: 22
+                            horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; text: modelData
+                            color: index > 4 ? dp.bar.alphaColor(dp.bar.accent2Color, 0.8) : Theme.c("#7F93A9"); font.pixelSize: Theme.fsText
+                            font.weight: Font.DemiBold
+                        }
                     }
                     Repeater {
                         model: dp.days
@@ -165,9 +178,15 @@ Column {
                             border.color: dp.bar.alphaColor(qaMa.containsMouse || qa.lit ? dp.bar.accent2Color : dp.bar.accentColor, qaMa.containsMouse || qa.lit ? 0.95 : 0.5)
                             scale: qaMa.pressed ? 0.93 : 1
                             Behavior on scale { NumberAnimation { duration: Theme.ms(110); easing.type: Easing.OutCubic } }
-                            Text { anchors.centerIn: parent; text: qa.modelData.icon; font.family: Theme.fontMono; font.pixelSize: 22; color: qa.lit || qaMa.containsMouse ? Theme.c("#FFFFFF") : dp.bar.accentColor }
+                            Text {
+                                anchors.centerIn: parent; text: qa.modelData.icon; font.family: Theme.fontMono; font.pixelSize: 22
+                                color: qa.lit || qaMa.containsMouse ? Theme.c("#FFFFFF") : dp.bar.accentColor
+                            }
                         }
-                        Text { font.family: Theme.fontText; width: qa.width - 8; horizontalAlignment: Text.AlignHCenter; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 9; text: qa.modelData.label; color: Theme.c("#E2ECF7"); font.pixelSize: Theme.fsText }
+                        Text {
+                            font.family: Theme.fontText; width: qa.width - 8; horizontalAlignment: Text.AlignHCenter; fontSizeMode: Text.HorizontalFit
+                            minimumPixelSize: 9; text: qa.modelData.label; color: Theme.c("#E2ECF7"); font.pixelSize: Theme.fsText
+                        }
                     }
                     MouseArea {
                         id: qaMa

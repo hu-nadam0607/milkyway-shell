@@ -18,7 +18,10 @@ LockCard {
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.max(22, cnt.implicitWidth + 12); height: 20; radius: 10
                 color: ln.view.tint(ln.view.accent, 0.4)
-                Text { font.family: Theme.fontText; id: cnt; anchors.centerIn: parent; text: ln.view.notifs.length; color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
+                Text {
+                    font.family: Theme.fontText; id: cnt; anchors.centerIn: parent; text: ln.view.notifs.length; color: Theme.c("#FFFFFF")
+                    font.pixelSize: Theme.fsText; font.weight: Font.DemiBold
+                }
             }
         }
 
@@ -44,11 +47,22 @@ LockCard {
                     spacing: 2
                     Item {
                         width: parent.width; height: appT.implicitHeight
-                        Text { font.family: Theme.fontText; id: appT; width: parent.width - 80; elide: Text.ElideRight; text: modelData.app; textFormat: Text.PlainText; color: ln.view.accent; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
-                        Text { font.family: Theme.fontText; anchors.right: parent.right; text: ln.view.ago(modelData.time); color: Theme.c("#8FA2B8"); font.pixelSize: Theme.fsText}
+                        Text {
+                            font.family: Theme.fontText; id: appT; width: parent.width - 80; elide: Text.ElideRight; text: modelData.app
+                            textFormat: Text.PlainText; color: ln.view.accent; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold
+                        }
+                        Text { font.family: Theme.fontText; anchors.right: parent.right; text: ln.view.ago(modelData.time); color: Theme.c("#8FA2B8"); font.pixelSize: Theme.fsText }
                     }
-                    Text { font.family: Theme.fontText; width: parent.width; elide: Text.ElideRight; text: Prefs.o.lockContent ? modelData.summary : Tr.t("Content hidden"); textFormat: Text.PlainText; color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
-                    Text { font.family: Theme.fontText; width: parent.width; visible: text !== ""; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight; text: Prefs.o.lockContent ? modelData.body : ""; textFormat: Text.PlainText; color: Theme.c("#C2D0E0"); font.pixelSize: Theme.fsText}
+                    Text {
+                        font.family: Theme.fontText; width: parent.width; elide: Text.ElideRight
+                        text: Prefs.o.lockContent ? modelData.summary : Tr.t("Content hidden"); textFormat: Text.PlainText; color: Theme.c("#FFFFFF")
+                        font.pixelSize: Theme.fsText; font.weight: Font.DemiBold
+                    }
+                    Text {
+                        font.family: Theme.fontText; width: parent.width; visible: text !== ""; wrapMode: Text.Wrap; maximumLineCount: 2
+                        elide: Text.ElideRight; text: Prefs.o.lockContent ? modelData.body : ""; textFormat: Text.PlainText; color: Theme.c("#C2D0E0")
+                        font.pixelSize: Theme.fsText
+                    }
                 }
             }
             Text {

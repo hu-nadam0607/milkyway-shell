@@ -28,7 +28,10 @@ Column {
                     text: drive.modelData.name; textFormat: Text.PlainText; elide: Text.ElideRight
                     color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold
                 }
-                Text { font.family: Theme.fontText; id: sz; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: drive.modelData.size; color: Theme.c("#9FB2C6"); font.pixelSize: Theme.fsText }
+                Text {
+                    font.family: Theme.fontText; id: sz; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                    text: drive.modelData.size; color: Theme.c("#9FB2C6"); font.pixelSize: Theme.fsText
+                }
             }
 
             Text { font.family: Theme.fontText; visible: drive.modelData.parts.length === 0; text: Tr.t("No readable partition on it."); color: Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText }
@@ -46,13 +49,19 @@ Column {
                     Behavior on color { ColorAnimation { duration: Theme.ms(130) } }
 
                     // A mounted partition opens in the file manager
-                    MouseArea { id: ma; anchors.fill: parent; enabled: part.on; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { uv.usb.open(part.modelData); uv.bar.activePopup = ""; } }
+                    MouseArea {
+                        id: ma; anchors.fill: parent; enabled: part.on; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                        onClicked: { uv.usb.open(part.modelData); uv.bar.activePopup = ""; }
+                    }
                     Column {
                         x: 12
                         width: parent.width - 24 - (btn.visible ? btn.width + 8 : 0)
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 1
-                        Text { font.family: Theme.fontText; width: parent.width; elide: Text.ElideRight; text: part.modelData.name; textFormat: Text.PlainText; color: Theme.c("#EAF2FB"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
+                        Text {
+                            font.family: Theme.fontText; width: parent.width; elide: Text.ElideRight; text: part.modelData.name
+                            textFormat: Text.PlainText; color: Theme.c("#EAF2FB"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold
+                        }
                         Text {
                             font.family: Theme.fontText
                             width: parent.width; elide: Text.ElideRight

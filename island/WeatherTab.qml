@@ -122,15 +122,24 @@ Column {
                     text: wd.icon(wd.fxFor(dc.modelData.code, 0, 0), false)
                     font.family: Theme.fontMono; font.pixelSize: 20; color: wt.bar.accentColor
                 }
-                Text { font.family: Theme.fontText; anchors.left: ic.right; anchors.leftMargin: 6; anchors.verticalCenter: ic.verticalCenter; text: dc.modelData.name; color: Theme.c("#EAF2FB"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
+                Text {
+                    font.family: Theme.fontText; anchors.left: ic.right; anchors.leftMargin: 6; anchors.verticalCenter: ic.verticalCenter
+                    text: dc.modelData.name; color: Theme.c("#EAF2FB"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold
+                }
                 Text { anchors.right: rain.left; anchors.rightMargin: 1; anchors.verticalCenter: ic.verticalCenter; text: "󰖌"; font.family: Theme.fontMono; font.pixelSize: 11; color: rain.color }
-                Text { id: rain; font.family: Theme.fontText; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: ic.verticalCenter; text: dc.modelData.rain + "%"; color: Theme.c("#8FB8E8"); font.pixelSize: Theme.fsText }
+                Text {
+                    id: rain; font.family: Theme.fontText; anchors.right: parent.right; anchors.rightMargin: 10
+                    anchors.verticalCenter: ic.verticalCenter; text: dc.modelData.rain + "%"; color: Theme.c("#8FB8E8"); font.pixelSize: Theme.fsText
+                }
                 // From the coldest to the warmest hour, on the scale of the five days
                 Item {
                     x: 11; y: 44
                     width: parent.width - 22; height: 18
                     Text { id: lo; font.family: Theme.fontText; anchors.verticalCenter: parent.verticalCenter; text: dc.modelData.lo + "°"; color: Theme.c("#9FB2C6"); font.pixelSize: Theme.fsText }
-                    Text { id: hi; font.family: Theme.fontText; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: dc.modelData.hi + "°"; color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
+                    Text {
+                        id: hi; font.family: Theme.fontText; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                        text: dc.modelData.hi + "°"; color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold
+                    }
                     WarmthBar {
                         anchors.left: lo.right; anchors.leftMargin: 7
                         anchors.right: hi.left; anchors.rightMargin: 10

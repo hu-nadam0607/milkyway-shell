@@ -41,8 +41,14 @@ Column {
                     icon: pg.bar.bt.glyph(modelData.icon)
                     title: modelData.name
                     sub: modelData.mac + (pct >= 0 ? Tr.t("  •  Battery: ") + pct + "%" : "")
-                    PillButton { visible: sec.kind !== "available" && Boolean(row.modelData.canSend); bar: pg.bar; text: Tr.t("Send file"); onClicked: { pg.bar.bt.sendFile(row.modelData.mac); pg.bar.closeSettingsRequested(); } }
-                    PillButton { visible: sec.kind !== "available"; bar: pg.bar; text: Tr.t("Remove"); onClicked: pg.win.sys.run(["bt-remove", row.modelData.mac], Tr.t("Removed: ") + row.modelData.name) }
+                    PillButton {
+                        visible: sec.kind !== "available" && Boolean(row.modelData.canSend); bar: pg.bar; text: Tr.t("Send file")
+                        onClicked: { pg.bar.bt.sendFile(row.modelData.mac); pg.bar.closeSettingsRequested(); }
+                    }
+                    PillButton {
+                        visible: sec.kind !== "available"; bar: pg.bar; text: Tr.t("Remove")
+                        onClicked: pg.win.sys.run(["bt-remove", row.modelData.mac], Tr.t("Removed: ") + row.modelData.name)
+                    }
                     PillButton {
                         bar: pg.bar; lit: sec.kind !== "connected"
                         text: row.on ? Tr.t("Disconnect") : (sec.kind === "paired" ? Tr.t("Connect") : Tr.t("Pair"))
@@ -55,7 +61,11 @@ Column {
                     }
                 }
             }
-            Text { font.family: Theme.fontText; visible: sec.kind === "available" && sec.list.length === 0; text: pg.win.sys.scanning ? Tr.t("Searching…") : Tr.t("Press Search to find a new device."); color: Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText }
+            Text {
+                font.family: Theme.fontText; visible: sec.kind === "available" && sec.list.length === 0
+                text: pg.win.sys.scanning ? Tr.t("Searching…") : Tr.t("Press Search to find a new device."); color: Theme.c("#8E9AAF")
+                font.pixelSize: Theme.fsText
+            }
         }
     }
 }

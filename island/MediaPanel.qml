@@ -90,9 +90,20 @@ Rectangle {
         Column {
             width: parent.width
             spacing: 4
-            Text { font.family: Theme.fontText; textFormat: Text.PlainText; width: parent.width; text: mp.player ? (mp.player.trackTitle || Tr.t("Unknown track")).replace(/\s*\n\s*/g, " ") : Tr.t("Start a track in any player"); color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.Bold; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight }
-            Text { font.family: Theme.fontText; textFormat: Text.PlainText; width: parent.width; visible: text !== ""; text: mp.player ? (mp.player.trackArtist || "") : ""; color: Theme.c("#C6D3E2"); font.pixelSize: Theme.fsText; elide: Text.ElideRight }
-            Text { font.family: Theme.fontText; textFormat: Text.PlainText; width: parent.width; visible: text !== ""; text: mp.player ? (mp.player.trackAlbum || "") : ""; color: Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText; elide: Text.ElideRight }
+            Text {
+                font.family: Theme.fontText; textFormat: Text.PlainText; width: parent.width
+                text: mp.player ? (mp.player.trackTitle || Tr.t("Unknown track")).replace(/\s*\n\s*/g, " ") : Tr.t("Start a track in any player")
+                color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.Bold; wrapMode: Text.Wrap; maximumLineCount: 2
+                elide: Text.ElideRight
+            }
+            Text {
+                font.family: Theme.fontText; textFormat: Text.PlainText; width: parent.width; visible: text !== ""
+                text: mp.player ? (mp.player.trackArtist || "") : ""; color: Theme.c("#C6D3E2"); font.pixelSize: Theme.fsText; elide: Text.ElideRight
+            }
+            Text {
+                font.family: Theme.fontText; textFormat: Text.PlainText; width: parent.width; visible: text !== ""
+                text: mp.player ? (mp.player.trackAlbum || "") : ""; color: Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText; elide: Text.ElideRight
+            }
         }
 
         // Comet: the tail is what has been played, the head can be dragged
@@ -106,7 +117,11 @@ Rectangle {
                 Rectangle { width: parent.width; height: 2; radius: 1; color: Theme.c("#22FFFFFF"); anchors.verticalCenter: parent.verticalCenter }
                 Repeater {
                     model: [0.07, 0.19, 0.31, 0.46, 0.58, 0.73, 0.84, 0.95]
-                    Rectangle { required property real modelData; required property int index; x: track.width * modelData; y: 7 + (index % 3 - 1) * 4 - height / 2; width: 2; height: 2; radius: 1; color: modelData <= mp.ratio ? mp.bar.accent2Color : Theme.c("#50FFFFFF") }
+                    Rectangle {
+                        required property real modelData; required property int index; x: track.width * modelData
+                        y: 7 + (index % 3 - 1) * 4 - height / 2; width: 2; height: 2; radius: 1
+                        color: modelData <= mp.ratio ? mp.bar.accent2Color : Theme.c("#50FFFFFF")
+                    }
                 }
                 Rectangle {
                     width: track.width * mp.ratio; height: 4; radius: 2

@@ -66,7 +66,11 @@ Column {
         title: pg.dirty ? Tr.t("The changes haven't been applied yet") : Tr.t("No changes")
         sub: pg.dirty ? Tr.t("After applying you have 15 seconds to decide") : (pg.onCount > 1 ? Tr.t("Drag the screens to where they stand on your desk") : "")
         PillButton { visible: pg.dirty; anchors.verticalCenter: parent.verticalCenter; bar: pg.bar; text: Tr.t("Discard"); onClicked: pg.list = pg.base }
-        PillButton { visible: pg.dirty; anchors.verticalCenter: parent.verticalCenter; bar: pg.bar; main: true; text: pg.bar.screenSetup.busy ? Tr.t("Applying…") : Tr.t("Apply"); onClicked: pg.bar.screenSetup.tryOut(pg.pending) }
+        PillButton {
+            visible: pg.dirty; anchors.verticalCenter: parent.verticalCenter; bar: pg.bar; main: true
+            text: pg.bar.screenSetup.busy ? Tr.t("Applying…") : Tr.t("Apply")
+            onClicked: pg.bar.screenSetup.tryOut(pg.pending)
+        }
     }
 
     // Screens that are off have no place on the map
@@ -80,7 +84,10 @@ Column {
         }
     }
 
-    Text { font.family: Theme.fontText; visible: pg.list.length === 0 && !load.running; text: Tr.t("Could not get the details of the screens."); color: Theme.c("#FFD166"); font.pixelSize: Theme.fsText }
+    Text {
+        font.family: Theme.fontText; visible: pg.list.length === 0 && !load.running; text: Tr.t("Could not get the details of the screens.")
+        color: Theme.c("#FFD166"); font.pixelSize: Theme.fsText
+    }
 
     Loader {
         width: parent.width

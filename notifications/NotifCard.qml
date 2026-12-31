@@ -56,11 +56,20 @@ Item {
             spacing: 2
             Item {
                 width: parent.width; height: appT.implicitHeight
-                Text { font.family: Theme.fontText; id: appT; width: parent.width - 80; elide: Text.ElideRight; text: row.app; textFormat: Text.PlainText; color: row.win.bar.accentColor; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
-                Text { font.family: Theme.fontText; anchors.right: parent.right; text: row.win.ago(row.time); color: Theme.c("#8FA2B8"); font.pixelSize: Theme.fsText}
+                Text {
+                    font.family: Theme.fontText; id: appT; width: parent.width - 80; elide: Text.ElideRight; text: row.app; textFormat: Text.PlainText
+                    color: row.win.bar.accentColor; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold
+                }
+                Text { font.family: Theme.fontText; anchors.right: parent.right; text: row.win.ago(row.time); color: Theme.c("#8FA2B8"); font.pixelSize: Theme.fsText }
             }
-            Text { font.family: Theme.fontText; width: parent.width; elide: Text.ElideRight; text: row.summary; textFormat: Text.PlainText; color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
-            Text { font.family: Theme.fontText; width: parent.width; visible: text !== ""; wrapMode: Text.Wrap; maximumLineCount: 4; elide: Text.ElideRight; text: row.body; textFormat: Text.PlainText; color: Theme.c("#C2D0E0"); font.pixelSize: Theme.fsText}
+            Text {
+                font.family: Theme.fontText; width: parent.width; elide: Text.ElideRight; text: row.summary; textFormat: Text.PlainText
+                color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold
+            }
+            Text {
+                font.family: Theme.fontText; width: parent.width; visible: text !== ""; wrapMode: Text.Wrap; maximumLineCount: 4
+                elide: Text.ElideRight; text: row.body; textFormat: Text.PlainText; color: Theme.c("#C2D0E0"); font.pixelSize: Theme.fsText
+            }
         }
 
         NumberAnimation { id: back; target: card; property: "x"; to: 16; duration: Theme.ms(300); easing.type: Easing.OutBack; easing.overshoot: 1.1 }
@@ -70,7 +79,11 @@ Item {
             target: card; property: "x"; to: row.width + 60; duration: Theme.ms(210); easing.type: Easing.InQuad
             onFinished: if (drop) row.win.removeRequested(row.key)
         }
-        Timer { id: flyDelay; interval: Math.min(10, Math.max(0, row.index - Math.max(0, ListView.view ? ListView.view.indexAt(30, ListView.view.contentY + 5) : 0))) * 38 + 1; onTriggered: { fly.drop = false; fly.start(); } }
+        Timer {
+            id: flyDelay
+            interval: Math.min(10, Math.max(0, row.index - Math.max(0, ListView.view ? ListView.view.indexAt(30, ListView.view.contentY + 5) : 0))) * 38 + 1
+            onTriggered: { fly.drop = false; fly.start(); }
+        }
         Connections { target: row.win; function onFlyAll() { flyDelay.start(); } }
     }
 

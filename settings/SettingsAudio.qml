@@ -32,9 +32,19 @@ Column {
                     title: modelData.description || modelData.name
                     sub: sec.kind === "stream" ? (modelData.media || "") : (on ? Tr.t("Active") : Tr.t("Click to make this the active one"))
                     onClicked: pg.win.sys.run(["audio-set-" + sec.kind, modelData.name], Tr.t("Active: ") + title)
-                    PillButton { bar: pg.bar; lit: row.modelData.mute; text: row.modelData.mute ? Tr.t("Muted") : Tr.t("Mute"); onClicked: pg.win.sys.run(["audio-toggle-" + sec.kind + "-mute", row.key], "") }
-                    VolumeSlider { width: 170; anchors.verticalCenter: parent.verticalCenter; value: row.modelData.volume; muted: row.modelData.mute; accentColor: sec.tone; onMoved: pct => pg.win.sys.run(["audio-set-" + sec.kind + "-vol", row.key, String(pct)], "") }
-                    Text { font.family: Theme.fontText; width: 38; anchors.verticalCenter: parent.verticalCenter; horizontalAlignment: Text.AlignRight; text: row.modelData.volume + "%"; color: Theme.c("#C6D3E2"); font.pixelSize: Theme.fsText }
+                    PillButton {
+                        bar: pg.bar; lit: row.modelData.mute; text: row.modelData.mute ? Tr.t("Muted") : Tr.t("Mute")
+                        onClicked: pg.win.sys.run(["audio-toggle-" + sec.kind + "-mute", row.key], "")
+                    }
+                    VolumeSlider {
+                        width: 170; anchors.verticalCenter: parent.verticalCenter; value: row.modelData.volume; muted: row.modelData.mute
+                        accentColor: sec.tone
+                        onMoved: pct => pg.win.sys.run(["audio-set-" + sec.kind + "-vol", row.key, String(pct)], "")
+                    }
+                    Text {
+                        font.family: Theme.fontText; width: 38; anchors.verticalCenter: parent.verticalCenter; horizontalAlignment: Text.AlignRight
+                        text: row.modelData.volume + "%"; color: Theme.c("#C6D3E2"); font.pixelSize: Theme.fsText
+                    }
                 }
             }
         }

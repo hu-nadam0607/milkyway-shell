@@ -19,5 +19,8 @@ SetRow {
         accentColor: sl.bar.accentColor
         onMoved: p => { const v = sl.min + p * sl.step; if (sl.store) sl.store.set(sl.key, v); else Prefs.o[sl.key] = v; }
     }
-    Text { font.family: Theme.fontText; width: 58; anchors.verticalCenter: parent.verticalCenter; horizontalAlignment: Text.AlignRight; text: sl.fmt(sl.val); color: Theme.c("#C6D3E2"); font.pixelSize: Theme.fsText }
+    Text {
+        font.family: Theme.fontText; width: 58; anchors.verticalCenter: parent.verticalCenter; horizontalAlignment: Text.AlignRight
+        text: sl.fmt(sl.val); color: Theme.c("#C6D3E2"); font.pixelSize: Theme.fsText
+    }
 }

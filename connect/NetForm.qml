@@ -49,12 +49,20 @@ Rectangle {
         id: col
         x: 12; y: 12; width: parent.width - 24
         spacing: 8
-        Text { font.family: Theme.fontText; width: parent.width; elide: Text.ElideRight; text: nf.mode === "hidden" ? Tr.t("Hidden network") : (nf.form ? nf.form.ssid || "" : ""); color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold; textFormat: Text.PlainText }
+        Text {
+            font.family: Theme.fontText; width: parent.width; elide: Text.ElideRight
+            text: nf.mode === "hidden" ? Tr.t("Hidden network") : (nf.form ? nf.form.ssid || "" : ""); color: Theme.c("#FFFFFF")
+            font.pixelSize: Theme.fsText; font.weight: Font.DemiBold; textFormat: Text.PlainText
+        }
         Field { id: fSsid; visible: nf.mode === "hidden"; hint: Tr.t("Network name") }
         Field { id: fUser; visible: nf.mode === "eap"; hint: Tr.t("User name") }
         Field { id: fPw; secret: true; hint: nf.mode === "hidden" ? Tr.t("Password (if any)") : Tr.t("Password") }
         Field { id: fDom; visible: nf.mode === "eap"; hint: Tr.t("Server domain, e.g. university.edu") }
-        Text { font.family: Theme.fontText; visible: nf.mode === "eap" && fDom.text.trim() === ""; width: parent.width; wrapMode: Text.Wrap; text: Tr.t("Without a domain, the computer does not verify that the network is genuine."); color: Theme.c("#FFD166"); font.pixelSize: Theme.fsText }
+        Text {
+            font.family: Theme.fontText; visible: nf.mode === "eap" && fDom.text.trim() === ""; width: parent.width; wrapMode: Text.Wrap
+            text: Tr.t("Without a domain, the computer does not verify that the network is genuine."); color: Theme.c("#FFD166")
+            font.pixelSize: Theme.fsText
+        }
         Item {
             width: parent.width; height: 28
             Row {

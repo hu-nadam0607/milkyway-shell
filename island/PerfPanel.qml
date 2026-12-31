@@ -64,8 +64,14 @@ Column {
                 Column {
                     anchors.centerIn: ring
                     spacing: -3
-                    Text { font.family: Theme.fontText; anchors.horizontalCenter: parent.horizontalCenter; text: g.pct + "%"; color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsDisplay; font.weight: Font.Bold }
-                    Text { font.family: Theme.fontText; anchors.horizontalCenter: parent.horizontalCenter; text: g.modelData; color: pp.bar.accentColor; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
+                    Text {
+                        font.family: Theme.fontText; anchors.horizontalCenter: parent.horizontalCenter; text: g.pct + "%"; color: Theme.c("#FFFFFF")
+                        font.pixelSize: Theme.fsDisplay; font.weight: Font.Bold
+                    }
+                    Text {
+                        font.family: Theme.fontText; anchors.horizontalCenter: parent.horizontalCenter; text: g.modelData; color: pp.bar.accentColor
+                        font.pixelSize: Theme.fsText; font.weight: Font.DemiBold
+                    }
                 }
                 Text {
                     font.family: Theme.fontText
@@ -93,7 +99,10 @@ Column {
         Card {
             width: (pp.width - 8) / 2; height: 106
             Text { font.family: Theme.fontText; x: 10; y: 8; text: "↓ " + pp.speed(pp.stats.downKbps || 0); color: pp.bar.accentColor; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
-            Text { font.family: Theme.fontText; anchors.right: parent.right; anchors.rightMargin: 10; y: 8; text: "↑ " + pp.speed(pp.stats.upKbps || 0); color: pp.bar.accent2Color; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
+            Text {
+                font.family: Theme.fontText; anchors.right: parent.right; anchors.rightMargin: 10; y: 8; text: "↑ " + pp.speed(pp.stats.upKbps || 0)
+                color: pp.bar.accent2Color; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold
+            }
             Canvas {
                 id: net
                 x: 10; y: 32; width: parent.width - 20; height: 66
@@ -132,7 +141,11 @@ Column {
                         id: dk
                         required property var modelData
                         width: parent.width; height: 17
-                        Text { font.family: Theme.fontText; width: 120; anchors.verticalCenter: parent.verticalCenter; text: dk.modelData.kind + " " + dk.modelData.name; color: Theme.c("#D0D8E0"); font.pixelSize: Theme.fsText; elide: Text.ElideRight }
+                        Text {
+                            font.family: Theme.fontText; width: 120; anchors.verticalCenter: parent.verticalCenter
+                            text: dk.modelData.kind + " " + dk.modelData.name; color: Theme.c("#D0D8E0"); font.pixelSize: Theme.fsText
+                            elide: Text.ElideRight
+                        }
                         Item {
                             x: 126; width: parent.width - 126 - 84; height: parent.height
                             Rectangle { width: parent.width; height: 2; radius: 1; anchors.verticalCenter: parent.verticalCenter; color: Theme.c("#26FFFFFF") }
@@ -143,7 +156,10 @@ Column {
                             }
                             Rectangle { x: tail.width - 4; width: 8; height: 8; radius: 4; color: Theme.c("#FFFFFF"); anchors.verticalCenter: parent.verticalCenter }
                         }
-                        Text { font.family: Theme.fontText; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: pp.gb(dk.modelData.freeGb) + Tr.t(" free"); color: Theme.c("#9FB2C6"); font.pixelSize: Theme.fsText }
+                        Text {
+                            font.family: Theme.fontText; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                            text: pp.gb(dk.modelData.freeGb) + Tr.t(" free"); color: Theme.c("#9FB2C6"); font.pixelSize: Theme.fsText
+                        }
                     }
                 }
             }
@@ -158,7 +174,10 @@ Column {
             Column {
                 x: 10; y: 7; width: parent.width - 20; spacing: 2
                 Text { font.family: Theme.fontText; text: "Bluetooth"; color: pp.bar.accentColor; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
-                Text { font.family: Theme.fontText; visible: ((pp.btData.connected || []).length + (pp.btData.paired || []).length) === 0; text: Tr.t("No paired devices"); color: Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText }
+                Text {
+                    font.family: Theme.fontText; visible: ((pp.btData.connected || []).length + (pp.btData.paired || []).length) === 0
+                    text: Tr.t("No paired devices"); color: Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText
+                }
                 Repeater {
                     model: (pp.btData.connected || []).concat(pp.btData.paired || []).slice(0, 3)
                     Rectangle {
@@ -168,15 +187,33 @@ Column {
                         readonly property int pct: dev && dev.batteryAvailable ? Math.round(dev.battery * 100) : -1
                         width: parent.width; height: 22; radius: 11
                         color: btMa.containsMouse ? Theme.c("#26FFFFFF") : (modelData.connected ? pp.bar.alphaColor(pp.bar.accentColor, 0.22) : Theme.c("#10FFFFFF"))
-                        Text { id: bi; x: 9; width: 20; horizontalAlignment: Text.AlignHCenter; anchors.verticalCenter: parent.verticalCenter; text: pp.bar.bt.glyph(bt.modelData.icon); font.family: Theme.fontMono; font.pixelSize: Theme.fsIcon; color: bt.modelData.connected ? pp.bar.accentColor : Theme.c("#8E9AAF") }
-                        Text { font.family: Theme.fontText; textFormat: Text.PlainText; anchors.left: bi.right; anchors.leftMargin: 7; anchors.right: bs.left; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; text: bt.modelData.name; color: Theme.c("#EAF2FB"); font.pixelSize: Theme.fsText; elide: Text.ElideRight }
+                        Text {
+                            id: bi; x: 9; width: 20; horizontalAlignment: Text.AlignHCenter; anchors.verticalCenter: parent.verticalCenter
+                            text: pp.bar.bt.glyph(bt.modelData.icon); font.family: Theme.fontMono; font.pixelSize: Theme.fsIcon
+                            color: bt.modelData.connected ? pp.bar.accentColor : Theme.c("#8E9AAF")
+                        }
+                        Text {
+                            font.family: Theme.fontText; textFormat: Text.PlainText; anchors.left: bi.right; anchors.leftMargin: 7
+                            anchors.right: bs.left; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; text: bt.modelData.name
+                            color: Theme.c("#EAF2FB"); font.pixelSize: Theme.fsText; elide: Text.ElideRight
+                        }
                         Row {
                             id: bs
                             anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; spacing: 4
-                            Text { visible: bt.pct >= 0; text: Theme.batteryIcon(bt.pct); font.family: Theme.fontMono; font.pixelSize: Theme.fsIcon; color: Theme.batteryColor(bt.pct); anchors.verticalCenter: parent.verticalCenter }
-                            Text { font.family: Theme.fontText; anchors.verticalCenter: parent.verticalCenter; text: bt.pct >= 0 ? bt.pct + "%" : (bt.modelData.connected ? Tr.t("Connected") : Tr.t("Paired")); color: bt.modelData.connected ? Theme.c("#7BE0A0") : Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText }
+                            Text {
+                                visible: bt.pct >= 0; text: Theme.batteryIcon(bt.pct); font.family: Theme.fontMono; font.pixelSize: Theme.fsIcon
+                                color: Theme.batteryColor(bt.pct); anchors.verticalCenter: parent.verticalCenter
+                            }
+                            Text {
+                                font.family: Theme.fontText; anchors.verticalCenter: parent.verticalCenter
+                                text: bt.pct >= 0 ? bt.pct + "%" : (bt.modelData.connected ? Tr.t("Connected") : Tr.t("Paired"))
+                                color: bt.modelData.connected ? Theme.c("#7BE0A0") : Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText
+                            }
                         }
-                        MouseArea { id: btMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: pp.btAction(bt.modelData.connected ? "bt-disconnect" : "bt-connect", bt.modelData.mac) }
+                        MouseArea {
+                            id: btMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                            onClicked: pp.btAction(bt.modelData.connected ? "bt-disconnect" : "bt-connect", bt.modelData.mac)
+                        }
                     }
                 }
             }
@@ -194,9 +231,18 @@ Column {
                         required property int index
                         readonly property var f: (pp.stats.fans || [])[index] || ({ name: "", rpm: 0 })
                         width: parent.width; height: 18
-                        Text { anchors.verticalCenter: parent.verticalCenter; text: "󰈐"; font.family: Theme.fontMono; font.pixelSize: Theme.fsIcon; color: pp.bar.accent2Color; rotation: pp.fanAngles[fan.index] }
-                        Text { font.family: Theme.fontText; x: 24; width: parent.width - 110; anchors.verticalCenter: parent.verticalCenter; text: fan.f.name; color: Theme.c("#D0D8E0"); font.pixelSize: Theme.fsText; elide: Text.ElideRight }
-                        Text { font.family: Theme.fontText; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: fan.f.rpm + " RPM"; color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter; text: "󰈐"; font.family: Theme.fontMono; font.pixelSize: Theme.fsIcon
+                            color: pp.bar.accent2Color; rotation: pp.fanAngles[fan.index]
+                        }
+                        Text {
+                            font.family: Theme.fontText; x: 24; width: parent.width - 110; anchors.verticalCenter: parent.verticalCenter
+                            text: fan.f.name; color: Theme.c("#D0D8E0"); font.pixelSize: Theme.fsText; elide: Text.ElideRight
+                        }
+                        Text {
+                            font.family: Theme.fontText; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                            text: fan.f.rpm + " RPM"; color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold
+                        }
                     }
                 }
             }

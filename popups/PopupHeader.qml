@@ -27,7 +27,11 @@ Column {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 6
             PillButton { visible: ph.radio; height: 24; bar: ph.bar; text: ph.sys.scanning ? Tr.t("Searching…") : Tr.t("Search"); onClicked: ph.sys.scan() }
-            PillButton { visible: ph.kind === "updates"; height: 24; bar: ph.bar; text: ph.bar.updates && ph.bar.updates.checking ? Tr.t("Searching…") : Tr.t("Check"); onClicked: ph.bar.updates.check(false) }
+            PillButton {
+                visible: ph.kind === "updates"; height: 24; bar: ph.bar
+                text: ph.bar.updates && ph.bar.updates.checking ? Tr.t("Searching…") : Tr.t("Check")
+                onClicked: ph.bar.updates.check(false)
+            }
             Toggle {
                 visible: ph.radio
                 bar: ph.bar

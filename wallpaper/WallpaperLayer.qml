@@ -88,7 +88,12 @@ Scope {
                 wl.resizing = false;
                 if (same) { wl.done(); return; }
                 if (wl.current === "") {
-                    if (wl.fresh) { wl.fresh = false; wl.lastRequest = Date.now(); wl.accentsChanged(wl.rgb(wl.job.c1), wl.rgb(wl.job.c2)); Quickshell.execDetached(["sh", "-c", "printf '%s' \"$1\" > \"$2\"; exec python3 \"$3\" sync \"$1\"", "_", wl.job.path, wl.stateFile, Quickshell.shellPath("scripts/style.py")]); }
+                    if (wl.fresh) {
+                        wl.fresh = false;
+                        wl.lastRequest = Date.now();
+                        wl.accentsChanged(wl.rgb(wl.job.c1), wl.rgb(wl.job.c2));
+                        Quickshell.execDetached(["sh", "-c", "printf '%s' \"$1\" > \"$2\"; exec python3 \"$3\" sync \"$1\"", "_", wl.job.path, wl.stateFile, Quickshell.shellPath("scripts/style.py")]);
+                    }
                     Prefs.o.wpLight = wl.job.light === true;
                     Theme.wpSetFront(wl.job.full); wl.current = wl.job.path; wl.settle(); wl.done(); return; }
                 Theme.wpSetBack(wl.job.full);

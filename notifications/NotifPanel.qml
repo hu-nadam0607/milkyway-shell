@@ -149,7 +149,10 @@ PanelWindow {
             Row {
                 x: 22; height: win.headH; spacing: 10
                 Text { text: "󰂚"; font.family: Theme.fontMono; font.pixelSize: Theme.fsIconL; color: win.bar.accentColor; anchors.verticalCenter: parent.verticalCenter }
-                Text { font.family: Theme.fontText; text: Tr.t("Notifications"); color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.Bold; anchors.verticalCenter: parent.verticalCenter }
+                Text {
+                    font.family: Theme.fontText; text: Tr.t("Notifications"); color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText
+                    font.weight: Font.Bold; anchors.verticalCenter: parent.verticalCenter
+                }
                 Rectangle {
                     visible: lm.count > 0
                     width: Math.max(24, cnt.implicitWidth + 14); height: 21; radius: 10.5
@@ -190,7 +193,7 @@ PanelWindow {
                 visible: opacity > 0.01
                 Behavior on opacity { NumberAnimation { duration: Theme.ms(260) } }
                 Text { anchors.horizontalCenter: parent.horizontalCenter; text: "󰂛"; font.family: Theme.fontMono; font.pixelSize: 34; color: win.bar.alphaColor(win.bar.accentColor, 0.7) }
-                Text { font.family: Theme.fontText; anchors.horizontalCenter: parent.horizontalCenter; text: Tr.t("No new notifications"); color: Theme.c("#9FB2C6"); font.pixelSize: Theme.fsText}
+                Text { font.family: Theme.fontText; anchors.horizontalCenter: parent.horizontalCenter; text: Tr.t("No new notifications"); color: Theme.c("#9FB2C6"); font.pixelSize: Theme.fsText }
             }
 
             Rectangle {
@@ -207,7 +210,10 @@ PanelWindow {
                 Row {
                     anchors.centerIn: parent; spacing: 9
                     Text { text: "󰩹"; font.family: Theme.fontMono; font.pixelSize: Theme.fsIcon; color: Theme.c("#FF9AA4"); anchors.verticalCenter: parent.verticalCenter }
-                    Text { font.family: Theme.fontText; text: Tr.t("Clear all"); color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
+                    Text {
+                        font.family: Theme.fontText; text: Tr.t("Clear all"); color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText
+                        font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter
+                    }
                 }
                 MouseArea { id: clearMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.clearAll() }
             }

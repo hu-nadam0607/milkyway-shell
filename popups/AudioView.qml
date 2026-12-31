@@ -36,9 +36,19 @@ Column {
                     border.width: 1
                     border.color: modelData.active ? av.bar.alphaColor(group.tone, 0.55) : Theme.c("#16FFFFFF")
 
-                    Text { font.family: Theme.fontText; x: 8; y: 9; text: dev.modelData.active ? "●" : "○"; color: dev.modelData.active ? group.tone : Theme.c("#6D7D92"); font.pixelSize: Theme.fsText }
-                    Text { font.family: Theme.fontText; textFormat: Text.PlainText; x: 28; y: 9; width: parent.width - 36; text: dev.modelData.description; color: dev.modelData.active ? Theme.c("#FFFFFF") : Theme.c("#D4E0EC"); font.pixelSize: Theme.fsText; font.weight: dev.modelData.active ? Font.DemiBold : Font.Normal; elide: Text.ElideRight }
-                    MouseArea { id: pick; width: parent.width; height: 30; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: av.sys.run(["audio-set-" + dev.kind, dev.modelData.name]) }
+                    Text {
+                        font.family: Theme.fontText; x: 8; y: 9; text: dev.modelData.active ? "●" : "○"
+                        color: dev.modelData.active ? group.tone : Theme.c("#6D7D92"); font.pixelSize: Theme.fsText
+                    }
+                    Text {
+                        font.family: Theme.fontText; textFormat: Text.PlainText; x: 28; y: 9; width: parent.width - 36
+                        text: dev.modelData.description; color: dev.modelData.active ? Theme.c("#FFFFFF") : Theme.c("#D4E0EC")
+                        font.pixelSize: Theme.fsText; font.weight: dev.modelData.active ? Font.DemiBold : Font.Normal; elide: Text.ElideRight
+                    }
+                    MouseArea {
+                        id: pick; width: parent.width; height: 30; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                        onClicked: av.sys.run(["audio-set-" + dev.kind, dev.modelData.name])
+                    }
 
                     Row {
                         x: 8; y: 31
@@ -49,7 +59,10 @@ Column {
                             text: dev.modelData.mute ? group.modelData.off : group.modelData.on
                             font.family: Theme.fontMono; font.pixelSize: Theme.fsIcon
                             color: dev.modelData.mute ? Theme.c("#FF6B7A") : Theme.c("#C9DCF0")
-                            MouseArea { anchors.fill: parent; anchors.margins: -3; cursorShape: Qt.PointingHandCursor; onClicked: av.sys.run(["audio-toggle-" + dev.kind + "-mute", dev.modelData.name]) }
+                            MouseArea {
+                                anchors.fill: parent; anchors.margins: -3; cursorShape: Qt.PointingHandCursor
+                                onClicked: av.sys.run(["audio-toggle-" + dev.kind + "-mute", dev.modelData.name])
+                            }
                         }
                         VolumeSlider {
                             width: parent.width - 70
@@ -58,7 +71,11 @@ Column {
                             accentColor: group.tone
                             onMoved: pct => av.sys.run(["audio-set-" + dev.kind + "-vol", dev.modelData.name, String(pct)])
                         }
-                        Text { font.family: Theme.fontText; width: 38; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: dev.modelData.volume + "%"; color: Theme.c("#A8B8CA"); font.pixelSize: Theme.fsText }
+                        Text {
+                            font.family: Theme.fontText; width: 38; horizontalAlignment: Text.AlignRight
+                            anchors.verticalCenter: parent.verticalCenter; text: dev.modelData.volume + "%"; color: Theme.c("#A8B8CA")
+                            font.pixelSize: Theme.fsText
+                        }
                     }
                 }
             }

@@ -27,10 +27,16 @@ Column {
     }
 
     SetHead { bar: pg.bar; text: Tr.t("Continuous motion") }
-    SetChoice { bar: pg.bar; key: "spinPace"; icon: "󰑓"; title: Tr.t("Island rotations"); sub: Tr.t("Economy: half the frames, less CPU"); options: [{ v: 1, t: Tr.t("Smooth") }, { v: 2, t: Tr.t("Economy") }] }
+    SetChoice {
+        bar: pg.bar; key: "spinPace"; icon: "󰑓"; title: Tr.t("Island rotations"); sub: Tr.t("Economy: half the frames, less CPU")
+        options: [{ v: 1, t: Tr.t("Smooth") }, { v: 2, t: Tr.t("Economy") }]
+    }
     SetSwitch { bar: pg.bar; key: "wsPulse"; icon: "󰐰"; title: Tr.t("Flash when switching workspaces"); sub: Tr.t("Bottom edge of the bar and the Island's rim") }
 
     SetHead { bar: pg.bar; text: Tr.t("Wallpaper") }
     SetSwitch { bar: pg.bar; key: "wpLive"; icon: "󰕧"; title: Tr.t("Live wallpaper moves"); sub: Tr.t("When off, a still of the video is shown; also among the quick switches") }
-    SetSlider { bar: pg.bar; key: "wpMs"; min: 500; max: 4000; step: 100; fmt: v => (v / 1000).toFixed(1).replace(".", Tr.comma) + Tr.t(" s"); icon: "󰸉"; title: Tr.t("Length of the transition"); sub: Tr.t("The wave and the border colours together") }
+    SetSlider {
+        bar: pg.bar; key: "wpMs"; min: 500; max: 4000; step: 100; fmt: v => (v / 1000).toFixed(1).replace(".", Tr.comma) + Tr.t(" s"); icon: "󰸉"
+        title: Tr.t("Length of the transition"); sub: Tr.t("The wave and the border colours together")
+    }
 }

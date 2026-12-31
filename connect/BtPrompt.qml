@@ -65,15 +65,26 @@ Column {
                 anchors.right: parent.right
                 spacing: 8
                 PillButton { bar: bp.bar; text: bp.q !== null && bp.q.kind === "confirm" ? Tr.t("No match") : Tr.t("Decline"); onClicked: bp.a.reply(false) }
-                PillButton { bar: bp.bar; main: true; text: bp.q === null ? "" : (bp.q.kind === "file" ? Tr.t("Accept") : (bp.q.kind === "confirm" ? Tr.t("It matches") : (bp.q.kind === "authorize" ? Tr.t("Allow") : Tr.t("Pair")))); onClicked: if (!bp.a.needsText || input.text !== "") bp.a.reply(true, input.text) }
+                PillButton {
+                    bar: bp.bar; main: true
+                    text: bp.q === null ? "" : (bp.q.kind === "file" ? Tr.t("Accept") : (bp.q.kind === "confirm" ? Tr.t("It matches") : (bp.q.kind === "authorize" ? Tr.t("Allow") : Tr.t("Pair"))))
+                    onClicked: if (!bp.a.needsText || input.text !== "") bp.a.reply(true, input.text)
+                }
             }
         }
     }
     Item {
         visible: bp.a.transfer !== null
         width: parent.width; height: 32
-        Text { font.family: Theme.fontText; textFormat: Text.PlainText; width: parent.width - 50; text: bp.a.transfer ? (bp.a.transfer.way === "in" ? "↓ " : "↑ ") + bp.a.transfer.name : ""; color: Theme.c("#EAF2FB"); font.pixelSize: Theme.fsText; elide: Text.ElideMiddle }
-        Text { font.family: Theme.fontText; anchors.right: parent.right; text: bp.a.transfer ? Math.round(bp.a.transfer.ratio * 100) + "%" : ""; color: bp.bar.accent2Color; font.pixelSize: Theme.fsText }
+        Text {
+            font.family: Theme.fontText; textFormat: Text.PlainText; width: parent.width - 50
+            text: bp.a.transfer ? (bp.a.transfer.way === "in" ? "↓ " : "↑ ") + bp.a.transfer.name : ""; color: Theme.c("#EAF2FB")
+            font.pixelSize: Theme.fsText; elide: Text.ElideMiddle
+        }
+        Text {
+            font.family: Theme.fontText; anchors.right: parent.right; text: bp.a.transfer ? Math.round(bp.a.transfer.ratio * 100) + "%" : ""
+            color: bp.bar.accent2Color; font.pixelSize: Theme.fsText
+        }
         Rectangle { y: 25; width: parent.width; height: 2; radius: 1; color: Theme.c("#26FFFFFF") }
         Rectangle { y: 24; width: parent.width * (bp.a.transfer ? bp.a.transfer.ratio : 0); height: 4; radius: 2; color: bp.bar.accent2Color }
     }

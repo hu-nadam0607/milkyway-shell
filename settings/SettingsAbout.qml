@@ -21,7 +21,11 @@ Column {
 
     Item {
         width: parent.width; height: 104
-        GalaxyIcon { id: gal; x: 14; anchors.verticalCenter: parent.verticalCenter; width: 84; height: 84; c1: pg.bar.accentColor; c2: pg.bar.accent2Color; lively: galHover.hovered; HoverHandler { id: galHover } }
+        GalaxyIcon {
+            id: gal; x: 14; anchors.verticalCenter: parent.verticalCenter; width: 84; height: 84; c1: pg.bar.accentColor; c2: pg.bar.accent2Color
+            lively: galHover.hovered
+            HoverHandler { id: galHover }
+        }
         Column {
             anchors.left: gal.right; anchors.leftMargin: 22; anchors.verticalCenter: parent.verticalCenter
             spacing: 4
@@ -58,7 +62,10 @@ Column {
     }
     Repeater {
         model: up.fresh ? up.news.titles : []
-        Text { required property string modelData; width: pg.width; leftPadding: 56; elide: Text.ElideRight; textFormat: Text.PlainText; font.family: Theme.fontText; font.pixelSize: Theme.fsText; color: Theme.c("#C6D3E2"); text: "✦  " + modelData }
+        Text {
+            required property string modelData; width: pg.width; leftPadding: 56; elide: Text.ElideRight; textFormat: Text.PlainText
+            font.family: Theme.fontText; font.pixelSize: Theme.fsText; color: Theme.c("#C6D3E2"); text: "✦  " + modelData
+        }
     }
     Grid {
         columns: 2; spacing: 9

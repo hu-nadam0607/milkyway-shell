@@ -19,7 +19,11 @@ Column {
         color: Theme.c("#1453D19B")
         border.width: 1; border.color: Theme.c("#4453D19B")
         Text { id: plug; x: 10; anchors.verticalCenter: parent.verticalCenter; text: "󰈀"; font.family: Theme.fontMono; font.pixelSize: Theme.fsIcon; color: Theme.c("#6EE7B7") }
-        Text { font.family: Theme.fontText; anchors.left: plug.right; anchors.leftMargin: 8; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: Tr.t("Wired: ") + (wv.info.ethernet || ""); color: Theme.c("#D1FAE5"); font.pixelSize: Theme.fsText; elide: Text.ElideRight }
+        Text {
+            font.family: Theme.fontText; anchors.left: plug.right; anchors.leftMargin: 8; anchors.right: parent.right; anchors.rightMargin: 10
+            anchors.verticalCenter: parent.verticalCenter; text: Tr.t("Wired: ") + (wv.info.ethernet || ""); color: Theme.c("#D1FAE5")
+            font.pixelSize: Theme.fsText; elide: Text.ElideRight
+        }
     }
 
     Note { visible: !wv.info.enabled; text: Tr.t("Wi-Fi is off.") }
@@ -35,8 +39,16 @@ Column {
             border.width: current ? 1 : 0
             border.color: wv.bar.alphaColor(wv.bar.accentColor, 0.5)
 
-            Text { id: sig; x: 10; anchors.verticalCenter: parent.verticalCenter; text: Theme.wifiIcon(net.modelData.signal); font.family: Theme.fontMono; font.pixelSize: Theme.fsIcon; color: net.current ? Theme.c("#7FC8FF") : Theme.c("#9FB2C6") }
-            Text { font.family: Theme.fontText; anchors.left: sig.right; anchors.leftMargin: 8; anchors.right: end.left; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter; text: net.modelData.ssid; textFormat: Text.PlainText; color: net.current ? Theme.c("#FFFFFF") : Theme.c("#DCE6F2"); font.pixelSize: Theme.fsText; font.weight: net.current ? Font.DemiBold : Font.Normal; elide: Text.ElideRight }
+            Text {
+                id: sig; x: 10; anchors.verticalCenter: parent.verticalCenter; text: Theme.wifiIcon(net.modelData.signal); font.family: Theme.fontMono
+                font.pixelSize: Theme.fsIcon; color: net.current ? Theme.c("#7FC8FF") : Theme.c("#9FB2C6")
+            }
+            Text {
+                font.family: Theme.fontText; anchors.left: sig.right; anchors.leftMargin: 8; anchors.right: end.left; anchors.rightMargin: 8
+                anchors.verticalCenter: parent.verticalCenter; text: net.modelData.ssid; textFormat: Text.PlainText
+                color: net.current ? Theme.c("#FFFFFF") : Theme.c("#DCE6F2"); font.pixelSize: Theme.fsText
+                font.weight: net.current ? Font.DemiBold : Font.Normal; elide: Text.ElideRight
+            }
             Row {
                 id: end
                 anchors.right: parent.right; anchors.rightMargin: 10

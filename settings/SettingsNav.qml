@@ -78,8 +78,14 @@ Item {
                 }
                 Column {
                     x: 56; width: parent.width - 66; anchors.verticalCenter: parent.verticalCenter
-                    Text { font.family: Theme.fontText; text: it.modelData.title; color: it.sel ? Theme.c("#FFFFFF") : Theme.c("#DCE7F4"); font.pixelSize: Theme.fsText; font.weight: it.sel ? Font.DemiBold : Font.Medium }
-                    Text { font.family: Theme.fontText; width: parent.width; elide: Text.ElideRight; text: nav.status(it.index); color: Theme.c("#9FB2C6"); font.pixelSize: Theme.fsText; textFormat: Text.PlainText }
+                    Text {
+                        font.family: Theme.fontText; text: it.modelData.title; color: it.sel ? Theme.c("#FFFFFF") : Theme.c("#DCE7F4")
+                        font.pixelSize: Theme.fsText; font.weight: it.sel ? Font.DemiBold : Font.Medium
+                    }
+                    Text {
+                        font.family: Theme.fontText; width: parent.width; elide: Text.ElideRight; text: nav.status(it.index)
+                        color: Theme.c("#9FB2C6"); font.pixelSize: Theme.fsText; textFormat: Text.PlainText
+                    }
                 }
                 MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: nav.win.setSection(it.index) }
             }

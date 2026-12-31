@@ -34,8 +34,14 @@ Rectangle {
         anchors.left: planet.right; anchors.leftMargin: 12
         anchors.right: acts.left; anchors.rightMargin: 10
         anchors.verticalCenter: planet.verticalCenter
-        Text { font.family: Theme.fontText; width: parent.width; text: sr.title; color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: sr.on ? Font.DemiBold : Font.Medium; elide: Text.ElideRight; textFormat: Text.PlainText }
-        Text { font.family: Theme.fontText; width: parent.width; visible: text !== ""; text: sr.sub; color: Theme.c("#9FB2C6"); font.pixelSize: Theme.fsText; elide: Text.ElideRight; textFormat: Text.PlainText }
+        Text {
+            font.family: Theme.fontText; width: parent.width; text: sr.title; color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText
+            font.weight: sr.on ? Font.DemiBold : Font.Medium; elide: Text.ElideRight; textFormat: Text.PlainText
+        }
+        Text {
+            font.family: Theme.fontText; width: parent.width; visible: text !== ""; text: sr.sub; color: Theme.c("#9FB2C6")
+            font.pixelSize: Theme.fsText; elide: Text.ElideRight; textFormat: Text.PlainText
+        }
     }
     Row { id: acts; anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; spacing: 8 }
 }
