@@ -29,6 +29,9 @@ Singleton {
     // Scales every spring: 1 at 100% tempo
     readonly property real timeK: 100 / Math.max(25, a.tempo)
 
+    // While the file is being read the values arrive one by one, with defaults among them. Nothing may be decided from them before this.
+    property bool ready: false
+
     readonly property bool capAny: a.capFill || a.capSunk
 
     function changed(page) {
@@ -43,6 +46,8 @@ Singleton {
         blockLoading: true
         printErrors: false
         onAdapterUpdated: save.restart()
+        onLoaded: root.ready = true
+        onLoadFailed: root.ready = true         // there is none yet: the defaults it is
         JsonAdapter {
             id: a
             property string lang: "en"          // "en" or "hu"

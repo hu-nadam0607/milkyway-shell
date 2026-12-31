@@ -33,7 +33,7 @@ Singleton {
         return { on: isOn, key: Qt.formatDate(d, "yyyyMMdd") + "-" + from + "-" + to + (isOn ? "-on" : "-off") };
     }
     function check() {
-        if (!Prefs.o.nightAuto || Prefs.o.nightFrom === Prefs.o.nightTo) return;
+        if (!Prefs.ready || !Prefs.o.nightAuto || Prefs.o.nightFrom === Prefs.o.nightTo) return;
         // The minute tick may come a few milliseconds early; without the margin we'd be a minute late
         const e = root.lastEdge(new Date(Date.now() + 1500));
         if (e.key === Prefs.o.nightMark) return;
@@ -47,7 +47,7 @@ Singleton {
     Timer { id: settle; interval: 600; onTriggered: { root.settling = true; root.check(); root.settling = false; } }
     Connections {
         target: Prefs.o
-        function onNightAutoChanged() { if (Prefs.o.nightAuto) Prefs.o.nightMark = ""; settle.restart(); }
+        function onNightAutoChanged() { if (Prefs.ready && Prefs.o.nightAuto) Prefs.o.nightMark = ""; settle.restart(); }
         function onNightFromChanged() { settle.restart(); }
         function onNightToChanged() { settle.restart(); }
     }
@@ -59,7 +59,9 @@ Singleton {
     }
     onWantChanged: { if (want) root.error = ""; if (want && !proc.running) proc.running = true; else send(); }
     onKelvinChanged: if (want && proc.running) { fade = 250; send(); }
-    Component.onCompleted: { check(); settling = false; if (want && !proc.running) proc.running = true; }
+    function begin() { root.check(); root.settling = false; }
+    Connections { target: Prefs; function onReadyChanged() { root.begin(); } }
+    Component.onCompleted: { if (Prefs.ready) begin(); if (want && !proc.running) proc.running = true; }
     Process {
         id: proc
         command: ["python3", "-I", "-S", Quickshell.shellPath("scripts/nightshift.py")]
