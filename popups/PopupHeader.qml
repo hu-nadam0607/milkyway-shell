@@ -2,7 +2,7 @@ import QtQuick
 import qs.components
 import qs.core
 
-// Title row of the volume, Wi-Fi, Bluetooth and USB panels: search, on/off and the way into Settings
+// Title row of the volume, brightness, Wi-Fi, Bluetooth and USB panels: search, on/off and the way into Settings
 Column {
     id: ph
     property var bar
@@ -18,7 +18,7 @@ Column {
             anchors.left: parent.left; anchors.right: buttons.left; anchors.rightMargin: 8
             anchors.verticalCenter: parent.verticalCenter
             elide: Text.ElideRight
-            text: ph.kind === "bt" ? "Bluetooth" : (ph.kind === "wifi" ? Tr.t("Wi-Fi & network") : (ph.kind === "usb" ? Tr.t("USB drives") : ph.kind === "updates" ? Tr.t("Updates") : Tr.t("Sound & devices")))
+            text: ph.kind === "bt" ? "Bluetooth" : (ph.kind === "wifi" ? Tr.t("Wi-Fi & network") : (ph.kind === "usb" ? Tr.t("USB drives") : ph.kind === "updates" ? Tr.t("Updates") : ph.kind === "bright" ? Tr.t("Brightness") : Tr.t("Sound & devices")))
             color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold
         }
         Row {
@@ -41,7 +41,7 @@ Column {
             PillButton {
                 visible: ph.kind !== "usb"
                 height: 24; bar: ph.bar; lit: true; text: Tr.t("Settings ↗")
-                onClicked: { const page = ph.kind; ph.bar.activePopup = ""; ph.bar.openSettingsTabRequested(page); }
+                onClicked: { const page = ph.kind === "bright" ? "screen" : ph.kind; ph.bar.activePopup = ""; ph.bar.openSettingsTabRequested(page); }
             }
         }
     }

@@ -27,7 +27,7 @@ PanelWindow {
     readonly property var pages: ({
         wifi: { file: "SettingsWifi.qml", title: "Wi-Fi", desc: Tr.t("Networks, hidden and enterprise connections, VPN") },
         bt: { file: "SettingsBt.qml", title: "Bluetooth", desc: Tr.t("Pairing, connecting, sending and receiving files") },
-        screen: { file: "SettingsScreen.qml", title: "Monitor", desc: Tr.t("Resolution, refresh rate, arrangement") },
+        screen: { file: "SettingsScreen.qml", title: "Monitor", desc: Tr.t("Brightness, resolution, refresh rate, arrangement") },
         night: { file: "SettingsNight.qml", title: "Night Shift", desc: Tr.t("Warmer screen colours for the night") },
         idle: { file: "SettingsIdle.qml", title: Tr.t("Idle"), desc: Tr.t("Dimming, locking, turning the screen off") },
         audio: { file: "SettingsAudio.qml", title: Tr.t("Sound"), desc: Tr.t("Outputs, inputs, volume per application") },

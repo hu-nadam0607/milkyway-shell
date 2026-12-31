@@ -24,6 +24,7 @@ git clone https://github.com/hu-nadam0607/milkyway-shell ~/.config/quickshell/mi
 2. **Biztonsági mentés.** Minden más előtt másolat készül ide: `~/milkyway-backup/<dátum>/`, lásd lentebb. Ha ez nem sikerül, a telepítő megáll.
 3. **Csomagok.** Felsorolja, mi hiányzik, és kérdez, mielőtt a `pacman`-t hívja. Köztük van a `greetd` és a `greetd-agreety` a bejelentkező képernyőhöz;
    attól, hogy települnek, még nem csinálnak semmit. A nem kötelező csomagokra külön kérdez, ami pedig csak az AUR-ban van, azt rád hagyja.
+   Azt is kiírja, melyik monitorod fényereje állítható a shellből; külső monitornál ehhez `ddcutil` és a monitor menüjében bekapcsolt DDC/CI kell.
 4. **Niri.** Ha már van beállításod, megkérdezi, hogy megtartsa-e, és a shellt mellé tegye-e.
 5. **A lista.** Látod, mi minden fog történni, és még egyszer kérdez. Ha itt nemet mondasz, a saját mappádban nem változott semmi.
 6. **Más programok színei.** Külön kérdés, ha van olyan, amit ismer.

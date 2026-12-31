@@ -176,6 +176,12 @@ Settings (Mod+I). Only game mode comes after this file.
   and with it into the history, where it can be found by its name too.
 - Do not disturb goes on and off by itself if you like (Mod+I, Bar and Island, Notifications), or for an hour from the notification panel.
   Urgent ones still come through, and nothing is lost: all of them are in the list.
+- Brightness: a slider on the Monitor page of Settings and behind the icon beside the volume, and the brightness keys of the keyboard. An external
+  monitor has to understand DDC/CI, which most do; it is often a switch in the monitor's own menu. It needs `ddcutil`, whose package also loads the kernel
+  module `i2c-dev` and lets the logged-in user use it (restart the computer once if it doesn't work right after installing). The panel of a laptop needs
+  nothing extra, but was not tested. Where a screen can't be set, the icon is missing and the Monitor page says why; so does `milkyway check`.
+- Notifications have one short sound (Mod+I, Bar and Island, Notifications). It is silent under Do not disturb, for unimportant messages, and for programs
+  that say they play their own.
 - The tray icon for updates only looks (pacman, AUR, APT, DNF, Zypper, XBPS, Flatpak, Snap: whatever is installed), half a minute after login and then every
   few hours; nothing is ever installed by it. On Arch it needs `pacman-contrib`. The page is under Programs, Updates.
 - Game mode (quick switches, bottom edge) stops every animation, transparency, blur and a live wallpaper, in Niri and in the shell,
@@ -220,6 +226,7 @@ Then `milkyway restart`; for the colours of Qt programs log out and in once. `mi
 | `adw-gtk-theme` | GTK programs in the colours of the shell |
 | `pacman-contrib` | looking for updates |
 | `udisks2` | USB drives |
+| `ddcutil` | brightness of an external monitor that understands DDC/CI |
 | `bluez-obex`, `zenity` | sending files over Bluetooth |
 | `xwayland-satellite` | X11 programs |
 | `fastfetch` | `milkyway-fetch` |

@@ -18,6 +18,7 @@ Column {
                 { k: "barBt", i: "󰂯", t: "Bluetooth", d: Tr.t("Icon on the bar") },
                 { k: "barWifi", i: "󰤨", t: "Wi-Fi", d: Tr.t("Icon on the bar") },
                 { k: "barVolume", i: "󰕾", t: Tr.t("Volume"), d: Tr.t("Icon and percentage") },
+                { k: "barBright", i: "󰃠", t: Tr.t("Brightness"), d: Tr.t("Where the screen can be told") },
                 { k: "trayCollapse", i: "󰀘", t: Tr.t("Collapsed tray"), d: Tr.t("Icons only on hover") }
             ]
             SetSwitch { required property var modelData; width: pg.half; bar: pg.bar; key: modelData.k; icon: modelData.i; title: modelData.t; sub: modelData.d }

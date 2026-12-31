@@ -2,7 +2,7 @@ import QtQuick
 import qs.components
 import qs.core
 
-// Now playing, tray, connections, volume and the power button
+// Now playing, tray, connections, volume, brightness and the power button
 Row {
     id: rs
     property var bar
@@ -60,6 +60,12 @@ Row {
                 icon: audio && audio.muted ? "󰖁" : "󰕾"
                 lit: !(audio && audio.muted)
                 label: !audio ? "--%" : (audio.muted ? "MUTE" : Math.round(audio.volume * 100) + "%")
+            }
+            BarIcon {
+                visible: Prefs.o.barBright && Bright.main !== ""
+                bar: rs.bar; kind: "bright"; lit: true
+                icon: Bright.icon(Bright.level)
+                label: Bright.level + "%"
             }
             Rectangle { width: 1; height: 16; color: Theme.c("#22FFFFFF"); anchors.verticalCenter: parent.verticalCenter }
             PowerButton { id: power; bar: rs.bar }

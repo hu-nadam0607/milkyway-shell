@@ -44,4 +44,5 @@ Column {
     }
     SetSwitch { bar: pg.bar; key: "hintKeys"; icon: "󰪛"; title: "Caps Lock, Num Lock"; sub: Tr.t("When switched; not kept in the list") }
     SetSwitch { bar: pg.bar; key: "hintAudio"; icon: "󰓃"; title: Tr.t("Change of audio device"); sub: Tr.t("Which speaker or microphone took over") }
+    SetSwitch { bar: pg.bar; key: "hintModes"; icon: "󰖔"; title: "Night Shift, " + Tr.t("Do not disturb"); sub: Tr.t("What switched them: you, the schedule or the hour; without a sound") }
 }

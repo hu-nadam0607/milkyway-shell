@@ -11,7 +11,7 @@ Scope {
     id: st
     property var history: []            // newest first
     property string activeKey: ""       // the one currently shown in the island
-    signal arrived(var item, bool critical)
+    signal arrived(var item, bool critical, bool quiet)
     signal withdrawn()                  // the one on screen is gone
 
     FileView {
@@ -53,7 +53,7 @@ Scope {
         const item = { key: now + "-shell" + (++st._posted), id: -1, gen: -1, keep: true, app: app, summary: summary, body: body, icon: icon, time: now };
         st.save(st.trim([item].concat(st.history)));
         st.activeKey = item.key;
-        st.arrived(item, false);
+        st.arrived(item, false, false);
     }
 
     function iconOf(n) {
@@ -105,9 +105,12 @@ Scope {
         onNotification: n => {
             n.tracked = true;
             if (n.lastGeneration) return;       // survivors of a reload shouldn't pop up again
+            // No sound for what isn't important, for what makes its own, and for a message that keeps being replaced (progress)
+            const old = st.history.find(x => x.id === n.id && x.gen === Quickshell.processId);
+            const quiet = n.urgency === NotificationUrgency.Low || Boolean(n.hints["suppress-sound"]) || (old !== undefined && Date.now() - old.time < 5000);
             const item = st.remember(n);
             st.activeKey = item.key;
-            st.arrived(item, n.urgency === NotificationUrgency.Critical);
+            st.arrived(item, n.urgency === NotificationUrgency.Critical, quiet);
         }
     }
 }

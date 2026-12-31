@@ -36,6 +36,7 @@ Column {
         }
     }
     Connections { target: Quickshell; function onScreensChanged() { load.running = true; } }
+    Component.onCompleted: Bright.look()
 
     // Changes one screen; the others make room if its size on the desktop is different now
     function put(change) {
@@ -96,6 +97,23 @@ Column {
             spacing: 9
             SetHead { bar: pg.bar; text: pg.cur.name + (pg.cur.title !== "" ? "  •  " + pg.cur.title : "") }
 
+            SetRow {
+                id: light
+                readonly property var info: Bright.of(pg.cur.name)
+                readonly property bool can: info !== null && info.why === ""
+                visible: pg.cur.on && info !== null
+                bar: pg.bar; icon: Bright.icon(can ? Bright.levels[pg.cur.name] : 100); title: Tr.t("Brightness"); on: can
+                sub: can ? Tr.t("Applies at once") : Bright.reason(info)
+                VolumeSlider {
+                    visible: light.can; width: 210; anchors.verticalCenter: parent.verticalCenter
+                    maxValue: 100; value: light.can ? Bright.levels[pg.cur.name] : 0; accentColor: pg.bar.accentColor
+                    onMoved: pct => Bright.set(pg.cur.name, pct)
+                }
+                Text {
+                    font.family: Theme.fontText; visible: light.can; width: 58; anchors.verticalCenter: parent.verticalCenter; horizontalAlignment: Text.AlignRight
+                    text: Bright.levels[pg.cur.name] + "%"; color: Theme.c("#C6D3E2"); font.pixelSize: Theme.fsText
+                }
+            }
             SetRow {
                 visible: pg.several && pg.cur.on
                 readonly property bool val: pg.bar.output === pg.cur.name

@@ -123,6 +123,8 @@ ShellRoot {
         function toggleLiveWallpaper(): void { Prefs.o.wpLive = !Prefs.o.wpLive; }
         function toggleDnd(): void { Prefs.o.dnd = !Prefs.o.dnd; }
         function toggleNightShift(): void { Night.toggle(); }
+        function brighter(): void { Bright.step(5); }
+        function darker(): void { Bright.step(-5); }
         function toggleWallpapers(): void { wpPicker.toggle(); }
         function toggleClipboard(): void { root.toggleCard("clip"); }
         function toggleShortcuts(): void { root.toggleCard("keys"); }
@@ -159,6 +161,7 @@ ShellRoot {
     property var sink: Pipewire.defaultAudioSink
     property bool osdReady: false        // the first readings after startup aren't changes
     onSinkChanged: { root.osdReady = false; sinkSettle.restart(); }      // another device brings its own volume, nobody turned it
+    Binding { target: Chime; property: "output"; value: !root.sink || !root.sink.audio ? 1 : root.sink.audio.muted ? 0 : root.sink.audio.volume }
     PwObjectTracker { objects: root.sink ? [root.sink] : [] }
     Timer { id: sinkSettle; interval: 600; running: true; onTriggered: root.osdReady = true }
     Timer { id: osdHide; interval: Prefs.o.osdMs; onTriggered: root.volumeOsdVisible = false }
@@ -192,7 +195,7 @@ ShellRoot {
     }
     Timer {
         id: hintHide
-        interval: Prefs.o.osdMs
+        interval: Prefs.o.osdMs + (root.hint.text.length > 20 ? 1000 : 0)      // a sentence takes longer to read
         onTriggered: {
             if (root.hintQueue.length === 0) { root.hintVisible = false; return; }
             root.hint = root.hintQueue[0];
@@ -205,14 +208,23 @@ ShellRoot {
         enabled: Prefs.o.hintKeys || authAgent.active
         onSwitched: (key, on) => { if (Prefs.o.hintKeys && !authAgent.active) root.showHint(key, key === "caps" ? "󰪛" : "󰎠", key === "caps" ? "Caps Lock" : "Num Lock", on ? Tr.t("On") : Tr.t("Off"), on); }
     }
-    AudioWatch { onSwitched: (kind, name, icon) => { if (Prefs.o.hintAudio) root.showHint(kind, icon, kind === "out" ? Tr.t("Output") : Tr.t("Input"), name, true); } }
+    AudioWatch { onSwitched: (kind, name, icon) => { Chime.play(); if (Prefs.o.hintAudio) root.showHint(kind, icon, kind === "out" ? Tr.t("Output") : Tr.t("Input"), name, true); } }
+    Connections {
+        target: Dnd
+        function onSwitched(text, on) { if (Prefs.o.hintModes) root.showHint("dnd", on ? "󰂛" : "󰂚", Tr.t("Do not disturb"), text, on); }
+    }
+    Connections {
+        target: Night
+        function onSwitched(text, on) { if (Prefs.o.hintModes) root.showHint("night", "󰖔", "Night Shift", text, on); }
+    }
+    Connections { target: Bright; function onStepped(pct) { root.showHint("bright", Bright.icon(pct), Tr.t("Brightness"), pct + "%", true); } }
     readonly property bool gaming: gameMode.active
     Binding { target: Theme; property: "lean"; value: root.gaming }
     GameMode { id: gameMode; onSwitched: on => root.showHint("game", "󰊗", Tr.t("Game mode"), on ? Tr.t("On") : Tr.t("Off"), on) }
 
     // --- Services ---
     IdleWatch { gameMode: root.gaming }
-    Component.onCompleted: { Night.wake(); Dnd.wake(); }      // their schedules and what was saved apply from the start
+    Component.onCompleted: { Night.wake(); Dnd.wake(); Bright.look(); }      // their schedules and what was saved apply from the start
     // The overview has the screen to itself: what is open under it goes
     Binding { target: Theme; property: "overview"; value: niri.overview }
     Connections {
@@ -225,8 +237,9 @@ ShellRoot {
     NotifStore {
         id: notifs
         onWithdrawn: root.notifVisible = false
-        onArrived: (item, critical) => {
+        onArrived: (item, critical, quiet) => {
             root.toast = item;
+            if (!quiet) Chime.play();
             if ((Prefs.o.dnd && !critical) || root.expanded || wpPicker.open || root.notifPanelOpen) return;
             root.volumeOsdVisible = false;
             root.notifVisible = true;

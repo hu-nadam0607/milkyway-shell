@@ -6,7 +6,7 @@ import qs.connect
 import qs.core
 import qs.services
 
-// The panel that drops from a bar icon: media, volume, Wi-Fi, Bluetooth, USB drives, updates or an app's tray menu.
+// The panel that drops from a bar icon: media, volume, brightness, Wi-Fi, Bluetooth, USB drives, updates or an app's tray menu.
 // One window for all of them; it slides and resizes from one icon to the next.
 PanelWindow {
     id: pop
@@ -31,8 +31,9 @@ PanelWindow {
         if (busy) { bar.popups.cancelClose(); return; }
         // Qt still believes the pointer is inside after a drag that ended outside, so start tracking afresh
         if (lastPress.x < 0 || lastPress.x > dw || lastPress.y < 0 || lastPress.y > dh) { panelHover.enabled = false; panelHover.enabled = true; }
-        if (isOpen && !panelHover.hovered) bar.popups.scheduleClose();
+        Qt.callLater(pop.left);          // the bar has to hear of it first, or it still holds the panel open
     }
+    function left() { if (isOpen && !busy && !panelHover.hovered) bar.popups.scheduleClose(); }
 
     SysBackend { id: sys; kind: pop.mode }
     Timer { interval: pop.mode === "audio" ? 2200 : 4000; repeat: true; running: pop.isOpen; onTriggered: sys.refresh(pop.mode) }
@@ -50,6 +51,7 @@ PanelWindow {
         shownMode = mode;
         if (!bar.popupOpenedByHover) keys.forceActiveFocus();
         sys.refresh(mode);
+        if (mode === "bright") Bright.look();      // the buttons of the monitor may have changed it
     }
     Connections {
         target: pop.bar
@@ -163,6 +165,7 @@ PanelWindow {
                 BtPanel { id: btPanel; visible: pop.shownMode === "bt"; width: parent.width; bar: pop.bar; info: sys.bt; onAction: (args, hint) => sys.run(args, hint) }
                 UsbView { visible: pop.shownMode === "usb"; width: parent.width; bar: pop.bar }
                 UpdatesView { visible: pop.shownMode === "updates"; width: parent.width; bar: pop.bar }
+                BrightView { visible: pop.shownMode === "bright"; width: parent.width; bar: pop.bar }
                 AudioView { visible: pop.shownMode === "audio"; width: parent.width; bar: pop.bar; sys: sys }
             }
         }

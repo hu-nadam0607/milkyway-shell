@@ -31,6 +31,11 @@ Scope {
         Prefs.o[root.name + "Mark"] = e.key;
         root.due(e.on, soft);
     }
+    // What the island says about a switch. "by" is what did it: "plan", "hour", or nothing for a hand.
+    function say(on, by, end) {
+        if (!on) return by === "plan" ? Tr.t("Off by schedule") : by === "hour" ? Tr.t("Off, the hour is over") : Tr.t("Off by hand");
+        return (by === "plan" ? Tr.t("On by schedule") : by === "hour" ? Tr.t("On for 1 hour") : Tr.t("On by hand")) + (end !== "" ? "  •  " + Tr.f("until %1", end) : "");
+    }
     function begin() { root.live = true; root.check(false); }
 
     onAutoChanged: if (live) { if (auto) Prefs.o[name + "Mark"] = ""; settle.restart(); }

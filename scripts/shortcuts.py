@@ -19,7 +19,7 @@ SHELL = {
     "toggleQuick": "Quick switches", "toggleWallpapers": "Wallpapers", "toggleClipboard": "Clipboard history", "toggleShortcuts": "Shortcuts", "toggleEmoji": "Emoji",
     "lock": "Lock", "screenshotFull": "Screenshot", "screenshotRegion": "Screenshot of an area", "recordFull": "Screen recording", "recordRegion": "Recording of an area",
     "toggleGameMode": "Game mode", "toggleLiveWallpaper": "Live wallpaper", "toggleDnd": "Do not disturb",
-    "toggleNightShift": "Night Shift", "randomWallpaper": "Random wallpaper", "openWelcome": "Welcome screen",
+    "toggleNightShift": "Night Shift", "brighter": "Brighter", "darker": "Darker", "randomWallpaper": "Random wallpaper", "openWelcome": "Welcome screen",
 }
 WINDOWS = {
     "focus-column-left": "Window to the left", "focus-column-right": "Window to the right", "focus-window-up": "Window above", "focus-window-down": "Window below",

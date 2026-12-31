@@ -32,6 +32,7 @@ import tempfile
 import time
 
 sys.dont_write_bytecode = True
+import brightness
 import kdl
 
 HOME = os.path.expanduser("~")
@@ -192,6 +193,7 @@ NICE = [
     ("xdg-desktop-portal-gnome", lambda: os.path.exists("/usr/lib/xdg-desktop-portal-gnome"), False, "screen sharing"),
     ("xwayland-satellite", "xwayland-satellite", False, "X11 programs"),
     ("udisks2", "udisksctl", False, "USB drives"),
+    ("ddcutil", "ddcutil", False, "brightness of an external monitor"),
     ("bluez-obex", "obexctl", False, "sending files over Bluetooth"),
     ("zenity", "zenity", False, "choosing the files to send"),
     ("hyprlock", "hyprlock", False, "stand-in for the lock screen"),
@@ -283,6 +285,7 @@ def provide(dry):
         say("\nThese are in the AUR, so they are left to you; the shell works without them:")
         for p, why in aur:
             print(f"  {p}: {why}")
+    light()
     left = missing()[0]
     if left and not dry and "--anyway" not in sys.argv:
         stop("\nStill missing: %s. Run this again once they are there. Nothing else was changed.", " ".join(left))
@@ -290,6 +293,24 @@ def provide(dry):
 
 def has(package):
     return there(next(n[1] for n in NICE if n[0] == package))
+
+
+def light():
+    """Says of every screen whether its brightness can be set from the shell"""
+    found = brightness.screens()
+    if found:
+        say("\nBrightness from the shell (Mod+I, Monitor):")
+    for s in found:
+        if s["why"] == "":
+            say("  %s: works", s["name"])
+        elif s["why"] == "package":
+            say("  %s: needs the package ddcutil, and DDC/CI switched on in the monitor's own menu", s["name"])
+        elif s["why"] in ("module", "access"):
+            say("  %s: will be known after the computer was restarted", s["name"])
+        elif s["why"] == "silent":
+            say("  %s: the monitor doesn't answer. Look for DDC/CI in its own menu; some monitors can't do it.", s["name"])
+        else:
+            say("  %s: can't be set from the computer", s["name"])
 
 
 def check():
@@ -306,6 +327,7 @@ def check():
             print(f"  {p} (AUR): {why}")
     if not needed and not nice and not aur:
         say("All packages are there.")
+    light()
     return not needed
 
 

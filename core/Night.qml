@@ -21,7 +21,12 @@ Singleton {
     Timer { id: peekT; interval: 2200; onTriggered: { root.fade = 900; root.peek = false; } }
 
     // Slowly when its time comes, quickly after a change by hand or a restart
-    Schedule { id: plan; name: "night"; onDue: (on, soft) => { root.fade = soft ? 20000 : 1500; Prefs.o.night = on; } }
+    Schedule { id: plan; name: "night"; onDue: (on, soft) => { root.fade = soft ? 20000 : 1500; if (root.on !== on) { root.by = "plan"; Prefs.o.night = on; } } }
+    // --- Who switched it, for the island ---
+    property string by: ""
+    signal switched(string text, bool on)
+    function tell() { root.switched(plan.say(root.on, root.by, root.end), root.on); root.by = ""; }
+    onOnChanged: if (Prefs.ready) Qt.callLater(root.tell)
     readonly property string end: on && plan.active ? When.minutes(plan.to) : ""
     readonly property string start: !on && plan.active ? When.minutes(plan.from) : ""
     function wake() {}

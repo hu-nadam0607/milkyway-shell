@@ -6,6 +6,10 @@ binds {
     XF86AudioMute        allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
     XF86AudioMicMute     allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
 
+    // Brightness of the main screen
+    XF86MonBrightnessUp   allow-when-locked=true { spawn "~/.local/bin/milkyway" "brighter"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "~/.local/bin/milkyway" "darker"; }
+
     // Playback
     XF86AudioPlay allow-when-locked=true { spawn "playerctl" "play-pause"; }
     XF86AudioNext allow-when-locked=true { spawn "playerctl" "next"; }

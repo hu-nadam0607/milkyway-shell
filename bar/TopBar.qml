@@ -184,6 +184,10 @@ PanelWindow {
     readonly property bool updatesShown: updates !== null && updates.shown
     onUpdatesShownChanged: if (!updatesShown && activePopup === "updates") activePopup = ""
 
+    Binding { target: Bright; property: "output"; value: bar.output }
+    readonly property bool brightShown: Bright.main !== ""
+    onBrightShownChanged: if (!brightShown && activePopup === "bright") activePopup = ""
+
     // --- Media: the label stays around for a moment after pausing, so playback can be resumed from it ---
     readonly property bool playing: activePlayer !== null && activePlayer.isPlaying
     property bool mediaLinger: false
