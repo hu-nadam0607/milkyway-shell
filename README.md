@@ -11,9 +11,9 @@
 A desktop shell for [Niri](https://github.com/YaLTeR/niri), written in [Quickshell](https://quickshell.org): a bar and a frame that the panels
 grow out of, with colours that follow the wallpaper, in GTK, Qt and terminal programs too.
 
-![The shell in motion: launcher, island, wallpapers, notifications, settings and lock screen](assets/readme/preview.webp)
+![The shell in motion: login screen, launcher, island, wallpapers, settings, overview and lock screen](assets/readme/preview.webp)
 
-The whole video, a minute and twenty seconds in 1080p with sound: [download it](https://github.com/hu-nadam0607/milkyway-shell/raw/main/assets/readme/demo.mp4)
+The whole video, a minute and a half in 1080p with sound: [download it](https://github.com/hu-nadam0607/milkyway-shell/raw/main/assets/readme/demo.mp4)
 (6 MB; GitHub doesn't play it on the page).
 
 ![Desktop](assets/readme/desktop.jpg)
@@ -22,7 +22,8 @@ The whole video, a minute and twenty seconds in 1080p with sound: [download it](
 |---|---|
 | ![Island](assets/readme/dashboard.jpg) | ![Wallpapers](assets/readme/wallpapers.jpg) |
 | ![Light theme](assets/readme/light.jpg) | ![Settings](assets/readme/settings.jpg) |
-| ![Notifications](assets/readme/notifications.jpg) | ![Lock screen](assets/readme/lock.jpg) |
+| ![Notifications](assets/readme/notifications.jpg) | ![Overview](assets/readme/overview.jpg) |
+| ![Login screen](assets/readme/login.jpg) | ![Lock screen](assets/readme/lock.jpg) |
 
 **What is in it:** an island with dashboard, media, performance and weather; launcher, notifications, clipboard history, wallpapers (moving ones
 too), quick switches, power menu, lock screen, idle handling, administrator password prompt (polkit), a list of all shortcuts, and settings for
@@ -259,4 +260,4 @@ Nothing personal is stored in this folder. Settings live in `~/.config/milkyway-
 [GPL-3.0-or-later](LICENSE), © 2026 hu-nadam0607. It comes without any warranty.
 
 The signs on the folder icons (`themes/icons/glyphs.json`) are from [Material Design Icons](https://pictogrammers.com/library/mdi/), Apache License 2.0
-([text](themes/icons/LICENSE-glyphs)). Weather data by [Open-Meteo](https://open-meteo.com) (CC BY 4.0). The wallpapers in `wallpapers/` are AI-generated (see [above](#wallpapers)). Those in the pictures and the music of the video were made for this project.
+([text](themes/icons/LICENSE-glyphs)). Weather data by [Open-Meteo](https://open-meteo.com) (CC BY 4.0). The wallpapers in `wallpapers/`, which the pictures and the video show too, are AI-generated (see [above](#wallpapers)). The music of the video was made for this project.
