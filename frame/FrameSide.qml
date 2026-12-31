@@ -5,16 +5,16 @@ import qs.components
 import qs.core
 
 // One side of the screen frame: the narrow strip and its two rounded corners in a single window.
-// Also watches the spots that open on hover (right edge: notifications, bottom corners: wallpapers and quick switches).
+// Also watches the spots that open on hover (right edge: notifications, near the bottom: wallpapers on the left, quick switches on the right).
 PanelWindow {
     id: side
 
     required property var bar
     property bool right: false
-    readonly property bool tabbed: right && !bar.plain && Prefs.o.notifTab
-    readonly property bool quickTabbed: right && !bar.plain && Prefs.o.quickTab
-    readonly property bool quickHovered: cornerHover.hovered || (quickTabbed && Prefs.o.edgeQuick && quick.hovered)
-    readonly property bool edgeHovered: edgeHover.hovered || (tabbed && Prefs.o.edgeNotifs && tab.hovered)
+    readonly property bool rightTabs: right && !bar.plain
+    readonly property bool leftTabs: !right && !bar.plain
+    readonly property bool quickHovered: rightTabs && Prefs.o.edgeQuick && quick.hovered
+    readonly property bool edgeHovered: edgeHover.hovered || (rightTabs && Prefs.o.edgeNotifs && tab.hovered) || (leftTabs && Prefs.o.edgeWallpaper && walls.hovered)
     readonly property real bw: bar.frameBorderW
     readonly property real cw: bar.frameW + bar.innerR
     readonly property real topH: bar.innerR + bw
@@ -34,22 +34,16 @@ PanelWindow {
         y: 7
         width: side.bar.frameW
         height: side.height - 7
-        Region { x: tab.x + tab.width - tab.tabW; y: tab.y + 8; width: side.tabbed ? tab.tabW : 0; height: side.tabbed ? tab.height - 16 : 0 }
-        Region { x: quick.x + quick.width - quick.tabW; y: quick.y + 8; width: side.quickTabbed ? quick.tabW : 0; height: side.quickTabbed ? quick.height - 16 : 0 }
+        Region { x: tab.x + tab.width - tab.tabW; y: tab.y + 8; width: side.rightTabs ? tab.tabW : 0; height: side.rightTabs ? tab.height - 16 : 0 }
+        Region { x: quick.x + quick.width - quick.tabW; y: quick.y + 8; width: side.rightTabs ? quick.tabW : 0; height: side.rightTabs ? quick.height - 16 : 0 }
+        Region { x: walls.x; y: walls.y + 8; width: side.leftTabs ? walls.tabW : 0; height: side.leftTabs ? walls.height - 16 : 0 }
     }
 
     Item {
-        x: side.right ? side.cw - 3 : 0
-        y: side.right ? 7 : side.height - 8
-        width: side.right ? 3 : 8
-        height: side.right ? quick.y : 8         // below that the quick switches are at home
-        HoverHandler { id: edgeHover }
-    }
-    Item {
         visible: side.right
-        x: side.cw - 8; y: side.height - 8
-        width: 8; height: 8
-        HoverHandler { id: cornerHover }
+        x: side.cw - 3; y: 7
+        width: 3; height: quick.y                // below that the quick switches are at home
+        HoverHandler { id: edgeHover }
     }
 
     // --- Strip ---
@@ -167,7 +161,7 @@ PanelWindow {
     // Sits at the height where the notification panel comes out
     NotifTab {
         id: tab
-        visible: side.tabbed
+        visible: side.rightTabs
         bar: side.bar
         width: side.cw; height: 76
         y: side.bw + (side.height - side.bw - height) / 2
@@ -177,11 +171,20 @@ PanelWindow {
     // Just above the bottom corner, where the quick switches come out
     QuickTab {
         id: quick
-        visible: side.quickTabbed
+        visible: side.rightTabs
         bar: side.bar
         width: side.cw; height: 76
         y: side.height - side.cw - height + 12
         sx: side.bar.scrW - side.cw
         sy: side.bar.barH - side.bw + y
+    }
+    // The same on the left, for the wallpapers
+    WallpaperTab {
+        id: walls
+        visible: side.leftTabs
+        bar: side.bar
+        width: side.cw; height: 76
+        y: quick.y
+        sy: quick.sy
     }
 }

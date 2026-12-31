@@ -68,6 +68,7 @@ PanelWindow {
     signal closePowerRequested()
     signal toggleNotifsRequested()
     signal toggleQuickRequested()
+    signal toggleWallpapersRequested()
     signal closeSettingsRequested()
     signal settingsTabSelected(string tab)
     signal openSettingsTabRequested(string tab)
@@ -135,11 +136,11 @@ PanelWindow {
     }
 
     HoverDrawer {
+        id: launcherHover
         buttonHovered: leftSection.logoHovered
         drawerHovered: launcherDrawer.hovered
         open: bar.launcherOpen
         enabled: Prefs.o.edgeLauncher
-        delay: 110
         onOpenRequested: bar.toggleLauncherRequested()
         onCloseRequested: bar.closeLauncherRequested()
     }
@@ -149,11 +150,13 @@ PanelWindow {
         drawerHovered: powerDrawer.hovered
         open: bar.powerMenuOpen
         enabled: Prefs.o.edgePower
-        delay: 140
         onOpenRequested: bar.togglePowerRequested()
         onCloseRequested: bar.closePowerRequested()
     }
     readonly property bool powerByHover: powerHover.byHover
+    // Something opened on purpose isn't pushed aside by a pointer that touches an edge; what opened by itself is
+    readonly property bool pinned: settingsOpen || (launcherOpen && !launcherHover.byHover) || (powerMenuOpen && !powerHover.byHover)
+                                   || (activePopup !== "" && (!popups.byHover || popups.held))
     // The power menu and the capsule its button sits in are one sunken shape
     readonly property alias powerCapsule: rightSection.system
     readonly property bool powerJoined: Prefs.o.capSunk && Prefs.o.capSystem && powerCapsule.width >= 100
@@ -241,11 +244,12 @@ PanelWindow {
     readonly property var self: bar            // for children whose own property is also called "bar"
     property bool notifPanelShown: false         // set by NotifPanel; hides the tab it grew out of
     property bool quickPanelShown: false         // the same for QuickPanel
+    property bool wallpapersShown: false         // and for WallpaperPicker
     readonly property real notifTabOut: 8        // how far the tab sticks out of the frame
     readonly property real notifTabH: 44
     readonly property bool rightEdgeHovered: rightSide.edgeHovered
     readonly property bool quickHovered: rightSide.quickHovered
-    readonly property bool leftCornerHovered: leftSide.edgeHovered
+    readonly property bool wallpapersHovered: leftSide.edgeHovered
     FrameSide { id: leftSide; bar: bar.self }
     FrameSide { id: rightSide; bar: bar.self; right: true }
     FrameBottom { bar: bar.self }

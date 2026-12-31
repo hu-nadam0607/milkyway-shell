@@ -17,8 +17,8 @@ Singleton {
         motion: { tempo: 100, bounce: 100, spinPace: 1, wsPulse: true, wpLive: true, wpMs: 1500 },
         bar: { barWs: true, barMedia: true, barBt: true, barWifi: true, barVolume: true, trayCollapse: true, capLeft: true, capMedia: true, capTray: true, capSystem: true, capFill: true, capSunk: true },
         island: { barTitle: true, viz: true, islandHover: true, islandTab: -1, osd: true, osdMs: 1600, hintKeys: true, hintAudio: true },
-        notif: { dnd: false, notifSecs: 5, lockContent: true, notifTab: true },
-        edges: { edgeLauncher: true, edgePower: true, edgeNotifs: true, edgeQuick: true, edgeWallpaper: true, quickTab: true, hoverWait: 0 },
+        notif: { dnd: false, notifSecs: 5, lockContent: true },
+        edges: { edgeLauncher: true, edgePower: true, edgeNotifs: true, edgeQuick: true, edgeWallpaper: true, notifTab: true, quickTab: true, wpTab: true, hoverWait: 0 },
         clip: { clipOn: true, clipMax: 100 },
         updates: { updOn: true, updHours: 3, updSkip: "" },
         date: { hour12: false, dateOrder: "auto", dateNames: true, dateDay: true, clockDate: false, clockLong: true },
@@ -59,6 +59,7 @@ Singleton {
             property bool capSunk: true         // capsules are sunk into the glass; goes with or without the above
             property bool notifTab: true
             property bool quickTab: true
+            property bool wpTab: true
             property bool barWs: true
             property bool barTitle: true
             property bool barMedia: true

@@ -58,7 +58,7 @@ PanelWindow {
             if (!drop.hovered) drop.closeIn(4000);    // opened by a command and nobody came to look
         }
     }
-    Timer { id: openTimer; interval: 80 + Prefs.o.hoverWait; onTriggered: if (drop.hovered) drop.bar.expandRequested(true) }
+    Timer { id: openTimer; interval: Theme.hoverMs + Prefs.o.hoverWait; onTriggered: if (drop.hovered) drop.bar.expandRequested(true) }
     Timer { id: closeTimer; onTriggered: if (!drop.hovered) drop.bar.expandRequested(false) }
 
     screen: bar.screen

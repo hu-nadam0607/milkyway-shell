@@ -8,7 +8,6 @@ Item {
     property bool buttonHovered: false
     property bool drawerHovered: false
     property bool open: false
-    property int delay: 110
     property bool byHover: false
     readonly property bool hovered: buttonHovered || (open && drawerHovered)
     signal openRequested()
@@ -25,6 +24,6 @@ Item {
     }
     onOpenChanged: { openTimer.stop(); if (!open) byHover = false; }
 
-    Timer { id: openTimer; interval: hd.delay + Prefs.o.hoverWait; onTriggered: if (hd.buttonHovered && !hd.open) { hd.byHover = true; hd.openRequested(); } }
+    Timer { id: openTimer; interval: Theme.hoverMs + Prefs.o.hoverWait; onTriggered: if (hd.buttonHovered && !hd.open) { hd.byHover = true; hd.openRequested(); } }
     Timer { id: closeTimer; interval: 280; onTriggered: if (hd.open && hd.byHover && !hd.hovered) hd.closeRequested() }
 }

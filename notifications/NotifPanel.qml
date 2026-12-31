@@ -37,17 +37,16 @@ PanelWindow {
     readonly property real targetH: Math.max(250, Math.min(win.maxH, win.headH + win.footH + list.contentHeight))
     // The panel starts out as the tab on the edge and carries its icon along. Waiting for the window
     // to be on screen keeps the first frames of the spring from being lost.
-    readonly property bool tabbed: Prefs.o.notifTab
+    readonly property bool tabbed: Prefs.o.notifTab       // without the tab it comes out of the bare frame at the same place
     readonly property real restW: win.tabbed ? win.bar.notifTabOut : 0
     readonly property bool lit: lm.count > 0 || win.bar.rightEdgeHovered
     readonly property real tone: win.lit || !win.tabbed ? 1 : 1 + 1.2 * Math.max(0, 1 - win.p * 4)
-    Binding { target: win.bar; property: "notifPanelShown"; value: win.tabbed && win.p > 0.003 }
+    Binding { target: win.bar; property: "notifPanelShown"; value: win.p > 0.003 }
     Morph { id: openM; to: win.open && win.backingWindowVisible ? 1.0 : 0.0; response: to > 0 ? 0.46 : 0.36; damping: to > 0 ? 0.84 : 1.0 }
     Morph { id: heightM; to: win.targetH; epsilon: 0.05; response: 0.40; damping: 0.92; instant: openM.value < 0.02 }
     readonly property real p: Math.max(0, openM.value)
     readonly property real dw: win.restW + (win.targetW - win.restW) * win.p
     readonly property real dh: {
-        if (!win.tabbed) return Math.min(win.maxH + 20, heightM.value * (0.30 + 0.70 * win.p));
         const q = win.p < 1 ? win.p * (2 - win.p) : 1;       // height leads, width follows
         return win.bar.notifTabH + (heightM.value - win.bar.notifTabH) * q;
     }
@@ -65,13 +64,13 @@ PanelWindow {
     // The frame is on the Top layer, below fullscreen windows, so it won't open over a game or a film
     readonly property bool inside: panelHover.hovered || win.bar.rightEdgeHovered
     onInsideChanged: if (inside) leaveTimer.stop(); else if (win.open && win.byHover) leaveTimer.restart()
-    Timer { id: edgeTimer; interval: 110 + Prefs.o.hoverWait; onTriggered: if (win.bar.rightEdgeHovered && !win.open && win.hoverAllowed) { win.byHover = true; win.hoverOpenRequested(); } }
-    Timer { id: leaveTimer; interval: 700; onTriggered: if (!win.inside && win.byHover && !win.clearing) win.closeRequested() }
-    // Not while closing, or it would spring right back after Esc
-    Connections {
-        target: win.bar
-        function onRightEdgeHoveredChanged() { if (Prefs.o.edgeNotifs && win.bar.rightEdgeHovered && !win.open && win.p < 0.05) edgeTimer.restart(); else edgeTimer.stop(); }
+    EdgeOpen {
+        enabled: Prefs.o.edgeNotifs
+        atEdge: win.bar.rightEdgeHovered; allowed: win.hoverAllowed; open: win.open
+        overEdge: panelHover.hovered && panelHover.point.position.x >= win.rx - win.restW
+        onOpenRequested: { win.byHover = true; win.hoverOpenRequested(); }
     }
+    Timer { id: leaveTimer; interval: 700; onTriggered: if (!win.inside && win.byHover && !win.clearing) win.closeRequested() }
     HoverHandler { id: panelHover }
 
     property date now: new Date()
@@ -114,18 +113,18 @@ PanelWindow {
         sy: 0
         edgeRight: win.rx
         box: Qt.rect(win.rx - win.dw, win.cy - win.dh / 2, win.dw + 300, win.dh)
-        fillet: win.tabbed ? 7 + 15 * Math.min(1, win.p * 4) : Math.min(22, win.dw * 0.45)
-        corner: win.tabbed ? 8 + 16 * Math.min(1, win.p * 4) : Math.min(24, win.dw * 0.45)
-        amount: win.tabbed ? 1 : Math.min(1, Math.max(0, (win.dw - 0.5) / 20))
+        fillet: Math.min(7 + 15 * Math.min(1, win.p * 4), win.tabbed ? 22 : win.dw * 0.45)
+        corner: Math.min(8 + 16 * Math.min(1, win.p * 4), win.tabbed ? 24 : win.dw * 0.45)
+        amount: win.tabbed ? 1 : Math.min(1, win.dw / 12)
         reach: win.tabbed ? win.bar.tabReach + (win.bar.shadowReach - win.bar.tabReach) * Math.min(1, win.p * 4) : win.bar.shadowReach
         c1: Theme.dim(win.bar.accentColor, win.tone)
         c2: Theme.dim(win.bar.accent2Color, win.tone)
     }
 
-    // Always the same distance behind the moving edge as on the tab
+    // Always the same distance behind the moving edge as on the tab; without one it first has to get there
     TabIcon {
-        visible: win.tabbed
-        x: win.rx - win.dw + (win.bar.frameW + win.restW - width) / 2
+        scale: win.tabbed ? 1 : 0.7 + 0.3 * Math.min(1, win.p * 4)
+        x: win.rx - win.dw + (win.bar.frameW + (win.tabbed ? win.restW : win.bar.notifTabOut * Math.min(1, win.p * 4)) - width) / 2
         y: win.cy - height / 2
         bar: win.bar
         lit: win.lit || win.open

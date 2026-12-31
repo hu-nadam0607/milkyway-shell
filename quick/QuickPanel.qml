@@ -7,7 +7,7 @@ import qs.components
 import qs.core
 import qs.frame
 
-// Quick switches, growing out of the bottom right corner: Bluetooth, Wi-Fi, game mode and the live wallpaper. Icons only.
+// Quick switches, growing out of the right edge near the bottom: Bluetooth, Wi-Fi, game mode and the live wallpaper. Icons only.
 PanelWindow {
     id: win
 
@@ -48,8 +48,9 @@ PanelWindow {
 
     readonly property real targetW: 84
     readonly property real targetH: 18 + 66 * win.actions.length
-    readonly property bool tabbed: Prefs.o.quickTab
-    Binding { target: win.bar; property: "quickPanelShown"; value: win.tabbed && win.p > 0.003 }
+    readonly property bool tabbed: Prefs.o.quickTab       // without the tab it comes out of the bare frame at the same place
+    readonly property real restW: win.tabbed ? win.bar.notifTabOut : 0
+    Binding { target: win.bar; property: "quickPanelShown"; value: win.p > 0.003 }
     Morph { id: openM; to: win.open && win.backingWindowVisible ? 1.0 : 0.0; response: to > 0 ? 0.46 : 0.36; damping: to > 0 ? 0.84 : 1.0 }
     readonly property real p: Math.max(0, openM.value)
     readonly property real q: win.p < 1 ? win.p * (2 - win.p) : win.p          // height leads, width follows
@@ -58,9 +59,9 @@ PanelWindow {
 
     // From the tab (which floats a little above the corner) to a panel that rests on the bottom edge
     readonly property real tabBottom: win.height - win.bar.frameW - win.bar.innerR + 12 - (76 - win.bar.notifTabH) / 2
-    readonly property real dw: win.tabbed ? win.bar.notifTabOut + (win.targetW - win.bar.notifTabOut) * win.p : win.bar.innerR + (win.targetW - win.bar.innerR) * win.p
-    readonly property real topY: win.tabbed ? (win.tabBottom - win.bar.notifTabH) + (win.botY - win.targetH - win.tabBottom + win.bar.notifTabH) * win.q : win.botY - win.targetH * win.p
-    readonly property real bottomY: win.tabbed ? win.tabBottom + 60 * Math.min(1, win.p * 3) : win.botY + 60
+    readonly property real dw: win.restW + (win.targetW - win.restW) * win.p
+    readonly property real topY: (win.tabBottom - win.bar.notifTabH) + (win.botY - win.targetH - win.tabBottom + win.bar.notifTabH) * win.q
+    readonly property real bottomY: win.tabBottom + 60 * Math.min(1, win.p * 3)
 
     mask: Region {
         x: win.rx - win.targetW
@@ -69,12 +70,16 @@ PanelWindow {
         height: win.open ? win.targetH + win.bar.frameW : 0
     }
 
-    // --- Opening from the corner. The frame is below fullscreen windows, so it won't open over a game. ---
+    // --- Opening from the edge. The frame is below fullscreen windows, so it won't open over a game. ---
     readonly property bool atEdge: win.bar.quickHovered
     readonly property bool inside: panelHover.hovered || win.atEdge
     onInsideChanged: if (inside) leaveTimer.stop(); else if (win.open && win.byHover) leaveTimer.restart()
-    onAtEdgeChanged: if (Prefs.o.edgeQuick && atEdge && !win.open && win.p < 0.05) edgeTimer.restart(); else edgeTimer.stop()
-    Timer { id: edgeTimer; interval: 110 + Prefs.o.hoverWait; onTriggered: if (win.atEdge && !win.open && win.hoverAllowed) { win.byHover = true; win.hoverOpenRequested(); } }
+    EdgeOpen {
+        enabled: Prefs.o.edgeQuick
+        atEdge: win.atEdge; allowed: win.hoverAllowed; open: win.open
+        overEdge: panelHover.hovered && panelHover.point.position.x >= win.rx - win.restW
+        onOpenRequested: { win.byHover = true; win.hoverOpenRequested(); }
+    }
     Timer { id: leaveTimer; interval: 500; onTriggered: if (!win.inside && win.byHover) win.closeRequested() }
     HoverHandler { id: panelHover }
     onOpenChanged: if (!open) { win.byHover = false; leaveTimer.stop(); } else keys.forceActiveFocus()
@@ -89,17 +94,18 @@ PanelWindow {
         edgeRight: win.rx
         edgeBottom: win.botY
         box: Qt.rect(win.rx - win.dw, win.topY, win.dw + 300, win.bottomY - win.topY)
-        fillet: win.tabbed ? 7 + 11 * Math.min(1, win.p * 3) : Math.min(18, win.dw * 0.45, win.targetH * win.p * 0.45)
-        corner: win.tabbed ? 8 + 10 * Math.min(1, win.p * 3) : Math.min(18, win.dw * 0.45, win.targetH * win.p * 0.45)
-        amount: win.tabbed ? 1 : Math.min(1, win.p * 10)
+        fillet: Math.min(7 + 11 * Math.min(1, win.p * 3), win.tabbed ? 18 : win.dw * 0.45)
+        corner: Math.min(8 + 10 * Math.min(1, win.p * 3), win.tabbed ? 18 : win.dw * 0.45)
+        amount: win.tabbed ? 1 : Math.min(1, win.dw / 12)
         reach: win.tabbed ? win.bar.tabReach + (win.bar.shadowReach - win.bar.tabReach) * Math.min(1, win.p * 4) : win.bar.shadowReach
     }
 
     // Fades out where the buttons take over
     QuickIcon {
-        visible: win.tabbed && opacity > 0
+        visible: opacity > 0
+        scale: win.tabbed ? 1 : 0.7
         opacity: 1 - Math.min(1, win.p * 4)
-        x: win.rx - win.dw + (win.bar.frameW + win.bar.notifTabOut - width) / 2
+        x: win.rx - win.dw + (win.bar.frameW + win.restW - width) / 2
         y: win.tabBottom - win.bar.notifTabH / 2 - height / 2
         bar: win.bar
         lit: true

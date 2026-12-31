@@ -36,6 +36,7 @@ PanelWindow {
     // Tabs and panels belong to the main screen; the frame only wants to know that there are none
     readonly property bool notifPanelShown: false
     readonly property bool quickPanelShown: false
+    readonly property bool wallpapersShown: false
     readonly property int notifCount: 0
     readonly property bool gameMode: false
     readonly property real notifTabOut: main.notifTabOut

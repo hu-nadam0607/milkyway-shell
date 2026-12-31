@@ -270,6 +270,7 @@ ShellRoot {
         id: wpPicker
         bar: topBar
         active: wpLayer.target
+        hoverAllowed: !topBar.pinned && !(root.notifPanelOpen && !notifPanel.byHover)
         onApplyRequested: (path, ox, oy) => wpLayer.apply(path, ox, oy)
         onRandomRequested: (ox, oy) => wpLayer.random(ox, oy)
         onOpened: { root.closeOthers("wallpapers"); root.expanded = false; }
@@ -309,6 +310,7 @@ ShellRoot {
         onClosePowerRequested: root.powerMenuOpen = false
         onToggleNotifsRequested: root.toggleNotifPanel()
         onToggleQuickRequested: root.toggleQuick()
+        onToggleWallpapersRequested: wpPicker.toggle()
         onCloseSettingsRequested: root.settingsOpen = false
         onOpenSettingsTabRequested: tab => root.openSettings(tab)
         onSettingsTabSelected: tab => root.settingsTab = tab
@@ -325,10 +327,11 @@ ShellRoot {
     Variants { model: topBar.others; ExtraScreen { main: topBar; niriState: niri; wallpaper: wpLayer } }
 
     NotifPanel {
+        id: notifPanel
         bar: topBar
         open: root.notifPanelOpen
         items: notifs.history
-        hoverAllowed: !root.launcherOpen && !root.powerMenuOpen && !root.settingsOpen && !root.expanded && !wpPicker.open && topBar.activePopup === ""
+        hoverAllowed: !topBar.pinned && !(wpPicker.open && !wpPicker.byHover)
         onHoverOpenRequested: if (!root.notifPanelOpen) root.toggleNotifPanel()
         onCloseRequested: root.notifPanelOpen = false
         onRemoveRequested: key => notifs.remove(key)
@@ -341,7 +344,7 @@ ShellRoot {
         game: gameMode
         wallpaper: wpLayer
         open: root.quickOpen
-        hoverAllowed: !root.launcherOpen && !root.powerMenuOpen && !root.settingsOpen && !root.notifPanelOpen && !wpPicker.open
+        hoverAllowed: !topBar.pinned && !(wpPicker.open && !wpPicker.byHover) && !(root.notifPanelOpen && !notifPanel.byHover)
         onHoverOpenRequested: if (!root.quickOpen) root.toggleQuick()
         onCloseRequested: root.quickOpen = false
     }

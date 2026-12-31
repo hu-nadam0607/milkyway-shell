@@ -4,14 +4,16 @@ import Quickshell.Io
 import Quickshell.Wayland
 import qs.components
 import qs.core
+import qs.frame
 
-// Wallpaper picker, growing out of the bottom left corner with an endless row of slanted cards.
+// Wallpaper picker, growing out of its tab on the left edge with an endless row of slanted cards.
 Scope {
     id: root
 
     property var bar: null
     property bool open: false
     property bool byHover: false
+    property bool hoverAllowed: true
     property var all: []
     property string filter: "all"        // all | image | video
     property string query: ""
@@ -122,16 +124,25 @@ Scope {
         readonly property real topOnScreen: win.scrH - win.frameW - win.targetH
 
         readonly property real prog: progM.value
-        Morph { id: progM; to: root.open ? 1.0 : 0.0; response: to > 0 ? 0.48 : 0.36; damping: to > 0 ? 0.86 : 1.0 }
+        Morph { id: progM; to: root.open && win.backingWindowVisible ? 1.0 : 0.0; response: to > 0 ? 0.48 : 0.36; damping: to > 0 ? 0.86 : 1.0 }
         readonly property real p: Math.max(0.0, prog)
-        readonly property real dw: win.innerR + (win.targetW - win.innerR) * win.p
-        readonly property real dh: win.targetH * win.p
-        readonly property real fl: Math.min(20, dw * 0.45, dh * 0.45)     // curves towards the frame
-        readonly property real cr: Math.min(24, dw * 0.45, dh * 0.45)     // outer corner
+        // From the tab (which floats a little above the corner) to a panel that rests on the bottom edge
+        readonly property bool tabbed: Prefs.o.wpTab         // without the tab it comes out of the bare frame at the same place
+        readonly property real tabOut: win.tabbed && root.bar ? root.bar.notifTabOut : 0
+        readonly property real tabH: root.bar ? root.bar.notifTabH : 44
+        readonly property real tabBottom: win.botY - win.innerR + 12 - (76 - win.tabH) / 2
+        readonly property real q: win.p < 1 ? win.p * (2 - win.p) : win.p          // height leads, width follows
+        readonly property real grown: Math.min(1, win.p * 3)
+        Binding { target: root.bar; when: root.bar !== null; property: "wallpapersShown"; value: win.p > 0.003 }
+        readonly property real dw: win.tabOut + (win.targetW - win.tabOut) * win.p
+        readonly property real dh: win.botY - win.topY
+        readonly property real fl: Math.min(7 + 13 * win.grown, win.tabbed ? 20 : dw * 0.45)     // curves towards the frame
+        readonly property real cr: Math.min(8 + 16 * win.grown, win.tabbed ? 24 : dw * 0.45)     // outer corner
         readonly property real botY: win.height - win.frameW
-        readonly property real topY: win.botY - win.dh
+        readonly property real topY: (win.tabBottom - win.tabH) + (win.botY - win.targetH - win.tabBottom + win.tabH) * win.q
+        readonly property real bottomY: win.tabBottom + 60 * win.grown
         readonly property real rx: win.frameW + win.dw
-        readonly property bool shown: win.dh > 0.5
+        readonly property bool shown: win.p > 0.002
 
         mask: Region {
             x: 0
@@ -141,12 +152,14 @@ Scope {
         }
 
         HoverHandler { id: winHover }
-        readonly property bool inside: winHover.hovered || (root.bar !== null && root.bar.leftCornerHovered)
-        onInsideChanged: {
-            if (inside) {
-                leaveTimer.stop();
-                if (Prefs.o.edgeWallpaper && !root.open && win.prog < 0.05) root.openPicker(true);
-            } else if (root.open && root.byHover) leaveTimer.restart();
+        readonly property bool atEdge: root.bar !== null && root.bar.wallpapersHovered
+        readonly property bool inside: winHover.hovered || win.atEdge
+        onInsideChanged: if (inside) leaveTimer.stop(); else if (root.open && root.byHover) leaveTimer.restart()
+        EdgeOpen {
+            enabled: Prefs.o.edgeWallpaper
+            atEdge: win.atEdge; allowed: root.hoverAllowed; open: root.open
+            overEdge: winHover.hovered && winHover.point.position.x <= win.frameW + win.tabOut && winHover.point.position.y >= win.tabBottom - win.tabH - 16
+            onOpenRequested: root.openPicker(true)
         }
         // Opened by the mouse: closes once you've been away for a while
         Timer { id: leaveTimer; interval: 700; onTriggered: if (!win.inside && root.byHover) root.closePicker() }
@@ -158,12 +171,24 @@ Scope {
             sy: win.scrH - win.height
             edgeLeft: win.frameW
             edgeBottom: win.botY
-            box: Qt.rect(-300, win.topY, 300 + win.rx, win.dh + 300)
+            box: Qt.rect(-300, win.topY, 300 + win.rx, win.bottomY - win.topY)
             fillet: win.fl
             corner: win.cr
-            amount: Math.min(1, Math.max(0, (win.dh - 0.5) / 20))
+            amount: win.tabbed ? 1 : Math.min(1, win.dw / 12)
+            reach: !root.bar ? 40 : (win.tabbed ? root.bar.tabReach + (root.bar.shadowReach - root.bar.tabReach) * Math.min(1, win.p * 4) : root.bar.shadowReach)
             c1: root.c1
             c2: root.c2
+        }
+
+        // Fades out where the cards take over
+        WallpaperIcon {
+            visible: opacity > 0
+            scale: win.tabbed ? 1 : 0.7
+            opacity: 1 - Math.min(1, win.p * 4)
+            x: win.rx - (win.frameW + win.tabOut + width) / 2
+            y: win.tabBottom - win.tabH / 2 - height / 2
+            bar: root.bar
+            lit: true
         }
 
         Item {

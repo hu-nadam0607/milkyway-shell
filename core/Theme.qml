@@ -8,6 +8,9 @@ QtObject {
     property bool lean: false
     function ms(t) { return lean ? 0 : t; }          // the length of every animation
 
+    // How long the pointer has to stay before something opens: not felt, yet passing across opens nothing. Prefs.o.hoverWait comes on top.
+    readonly property int hoverMs: 40
+
     // --- Light or dark ---
     // "auto" goes by the wallpaper: Prefs.o.wpLight says what its picture is like
     readonly property bool wantLight: Prefs.o.scheme === "light" || (Prefs.o.scheme !== "dark" && Prefs.o.wpLight)

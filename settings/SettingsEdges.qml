@@ -16,11 +16,22 @@ Column {
                 { k: "edgeLauncher", i: "󰵆", t: Tr.t("Applications"), d: Tr.t("Galaxy icon; otherwise click") },
                 { k: "edgePower", i: "󰐥", t: Tr.t("Power"), d: Tr.t("Top right; otherwise click") },
                 { k: "edgeNotifs", i: "󰂚", t: Tr.t("Notifications"), d: Tr.t("Right edge; Mod+N always opens it") },
-                { k: "edgeWallpaper", i: "󰸉", t: Tr.t("Wallpapers"), d: Tr.t("Bottom left corner") },
-                { k: "edgeQuick", i: "󰒓", t: Tr.t("Quick switches"), d: Tr.t("Bottom right corner; otherwise a click") },
-                { k: "quickTab", i: "󰒓", t: Tr.t("Quick switch tab"), d: Tr.t("Bottom right corner") }
+                { k: "edgeWallpaper", i: "󰸉", t: Tr.t("Wallpapers"), d: Tr.t("Left edge; otherwise click") },
+                { k: "edgeQuick", i: "󰒓", t: Tr.t("Quick switches"), d: Tr.t("Right edge; otherwise click") }
             ]
             SetSwitch { required property var modelData; width: pg.half; bar: pg.bar; key: modelData.k; icon: modelData.i; title: modelData.t; sub: modelData.d }
+        }
+    }
+    SetHead { bar: pg.bar; text: Tr.t("Tabs on the edges; when off, only the icon stays") }
+    Grid {
+        columns: 3; spacing: 9
+        Repeater {
+            model: [
+                { k: "wpTab", i: "󰸉", t: Tr.t("Wallpapers") },
+                { k: "notifTab", i: "󰍩", t: Tr.t("Notifications") },
+                { k: "quickTab", i: "󰒓", t: Tr.t("Switches") }
+            ]
+            SetSwitch { required property var modelData; width: (pg.width - 18) / 3; bar: pg.bar; key: modelData.k; icon: modelData.i; title: modelData.t }
         }
     }
     SetSlider { bar: pg.bar; key: "hoverWait"; min: 0; max: 600; step: 20; fmt: v => "+" + v + " ms"; icon: "󰔛"; title: Tr.t("Delay before opening"); sub: Tr.t("More time: fewer accidental openings") }

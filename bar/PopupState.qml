@@ -29,10 +29,11 @@ Item {
     function enter(zone, kind, centerX) {
         ps._zone = zone;
         closeTimer.stop();
+        openTimer.stop();                    // on the way back from a neighbour that was about to open
         if (ps.kind === kind) return;
         ps._nextKind = kind;
         ps._nextX = centerX;
-        openTimer.interval = ps.kind !== "" ? 60 : 110 + Prefs.o.hoverWait;
+        openTimer.interval = Theme.hoverMs + (ps.kind !== "" ? 0 : Prefs.o.hoverWait);
         openTimer.restart();
     }
     function leave(zone) {
