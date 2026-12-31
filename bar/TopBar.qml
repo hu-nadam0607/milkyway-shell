@@ -58,6 +58,7 @@ PanelWindow {
     property var hint: ({ icon: "", title: "", text: "", on: false })
     property bool gameMode: false
     property var recorder: null          // Recorder
+    property var greeterSync: null       // GreeterSync
     property var usb: null               // UsbWatch
     property var updates: null           // Updates
     property var screenSetup: null       // ScreenSetup

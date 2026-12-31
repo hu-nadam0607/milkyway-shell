@@ -258,7 +258,8 @@ ShellRoot {
         }
     }
     ClipWatch {}
-    GreeterSync { id: greeterSync }
+    GreeterSync { id: greeterSync; onFinished: loginPage.restart() }
+    Timer { id: loginPage; interval: 450; onTriggered: root.openSettings("login") }      // once the question for the password has folded up
     LazyLoader {
         id: clipCard
         ClipCard { bar: topBar; open: root.card === "clip"; onDone: root.card = ""; onGone: Qt.callLater(() => { if (root.card !== "clip") clipCard.active = false; }) }
@@ -329,6 +330,7 @@ ShellRoot {
         hint: root.hint
         gameMode: gameMode.active
         recorder: recorder
+        greeterSync: greeterSync
         usb: usbWatch
         updates: updates
         screenSetup: screenSetup

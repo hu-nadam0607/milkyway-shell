@@ -10,9 +10,10 @@ Column {
     required property var win
     readonly property var bar: win.bar
     property var now: null              // scripts/greeter.py state
-    property string note: ""
-    property bool changed: false
-    readonly property bool busy: change.running || !now
+    readonly property var sync: bar.greeterSync      // services/GreeterSync.qml
+    readonly property string note: sync.note
+    readonly property bool changed: sync.changed
+    readonly property bool busy: sync.busy || !now
     readonly property bool able: now !== null && now.why === ""
     spacing: 9
 
@@ -24,26 +25,14 @@ Column {
         command: ["python3", Quickshell.shellPath("scripts/greeter.py"), "state", Prefs.o.lang]
         stdout: StdioCollector { onStreamFinished: { try { pg.now = JSON.parse(this.text); } catch (e) {} } }
     }
-    Process {
-        id: change
-        property string what: ""
-        command: ["pkexec", Quickshell.shellPath("scripts/greeter-setup.sh"), what, Prefs.o.lang]
-        stderr: StdioCollector { id: said }
-        onExited: code => {
-            pg.changed = pg.changed || code === 0;
-            // 126 and 127: no password was given
-            pg.note = code === 0 ? "" : code === 126 || code === 127 ? Tr.t("Nothing was changed.") : said.text.trim().split("\n").pop();
-            Quickshell.execDetached([Quickshell.shellPath("bin/milkyway"), "greeterChanged"]);
-            ask.running = true;
-        }
-    }
-    function turn(what) { if (pg.busy) return; note = ""; change.what = what; change.running = true; }
+    Connections { target: pg.sync; function onFinished() { ask.running = true; } }
+    function turn(what) { if (!pg.busy) pg.sync.turn(what); }
 
     SetRow {
         id: main
         bar: pg.bar; icon: "󰍂"; title: Tr.t("Login screen of the shell")
         on: pg.now !== null && pg.now.on
-        sub: change.running ? Tr.t("Waiting for the password…") : !pg.now ? "…" : pg.now.on ? Tr.t("In the look of the lock screen, with your wallpaper") : Tr.f("Now: %1", pg.now.next || Tr.t("logging in as text"))
+        sub: pg.sync.busy ? Tr.t("Waiting for the password…") : !pg.now ? "…" : pg.now.on ? Tr.t("In the look of the lock screen, with your wallpaper") : Tr.f("Now: %1", pg.now.next || Tr.t("logging in as text"))
         clickable: !pg.busy && (on || pg.able)
         onClicked: pg.turn(on ? "off" : "on")
         Toggle { anchors.verticalCenter: parent.verticalCenter; visible: main.on || pg.able; bar: pg.bar; on: main.on; onToggled: pg.turn(main.on ? "off" : "on") }
