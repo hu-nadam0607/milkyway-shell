@@ -27,6 +27,7 @@ git clone https://github.com/hu-nadam0607/milkyway-shell ~/.config/quickshell/mi
    installed they do nothing yet. Optional packages are a question of their own, and what is only in the AUR is left to you.
    If an external monitor is connected, `ddcutil` comes along, for its brightness. The installer then asks the monitor whether it can do that (DDC/CI) and
    tells you; if none answers, it offers to remove `ddcutil` again. On a laptop without a monitor and in a virtual machine it isn't installed at all.
+   For the power modes `power-profiles-daemon` is installed, unless `tuned`, TLP or auto-cpufreq already does that job.
 4. **Niri.** If you have a configuration already, it asks whether to keep it and put the shell next to it.
 5. **The list.** You see everything that is going to happen, and are asked once more. If you say no here, nothing in your home folder has changed.
 6. **Colours of other programs.** Another question, if there are any it knows.

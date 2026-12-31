@@ -200,6 +200,9 @@ NICE = [
     ("xdg-desktop-portal-gnome", lambda: os.path.exists("/usr/lib/xdg-desktop-portal-gnome"), False, "screen sharing"),
     ("xwayland-satellite", "xwayland-satellite", False, "X11 programs"),
     ("udisks2", "udisksctl", False, "USB drives"),
+    # TLP and the like do the same job and don't get along with it
+    ("power-profiles-daemon", lambda: any(shutil.which(c) for c in ("powerprofilesctl", "tuned", "tlp", "auto-cpufreq")), False, "power modes: saver, balanced, performance"),
+    ("upower", lambda: os.path.exists("/usr/lib/upowerd") or not glob.glob("/sys/class/power_supply/BAT*"), False, "battery of a laptop"),
     # Only wanted where there is a monitor to talk to
     ("ddcutil", lambda: shutil.which("ddcutil") is not None or not monitors(), False, "brightness of an external monitor"),
     ("bluez-obex", "obexctl", False, "sending files over Bluetooth"),

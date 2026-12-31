@@ -123,6 +123,7 @@ ShellRoot {
         function toggleLiveWallpaper(): void { Prefs.o.wpLive = !Prefs.o.wpLive; }
         function toggleDnd(): void { Prefs.o.dnd = !Prefs.o.dnd; }
         function toggleNightShift(): void { Night.toggle(); }
+        function setPowerMode(m: string): void { Power.set(m); }
         function brighter(): void { Bright.step(5); }
         function darker(): void { Bright.step(-5); }
         function toggleWallpapers(): void { wpPicker.toggle(); }
@@ -217,6 +218,7 @@ ShellRoot {
         target: Night
         function onSwitched(text, on) { if (Prefs.o.hintModes) root.showHint("night", "󰖔", "Night Shift", text, on); }
     }
+    Connections { target: Power; function onSwitched(mode) { root.showHint("power", Power.icon(mode), Tr.t("Power mode"), Power.name(mode), mode !== "balanced"); } }
     Connections { target: Bright; function onStepped(pct) { root.showHint("bright", Bright.icon(pct), Tr.t("Brightness"), pct + "%", true); } }
     readonly property bool gaming: gameMode.active
     Binding { target: Theme; property: "lean"; value: root.gaming }
@@ -224,7 +226,7 @@ ShellRoot {
 
     // --- Services ---
     IdleWatch { gameMode: root.gaming }
-    Component.onCompleted: { Night.wake(); Dnd.wake(); Bright.look(); }      // their schedules and what was saved apply from the start
+    Component.onCompleted: { Night.wake(); Dnd.wake(); Bright.look(); Power.wake(); }      // their schedules and what was saved apply from the start
     // The overview has the screen to itself: what is open under it goes
     Binding { target: Theme; property: "overview"; value: niri.overview }
     Connections {
@@ -264,6 +266,7 @@ ShellRoot {
     Updates { id: updates; gaming: root.gaming }
     AppThemes { accent: topBar.accentRaw; accent2: topBar.accent2Raw }
     BatteryWatch { store: notifs; onLow: (name, pct) => root.notice("Bluetooth", name, Tr.f("Battery low: %1%", pct), Theme.batteryLow) }
+    PowerWatch { store: notifs; onPlugged: on => root.showHint("plug", on ? "󰚥" : Theme.batteryIcon(Battery.pct), Tr.t("Battery"), (on ? Tr.t("Plugged in") : Tr.t("On battery")) + "  •  " + Battery.pct + "%", on) }
     LinkWatch { onEvent: (app, summary, body, icon) => root.notice(app, summary, body, icon) }
     ScreenSetup {
         id: screenSetup

@@ -48,12 +48,12 @@ Scope {
     // A message of the shell itself. There's no sender behind it that could take it back.
     // Its icon is a character of the icon font; everybody else's is the address of a picture.
     property int _posted: 0
-    function post(app, summary, body, icon) {
+    function post(app, summary, body, icon, urgent) {
         const now = Date.now();
         const item = { key: now + "-shell" + (++st._posted), id: -1, gen: -1, keep: true, app: app, summary: summary, body: body, icon: icon, time: now };
         st.save(st.trim([item].concat(st.history)));
         st.activeKey = item.key;
-        st.arrived(item, false, false);
+        st.arrived(item, Boolean(urgent), false);
     }
 
     function iconOf(n) {

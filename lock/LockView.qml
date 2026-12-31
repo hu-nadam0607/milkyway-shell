@@ -132,6 +132,13 @@ Item {
                 transform: Translate { x: 90 * box.away }
 
                 LockDevice {
+                    view: view.self
+                    visible: Battery.there
+                    glyph: Battery.icon; glyphColor: Theme.batteryColor(Battery.pct)
+                    title: Tr.t("Battery"); detail: Battery.status
+                    battery: Battery.pct
+                }
+                LockDevice {
                     readonly property var net: info.net
                     view: view.self
                     visible: net.known

@@ -15,7 +15,7 @@ Singleton {
         try { return JSON.parse(file.text()); } catch (e) { return null; }
     }
     function t(s) { return words !== null && words[s] !== undefined ? words[s] : s; }
-    function f(s, a) { return t(s).replace("%1", a); }
+    function f(s, a, b) { return t(s).replace("%1", a).replace("%2", b); }
 
     FileView { id: file; path: root.en ? "" : Quickshell.shellPath("lang/hu.json"); blockLoading: true; printErrors: false }
 }

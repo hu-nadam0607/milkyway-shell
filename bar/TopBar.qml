@@ -188,6 +188,9 @@ PanelWindow {
     readonly property bool brightShown: Bright.main !== ""
     onBrightShownChanged: if (!brightShown && activePopup === "bright") activePopup = ""
 
+    readonly property bool batteryShown: Battery.there
+    onBatteryShownChanged: if (!batteryShown && activePopup === "battery") activePopup = ""
+
     // --- Media: the label stays around for a moment after pausing, so playback can be resumed from it ---
     readonly property bool playing: activePlayer !== null && activePlayer.isPlaying
     property bool mediaLinger: false

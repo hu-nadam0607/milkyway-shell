@@ -21,7 +21,7 @@ PanelWindow {
         { icon: "󰏘", title: Tr.t("Appearance"), pages: ["style", "glass", "motion"] },
         { icon: "󱂩", title: Tr.t("Bar and Island"), pages: ["bar", "island", "notif", "edges"] },
         { icon: "󰀻", title: Tr.t("Programs"), pages: ["apps", "auto", "clip", "updates"] },
-        { icon: "󰒓", title: Tr.t("System"), pages: ["general", "date", "login", "about"] }
+        { icon: "󰒓", title: Tr.t("System"), pages: ["general", "date", "power", "login", "about"] }
     ]
     // To add a page: a line here, its name in a section above, its file next to this one, and its defaults in core/Prefs.qml
     readonly property var pages: ({
@@ -46,8 +46,9 @@ PanelWindow {
         updates: { file: "SettingsUpdates.qml", title: Tr.t("Updates"), desc: Tr.t("Tells when there are new versions of your programs") },
         general: { file: "SettingsGeneral.qml", title: Tr.t("General"), desc: Tr.t("Language, welcome screen, place for the weather") },
         date: { file: "SettingsDate.qml", title: Tr.t("Date and time"), desc: Tr.t("12 or 24 hour clock, order of the date") },
+        power: { file: "SettingsPower.qml", title: Tr.t("Energy"), desc: Tr.t("Power saver, balanced or performance; battery") },
         login: { file: "SettingsLogin.qml", title: Tr.t("Login screen"), desc: Tr.t("What greets you when the computer starts") },
-        about: { file: "SettingsAbout.qml", title: "About", desc: Tr.t("System, versions, updates") }
+        about: { file: "SettingsAbout.qml", title: Tr.t("About"), desc: Tr.t("System, versions, updates") }
     })
     readonly property int section: sections.findIndex(s => s.pages.includes(tab))
 

@@ -15,11 +15,12 @@ Singleton {
         style: { scheme: "auto", fontStep: 0, ownIcons: true, ownCursor: true },
         glass: { shadow: 100 },
         motion: { tempo: 100, bounce: 100, spinPace: 1, wsPulse: true, wpLive: true, wpMs: 1500 },
-        bar: { barWs: true, barMedia: true, barBt: true, barWifi: true, barVolume: true, barBright: true, trayCollapse: true, capLeft: true, capMedia: true, capTray: true, capSystem: true, capFill: true, capSunk: true },
+        bar: { barWs: true, barMedia: true, barBt: true, barWifi: true, barVolume: true, barBright: true, barBattery: true, trayCollapse: true, capLeft: true, capMedia: true, capTray: true, capSystem: true, capFill: true, capSunk: true },
         island: { barTitle: true, viz: true, islandHover: true, islandTab: -1, osd: true, osdMs: 1600, hintKeys: true, hintAudio: true, hintModes: true },
         notif: { dnd: false, dndAuto: false, dndFrom: 1320, dndTo: 420, notifSecs: 5, notifSound: true, notifLoud: 60, lockContent: true },
         edges: { edgeLauncher: true, edgePower: true, edgeNotifs: true, edgeQuick: true, edgeWallpaper: true, notifTab: true, quickTab: true, wpTab: true, hoverWait: 0,
-                 quickBt: true, quickWifi: true, quickGame: true, quickLive: true, quickShot: true, quickRec: true },
+                 quickBt: true, quickWifi: true, quickGame: true, quickLive: true, quickShot: true, quickRec: true, quickPower: true },
+        power: { battLow: true },
         record: { recSound: true, recMic: false },
         clip: { clipOn: true, clipMax: 100 },
         updates: { updOn: true, updHours: 3, updSkip: "" },
@@ -73,6 +74,8 @@ Singleton {
             property bool quickLive: true
             property bool quickShot: true
             property bool quickRec: true
+            property bool quickPower: true      // the power modes above them
+            property bool battLow: true         // warn at 20, 10 and 5 percent
             property bool barWs: true
             property bool barTitle: true
             property bool barMedia: true
@@ -80,6 +83,7 @@ Singleton {
             property bool barWifi: true
             property bool barVolume: true
             property bool barBright: true       // only there if the screen can be told
+            property bool barBattery: true      // only there if the computer has one
             property bool trayCollapse: true
             property bool viz: true
             property bool islandHover: true

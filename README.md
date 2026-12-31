@@ -161,6 +161,11 @@ Settings (Mod+I). Only game mode comes after this file.
 ## Worth knowing
 
 - Which quick switches are there is up to you: Mod+I, Bar and Island, Edges and switches. The panel opens from the bottom edge, beside the right corner.
+- Power modes: saver, balanced and performance, above the quick switches and in Settings (System, Energy). They are those of `power-profiles-daemon`, or of
+  `tuned` with `tuned-ppd`; a computer that has only two of them shows two. With TLP or auto-cpufreq they are missing, as those do the same job by themselves.
+  For a shortcut, bind `milkyway setPowerMode power-saver` (or `balanced`, `performance`) in `user.kdl`.
+- A laptop has its battery on the bar, left of Bluetooth: charge, whether it is charging, and the time left or until it is full. It warns at 20, 10 and
+  5 percent. The lock and login screens show it too. So far this was only tried with a simulated battery.
 - Recording the screen: the last of the quick switches, on the bottom edge beside the right corner (with `gpu-screen-recorder` installed). Choose the whole screen or an area, with or
   without sound and microphone. The videos go to `Milkyway-shell_ScreenRecords` in your Videos folder. For a shortcut, bind `milkyway recordFull` or
   `milkyway recordRegion` in `user.kdl`; the same again stops it.
@@ -232,6 +237,8 @@ Then `milkyway restart`; for the colours of Qt programs log out and in once. `mi
 | `adw-gtk-theme` | GTK programs in the colours of the shell |
 | `pacman-contrib` | looking for updates |
 | `udisks2` | USB drives |
+| `power-profiles-daemon` | power modes: saver, balanced, performance; left out if `tuned`, TLP or auto-cpufreq is there |
+| `upower` | battery of a laptop |
 | `ddcutil` | brightness of an external monitor that understands DDC/CI; the installer brings it along if one is connected, and removes it again on your word if the monitor doesn't answer |
 | `bluez-obex`, `zenity` | sending files over Bluetooth |
 | `xwayland-satellite` | X11 programs |

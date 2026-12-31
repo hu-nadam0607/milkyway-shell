@@ -26,6 +26,7 @@ git clone https://github.com/hu-nadam0607/milkyway-shell ~/.config/quickshell/mi
    attól, hogy települnek, még nem csinálnak semmit. A nem kötelező csomagokra külön kérdez, ami pedig csak az AUR-ban van, azt rád hagyja.
    Ha külső monitor van csatlakoztatva, a fényerejéhez a `ddcutil` is települ. A telepítő ezután megkérdezi a monitort, tudja-e ezt (DDC/CI), és kiírja az
    eredményt; ha egyik sem válaszol, felajánlja a `ddcutil` eltávolítását. Monitor nélküli laptopra és virtuális gépre nem telepíti.
+   Az energiamódokhoz a `power-profiles-daemon` települ, kivéve, ha ezt már a `tuned`, a TLP vagy az auto-cpufreq intézi.
 4. **Niri.** Ha már van beállításod, megkérdezi, hogy megtartsa-e, és a shellt mellé tegye-e.
 5. **A lista.** Látod, mi minden fog történni, és még egyszer kérdez. Ha itt nemet mondasz, a saját mappádban nem változott semmi.
 6. **Más programok színei.** Külön kérdés, ha van olyan, amit ismer.

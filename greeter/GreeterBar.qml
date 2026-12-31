@@ -55,6 +55,16 @@ Item {
             text: gb.info.layoutName; color: gb.view.accent
             MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: gb.info.names.length > 1 ? Qt.PointingHandCursor : Qt.ArrowCursor; onClicked: { gb.info.nextLayout(); gb.view.focusInput(); } }
         }
+        // Only on a computer that has one; the time left comes out on hover
+        Row {
+            visible: Battery.there
+            anchors.verticalCenter: parent.verticalCenter
+            height: 28; spacing: 6
+            Label { visible: charge.hovered && gb.note === ""; text: Battery.status; color: gb.view.accent }
+            Text { anchors.verticalCenter: parent.verticalCenter; text: Battery.icon; font.family: Theme.fontMono; font.pixelSize: Theme.fsIcon; color: Battery.low ? Theme.batteryColor(0) : gb.view.accent }
+            Label { text: Battery.pct + "%" }
+            HoverHandler { id: charge }
+        }
         Text { visible: text !== ""; anchors.verticalCenter: parent.verticalCenter; text: gb.info.netIcon; font.family: Theme.fontMono; font.pixelSize: Theme.fsIcon; color: Theme.c("#C9D6E4") }
         Rectangle { width: 1; height: 14; anchors.verticalCenter: parent.verticalCenter; color: Theme.c("#33FFFFFF") }
         Repeater {

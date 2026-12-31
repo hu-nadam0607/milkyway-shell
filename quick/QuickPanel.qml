@@ -9,7 +9,7 @@ import qs.frame
 
 // Quick switches, growing out of the bottom edge into the right corner: Bluetooth, Wi-Fi, game mode, the live wallpaper, screenshots
 // and recording the screen.
-// Icons only, up to three beside each other in two rows; Settings decides which of them are there.
+// Above them, in one trough, the power modes. Icons only, up to three beside each other in two rows; Settings decides which of them are there.
 // The last two turn the page: back, whole screen, area; for a recording also with sound and with microphone. While it records, its button stops it.
 PanelWindow {
     id: win
@@ -44,7 +44,9 @@ PanelWindow {
         // A recording can always be stopped here
         { key: "rec", shown: win.recorder.active || (win.recorder.able && Prefs.o.quickRec), icon: win.recorder.active ? "󰓛" : "󰑊", on: win.recorder.active, able: win.recorder.active || !win.recorder.busy }
     ].filter(a => a.shown)
-    Binding { target: win.bar; property: "quickEmpty"; value: win.page === "" && win.actions.length === 0 }
+    Binding { target: win.bar; property: "quickEmpty"; value: win.page === "" && win.actions.length === 0 && !win.modes }
+    readonly property bool modes: win.page === "" && Power.able && Prefs.o.quickPower
+    readonly property real modesH: win.modes ? 50 : 0
     readonly property bool liveOn: win.wallpaper.film && win.wallpaper.filmWanted
     readonly property var adapter: Bluetooth.defaultAdapter
     function press(key) {
@@ -65,7 +67,7 @@ PanelWindow {
     visible: win.open || win.p > 0
     anchors { bottom: true; right: true }
     implicitWidth: win.sizeOf(3) + 80
-    implicitHeight: win.sizeOf(2) + 60
+    implicitHeight: win.sizeOf(2) + 50 + 60
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
@@ -73,10 +75,11 @@ PanelWindow {
     WlrLayershell.keyboardFocus: win.open && !win.byHover ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     readonly property int count: win.actions.length
-    readonly property int across: win.count === 4 ? 2 : Math.max(1, Math.min(3, win.count))
+    readonly property int across: win.count === 4 ? 2 : Math.max(win.modes ? 2 : 1, Math.min(3, win.count))
     function sizeOf(n) { return 18 + 66 * n; }
     property real targetW: win.sizeOf(win.across)
-    property real targetH: win.sizeOf(Math.max(1, Math.ceil(win.count / win.across)))
+    property real targetH: win.sizeOf(Math.max(win.modes ? 0 : 1, win.rows)) + win.modesH
+    readonly property int rows: Math.ceil(win.count / win.across)
     Behavior on targetW { enabled: win.open; NumberAnimation { duration: Theme.ms(260); easing.type: Easing.OutCubic } }
     Behavior on targetH { enabled: win.open; NumberAnimation { duration: Theme.ms(260); easing.type: Easing.OutCubic } }
     readonly property bool tabbed: Prefs.o.quickTab       // without the tab it comes out of the bare frame at the same place
@@ -147,6 +150,15 @@ PanelWindow {
         x: win.leftX; y: win.botY - win.dh
         width: win.rx - win.leftX; height: win.dh
         clip: true
+        PowerModes {
+            visible: win.modes
+            enabled: win.open
+            anchors.right: parent.right; anchors.rightMargin: 12
+            anchors.bottom: parent.bottom; anchors.bottomMargin: 12 + 66 * win.rows
+            width: win.sizeOf(win.across) - 24
+            bar: win.bar
+            opacity: Math.max(0, Math.min(1, (win.p - 0.45) / 0.5))
+        }
         Grid {
             columns: win.across
             anchors.right: parent.right; anchors.rightMargin: 12

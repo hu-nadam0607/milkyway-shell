@@ -2,7 +2,7 @@ import QtQuick
 import qs.components
 import qs.core
 
-// Now playing, tray, connections, volume, brightness and the power button
+// Now playing, tray, battery, connections, volume, brightness and the power button
 Row {
     id: rs
     property var bar
@@ -51,6 +51,13 @@ Row {
         Row {
             height: parent.height
             spacing: system.on ? 7 : 12
+            BarIcon {
+                visible: Prefs.o.barBattery && Battery.there
+                bar: rs.bar; kind: "battery"; lit: true
+                tint: Battery.low ? Theme.batteryColor(0) : rs.bar.accentColor
+                icon: Battery.icon
+                label: Battery.pct + "%"
+            }
             BarIcon { id: btIcon; visible: Prefs.o.barBt; bar: rs.bar; kind: "bt"; icon: rs.bar.btConnected ? "󰂱" : "󰂯"; lit: rs.bar.btConnected }
             BarIcon { visible: Prefs.o.barWifi; bar: rs.bar; kind: "wifi"; icon: "󰤨" }
             BarIcon {

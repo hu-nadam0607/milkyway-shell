@@ -6,7 +6,7 @@ import qs.connect
 import qs.core
 import qs.services
 
-// The panel that drops from a bar icon: media, volume, brightness, Wi-Fi, Bluetooth, USB drives, updates or an app's tray menu.
+// The panel that drops from a bar icon: media, volume, brightness, battery, Wi-Fi, Bluetooth, USB drives, updates or an app's tray menu.
 // One window for all of them; it slides and resizes from one icon to the next.
 PanelWindow {
     id: pop
@@ -166,6 +166,7 @@ PanelWindow {
                 UsbView { visible: pop.shownMode === "usb"; width: parent.width; bar: pop.bar }
                 UpdatesView { visible: pop.shownMode === "updates"; width: parent.width; bar: pop.bar }
                 BrightView { visible: pop.shownMode === "bright"; width: parent.width; bar: pop.bar }
+                BatteryView { visible: pop.shownMode === "battery"; width: parent.width; bar: pop.bar }
                 AudioView { visible: pop.shownMode === "audio"; width: parent.width; bar: pop.bar; sys: sys }
             }
         }

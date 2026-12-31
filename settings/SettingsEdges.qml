@@ -49,5 +49,9 @@ Column {
             SetSwitch { required property var modelData; width: (pg.width - 18) / 3; bar: pg.bar; key: modelData.k; icon: modelData.i; title: modelData.t; sub: modelData.d || "" }
         }
     }
+    SetSwitch {
+        bar: pg.bar; key: "quickPower"; icon: "󰓅"; title: Tr.t("Power modes"); enabled: Power.able; opacity: enabled ? 1 : 0.5
+        sub: Power.able ? Tr.t("Power saver, balanced or performance; above the other buttons") : Tr.f("It needs the package %1.", "power-profiles-daemon")
+    }
     SetSlider { bar: pg.bar; key: "hoverWait"; min: 0; max: 600; step: 20; fmt: v => "+" + v + " ms"; icon: "󰔛"; title: Tr.t("Delay before opening"); sub: Tr.t("More time: fewer accidental openings") }
 }

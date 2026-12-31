@@ -10,6 +10,7 @@ Item {
     property string icon: ""
     property string label: ""
     property bool lit: false
+    property color tint: bar.accentColor
     readonly property bool open: bar.activePopup === kind
     width: label === "" ? 28 : row.implicitWidth + 14
     height: 28
@@ -30,7 +31,7 @@ Item {
         spacing: 5
         Glyph {
             text: bi.icon
-            color: bi.open || bi.lit ? bi.bar.accentColor : (zone.containsMouse ? Theme.c("#FFFFFF") : Theme.c("#A0AAB5"))
+            color: bi.open || bi.lit ? bi.tint : (zone.containsMouse ? Theme.c("#FFFFFF") : Theme.c("#A0AAB5"))
             Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
         }
         Text {
