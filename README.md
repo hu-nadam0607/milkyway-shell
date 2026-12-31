@@ -60,8 +60,11 @@ git clone https://github.com/hu-nadam0607/milkyway-shell ~/.config/quickshell/mi
 ~/.config/quickshell/milkyway-shell/install.sh
 ```
 
-Then log out and choose Niri. The installer first lists what it is going to do, and asks. Missing packages, Niri among them, are installed with
-`pacman` after a question of its own; what is only in the AUR it names and leaves to you. Everything else happens in your home folder.
+The installer first makes a backup of your settings and of how you log in (`~/milkyway-backup`), then lists what it is going to do, and asks. Missing
+packages, Niri among them, are installed with `pacman` after a question of its own; what is only in the AUR it names and leaves to you. At the end it asks
+whether to use the login screen of the shell; apart from that everything happens in your home folder. Then restart the computer yourself, and choose Niri.
+
+**Step by step, with what to do when something goes wrong: [docs/INSTALL.md](docs/INSTALL.md)** (magyarul: [docs/TELEPITES.md](docs/TELEPITES.md)).
 
 **If you use Niri already**, your configuration stays yours: `config.kdl` gets one line at the top and one at the end, and the files of the shell go to
 `~/.config/niri/milkyway/`. Your own shortcuts, rules and screens win. Bars and notification programs that do the same as the shell are
@@ -79,27 +82,23 @@ kept from starting until it is removed. `--replace` puts your configuration asid
 | `milkyway restart` | starts the shell again |
 | `milkyway greeter` | shows the login screen in a window, see below |
 | `milkyway check` | lists missing packages |
+| `milkyway backup` | another backup, to `~/milkyway-backup` |
 | `milkyway report` | writes down what helps to find a bug |
 | `milkyway remove` | takes the shell off again, see below |
 
 ## Login screen (optional)
 
-The shell has a login screen of its own, in the look of its lock screen and always with the wallpaper you used last. It is off unless you switch it on,
-and it is the only part of the shell that changes something outside your home folder.
+The shell has a login screen of its own, in the look of its lock screen and always with the wallpaper you used last. The installer asks whether you want it,
+and Mod+I, System, Login screen switches it on and off later. It runs on `greetd`, and counts from the next start of the computer.
 
 ```sh
 milkyway greeter              # try it in a window; nothing is changed
-sudo pacman -S greetd         # it needs this
-milkyway greeter on           # from the next start of the computer
-sudo milkyway-greeter-off     # the earlier login screen comes back at the next start
+milkyway greeter on           # the same as in Settings
+sudo milkyway-greeter-off     # the earlier login screen comes back; works from the text console too
 ```
 
-- Before you switch it on, make sure that you can log in as text (Ctrl+Alt+F3). From there the last command works as well.
-- The earlier login screen (GDM, SDDM...) stays installed. If ours fails to start three times in a row, that one comes up by itself.
-- It logs in one person, the one who switched it on, to any Wayland session. The password opens the GNOME keyring too, where that is used.
-- GNOME's own screen lock needs GDM, so in a GNOME session it probably doesn't work with this.
-- After an update of the shell `milkyway greeter on` renews it; `milkyway update` says when that is due.
-- Tried on one computer so far, with GDM as the earlier one.
+The login screen you had stays installed, and starts by itself if ours fails three times in a row. What it is prepared for and where its limits are:
+[docs/INSTALL.md](docs/INSTALL.md#the-login-screen).
 
 ## Removing
 
@@ -109,13 +108,15 @@ milkyway remove               # or uninstall.sh in the folder of the shell
 ```
 
 Everything the shell brought goes, and what it had replaced comes back from `~/.local/state/milkyway-shell/setup/originals`. Files you changed
-since then aren't thrown away but put aside, and it says where. Then it asks, each on its own:
+since then aren't thrown away but put aside, and it says where. The login screen of the shell goes as well, and the earlier one
+comes back. Then it asks, each on its own:
 
 - whether your settings and the folder of the shell should go too,
+- whether `greetd` should go; it stays without a question if your own login screen runs on it,
 - **whether Niri should be removed as well**. It says which other desktops you can still log in to, and warns if there is none.
 - whether the packages that were installed for the shell should go. Those that something else needs stay in any case.
 
-The answer offered to all three is no. If the folder of the shell is already gone, there is a copy of the uninstaller:
+The answer offered to all of them is no. If the folder of the shell is already gone, there is a copy of the uninstaller:
 `~/.local/state/milkyway-shell/setup/uninstaller/uninstall.sh`.
 
 ## When something is wrong
@@ -181,7 +182,7 @@ Settings (Mod+I). Only game mode comes after this file.
 
 ## Packages
 
-Needs `niri`, `quickshell` 0.3, `python`, `python-pillow`, `python-gobject`, `networkmanager`, `bluez-utils`, `pipewire` with `wireplumber`, `pipewire-pulse` and `libpulse`, `awww`, `polkit`,
+Needs `niri`, `quickshell` 0.3, `python`, `python-pillow`, `python-gobject`, `networkmanager`, `bluez-utils`, `pipewire` with `wireplumber`, `pipewire-pulse` and `libpulse`, `awww`, `greetd` with `greetd-agreety`, `polkit`,
 `xdg-desktop-portal-gnome`, `grim`, `slurp`, `wl-clipboard`, `cliphist`, `ffmpeg`, `libnotify`, `curl`, `playerctl`, `inter-font` and JetBrainsMono Nerd Font.
 
 The installer offers to install all of these, and the optional ones below that are in Arch's own repositories.
@@ -209,7 +210,6 @@ Then `milkyway restart`; for the colours of Qt programs log out and in once. `mi
 | Package | What it gives |
 |---|---|
 | `gpu-screen-recorder` | recording the screen |
-| `greetd` | the login screen |
 | `hyprlock` | stand-in should the lock screen fail |
 | `papirus-icon-theme`, `librsvg`, `python-cairo` | pictures of the programs, icons and the mouse cursor of the shell |
 | `adw-gtk-theme` | GTK programs in the colours of the shell |
@@ -246,6 +246,7 @@ opens web pages, files and the like, and any other program works as well. How ea
 | `niri-user/` | what the user's own `user.kdl` starts out as, in both languages |
 | `niri-beside/` | the same for next to a configuration of your own |
 | `install.sh`, `uninstall.sh`, `scripts/setup.py` | installer, update and removal |
+| `docs/` | installing and removing step by step, in English and Hungarian |
 | `lang/` | Hungarian translation |
 | `wallpapers/`, `assets/readme/` | six AI-generated wallpapers to start with; pictures and video for this page |
 | `bin/milkyway` | starts the shell and calls its functions |

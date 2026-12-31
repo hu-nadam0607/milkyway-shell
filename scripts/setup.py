@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
 """Installs, updates and removes milkyway-shell for the current user. For Arch Linux and systems based on it.
-  install [--dry-run] [--yes] [--beside | --replace] [--no-themes] [--anyway]
-          Installs the missing packages with pacman, Niri among them, after asking. Everything else happens in the home folder.
+  install [--dry-run] [--yes] [--beside | --replace] [--no-themes] [--anyway] [--greeter]
+          Makes a backup first (see below). Installs the missing packages with pacman, Niri among them, after asking. Everything else happens in the home folder.
           --beside    keep the Niri configuration there is and put the shell next to it (what --yes does if there is one)
           --replace   put it aside and use the one of the shell
           --anyway    even if a package that is needed is missing
+          --greeter   switch the login screen of the shell on (--yes alone leaves the one there is)
   update [--no-pull]     fetches the new version and merges it with what was changed in the shell's part of ~/.config/niri
-  remove [--dry-run] [--yes] [--all] [--niri] [--packages]
+  remove [--dry-run] [--yes] [--all] [--niri] [--greetd] [--packages]
           Puts everything back the way it was, and asks what else should go. With --yes nothing else does, unless told to:
           --all       the settings and the folder of the shell
           --niri      Niri itself
+          --greetd    greetd, which the login screen of the shell runs on
           --packages  the packages the installer brought along
+  backup                 a copy of the settings and of how one logs in, to ~/milkyway-backup, with a restore.sh that needs nothing but a shell
   check                  only says which packages are missing
 What gets replaced is kept in ~/.local/state/milkyway-shell/setup/originals; journal.json there says where it belongs.
 """
@@ -20,6 +23,7 @@ import json
 import os
 import re
 import shutil
+import shlex
 import signal
 import subprocess
 import sys
@@ -152,6 +156,8 @@ NEEDED = [
     ("pipewire-pulse", lambda: os.path.exists("/usr/lib/systemd/user/pipewire-pulse.service") or shutil.which("pulseaudio") is not None),
     # Niri wants a portal and ffmpeg a JACK, no matter which. Left to choose, pacman offers the portal of COSMIC and a second sound server first.
     ("pipewire-jack", lambda: os.path.exists("/usr/lib/libjack.so.0")),
+    # The login screen. Which of the two is in use is asked at the end; without agreety pacman would offer the greeters of other desktops.
+    ("greetd", "greetd"), ("greetd-agreety", "agreety"),
     ("xdg-desktop-portal-gtk", lambda: bool(glob.glob("/usr/share/xdg-desktop-portal/portals/*.portal"))),
 ]
 # the same, is it in the AUR, and what it is good for
@@ -274,6 +280,181 @@ def check():
     if not needed and not nice and not aur:
         say("All packages are there.")
     return not needed
+
+
+# --- A backup of everything one needs to go on using the computer ---
+# The journal below undoes what the installer did. This is for when that isn't enough, so it works without the shell and without Python.
+
+BACKUPS = os.path.join(HOME, "milkyway-backup")
+KEEP = [".profile", ".bash_profile", ".bash_login", ".bashrc", ".zprofile", ".zshenv", ".zshrc", ".zlogin", ".xinitrc", ".xprofile", ".Xresources", ".pam_environment",
+        ".gtkrc-2.0", ".face", ".local/share/applications/mimeapps.list"] + [".config/" + n for n in (
+            "niri", "hypr", "sway", "i3", "river", "labwc", "wayfire.ini", "uwsm", "waybar", "mako", "dunst", "swaync", "rofi", "wofi", "fuzzel", "quickshell", "noctalia", "milkyway-shell",
+            "gtk-3.0", "gtk-4.0", "xsettingsd", "qt5ct", "qt6ct", "Kvantum", "qtengine", "kdeglobals", "kwinrc", "kwinoutputconfig.json", "plasmarc", "plasmashellrc",
+            "plasma-org.kde.plasma.desktop-appletsrc", "ksmserverrc", "kscreenlockerrc", "kglobalshortcutsrc", "kcminputrc", "xfce4", "cinnamon", "cosmic", "monitors.xml",
+            "autostart", "environment.d", "systemd/user", "xdg-desktop-portal", "mimeapps.list", "user-dirs.dirs", "ghostty", "kitty", "alacritty", "foot", "wezterm", "yazi",
+            "starship.toml", "fish", "qutebrowser/config.py", "nvim", "luciole", "QtProject/QtCreator.ini", "Meltytech/Shotcut.conf")]
+KEEP_SYSTEM = ["/etc/" + n for n in (
+    "gdm", "sddm.conf", "sddm.conf.d", "lightdm", "lxdm", "ly", "greetd", "plasmalogin.conf", "pam.d", "systemd/system", "X11/xorg.conf.d", "X11/xinit", "locale.conf", "vconsole.conf",
+    "environment", "environment.d", "pacman.conf", "mkinitcpio.conf", "default/grub")]
+LARGE = 20 << 20                 # videos and the like in between settings
+MANAGER = "/etc/systemd/system/display-manager.service"
+
+RESTORE = r"""#!/bin/sh
+# @TITLE@
+#   sh restore.sh login      @LOGIN@
+#   sh restore.sh settings   @SETTINGS@
+here=$(dirname "$(readlink -f "$0")")
+case ${1:-} in
+login)
+    [ ! -x /usr/local/bin/milkyway-greeter-off ] || sudo /usr/local/bin/milkyway-greeter-off
+    sudo systemctl set-default @TARGET@
+    @MANAGER@
+    echo "@REBOOT@"
+    ;;
+settings)
+    aside=$here/replaced-$(date +%Y%m%d-%H%M%S)
+    while IFS= read -r item; do
+        if [ -e "$HOME/$item" ] || [ -L "$HOME/$item" ]; then
+            mkdir -p "$aside/$(dirname "$item")" && mv "$HOME/$item" "$aside/$item" || { echo "@FAILED@: $item"; continue; }
+        fi
+        mkdir -p "$(dirname "$HOME/$item")" && cp -a "$here/home/$item" "$HOME/$item" || echo "@FAILED@: $item"
+    done < "$here/items.txt"
+    # The shell itself isn't in the backup, so it stays where it is
+    [ ! -e "$aside/.config/quickshell/milkyway-shell" ] || mv "$aside/.config/quickshell/milkyway-shell" "$HOME/.config/quickshell/"
+    [ ! -s "$here/dconf.ini" ] || dconf load / < "$here/dconf.ini" || echo "@FAILED@: dconf"
+    echo "@ASIDE@: $aside"
+    ;;
+*) sed -n '2,4s/^# \{0,1\}//p' "$0" ;;
+esac
+"""
+
+
+def manager():
+    """The unit of the login screen the computer starts with, or ''"""
+    return os.path.basename(os.readlink(MANAGER)) if os.path.islink(MANAGER) else ""
+
+
+def backup():
+    """Copies, nothing is moved. Returns the folder."""
+    folder = os.path.join(BACKUPS, time.strftime("%Y-%m-%d_%H%M%S"))
+    left_out, items = [], []
+
+    def skip(where, names):
+        out_ = []
+        for n in names:
+            path = os.path.join(where, n)
+            # The shell itself comes back from GitHub; sockets and pipes can't be copied
+            if n in ("milkyway-shell", "node_modules") and os.path.isdir(path) and where != CONFIG:
+                out_.append(n)
+            elif not os.path.islink(path) and not os.path.isdir(path) and (not os.path.isfile(path) or os.path.getsize(path) > LARGE or not os.access(path, os.R_OK)):
+                out_.append(n)
+                left_out.append(path)
+            elif os.path.isdir(path) and not os.path.islink(path) and not os.access(path, os.R_OK | os.X_OK):
+                out_.append(n)
+                left_out.append(path)
+        return out_
+
+    def copy(path, target):
+        if not os.path.exists(path):
+            return False
+        if skip(os.path.dirname(path), [os.path.basename(path)]):
+            return False
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        if os.path.isdir(path):
+            shutil.copytree(path, target, symlinks=True, ignore=skip)
+        else:
+            shutil.copy2(path, target)
+        return True
+
+    os.makedirs(BACKUPS, mode=0o700, exist_ok=True)
+    os.mkdir(folder, 0o700)              # settings may hold passwords
+    for rel in KEEP:
+        if copy(os.path.join(HOME, rel), os.path.join(folder, "home", rel)):
+            items.append(rel)
+    for path in KEEP_SYSTEM:
+        copy(path, os.path.join(folder, "system", path.lstrip("/")))
+    write(os.path.join(folder, "items.txt"), "".join(i + "\n" for i in items))
+    if settings := out("dconf", "dump", "/"):
+        write(os.path.join(folder, "dconf.ini"), settings + "\n")
+    write(os.path.join(folder, "packages.txt"), out("pacman", "-Qqe") + "\n")
+    unit, target = manager(), out("systemctl", "get-default") or "graphical.target"
+    text = RESTORE
+    for key, value in {
+        "TITLE": tr("Backup made by milkyway-shell. It needs neither the shell nor a desktop: log in as text (Ctrl+Alt+F3), go to this folder, then:"),
+        "LOGIN": tr("the login screen of that time starts again"),
+        "SETTINGS": tr("the settings of that time come back; what is there now is put aside, not deleted"),
+        "REBOOT": tr("Done. Restart the computer: reboot"), "FAILED": tr("This could not be put back"), "ASIDE": tr("What was there is now in"),
+        "TARGET": shlex.quote(target), "MANAGER": "sudo systemctl enable --force " + shlex.quote(unit) if unit else f'[ ! -L {MANAGER} ] || sudo systemctl disable "$(basename "$(readlink {MANAGER})")"',
+    }.items():
+        text = text.replace(f"@{key}@", value)
+    write(os.path.join(folder, "restore.sh"), text)
+    os.chmod(os.path.join(folder, "restore.sh"), 0o755)
+    write(os.path.join(folder, "README.txt"), "\n".join([
+        tr("Backup made by milkyway-shell. It needs neither the shell nor a desktop: log in as text (Ctrl+Alt+F3), go to this folder, then:"), "",
+        "  sh restore.sh login      " + tr("the login screen of that time starts again"),
+        "  sh restore.sh settings   " + tr("the settings of that time come back; what is there now is put aside, not deleted"), "",
+        tr("Login screen of that time: %s", unit or tr("none, logging in as text")), tr("Desktops of that time: %s", ", ".join(desktops()) or "-"), "",
+        tr("home/: your settings. system/: settings of the system, to look things up; the shell doesn't change those. packages.txt: what was installed."),
+        tr("It may hold passwords from your settings, so don't pass it on."),
+        *([tr("Left out, because too large or not readable:")] + ["  " + p for p in left_out] if left_out else [])]) + "\n")
+    return folder
+
+
+def backup_now():
+    say("Backup: %s", short(backup()))
+    say("  How to get things back is in the README.txt in there.")
+
+
+# --- The login screen ---
+
+GREETER, GREETER_OFF = "/usr/local/share/milkyway-greeter", "/usr/local/bin/milkyway-greeter-off"
+
+
+def greeter_setup(what, root=True):
+    script = os.path.join(ROOT, "scripts/greeter-setup.sh")
+    return subprocess.run((["sudo"] if root else []) + [script, what, "hu" if HU else "en"], check=False).returncode == 0
+
+
+def offer_greeter():
+    """The last question of the installation; whatever the answer, it can be changed later"""
+    say("\nThe shell has a login screen of its own, in the look of its lock screen and with your wallpaper. Now yours is: %s", manager() or tr("none, logging in as text"))
+    if not manager():
+        say("  Should ours fail three times, the text console is there. To go back to that: sudo milkyway-greeter-off")
+    else:
+        say("  That one stays installed. It comes back by itself should ours fail three times, and with: sudo milkyway-greeter-off")
+    say("  To try ours first in a window: milkyway greeter. To change your mind later: Mod+I, System, Login screen.")
+    if not greeter_setup("ready", False):
+        say("  So it can't be used here for now; everything else works without it.")
+        return
+    if "--greeter" in sys.argv or ask("Use the login screen of the shell? (no: the one you have stays)"):
+        if not greeter_setup("on"):
+            say("  That didn't work, so the login screen you have stays.")
+
+
+def drop_greeter(dry):
+    """Ours goes in any case, and first: the earlier login screen has to be back before anything else is taken away"""
+    if not os.path.exists(GREETER_OFF):
+        return
+    say("\nThe login screen of the shell is deleted too, and the earlier one comes back: %s", kdl.read("/etc/greetd/milkyway/before").strip() or tr("none, logging in as text"))
+    if not dry and subprocess.run(["sudo", GREETER_OFF, "hu" if HU else "en"], check=False).returncode:
+        stop("The earlier login screen could not be put back, so nothing was removed.")
+
+
+def drop_greetd(dry):
+    here = sorted(installed(["greetd", "greetd-agreety"]))
+    if "greetd" not in here:
+        return
+    if manager() == "greetd.service" and not os.path.exists(GREETER_OFF):
+        say("\ngreetd stays: your own login screen runs on it.")
+        return
+    say("\ngreetd, which the login screen of the shell runs on, isn't needed by the shell any more. It does nothing by itself.")
+    if "greetd" not in brought():
+        say("  It was here before the shell.")
+    if dry:
+        say("  There would be a question whether it should go as well.")
+    elif "--greetd" in sys.argv or ask("Remove greetd too?"):
+        if not pacman("-Rs", *here):
+            say("greetd stays: pacman didn't remove it.")
 
 
 # --- The journal: what was there before ---
@@ -694,6 +875,31 @@ def install():
         stop("Already installed. To update: milkyway update, to remove: milkyway remove")
     if os.path.exists(os.path.join(NIRI, "modules/binds/shell.kdl")) or os.path.isdir(OURS):
         stop("~/.config/niri has the files of milkyway-shell already, so it was set up by hand. Nothing was changed.")
+    if dry:
+        say("A backup of your settings and of how you log in would be made first, in %s", short(BACKUPS))
+        set_up(True)
+        return
+    try:
+        folder = backup()
+    except (OSError, shutil.Error) as e:
+        stop("The backup could not be made (%s), so nothing was changed.", str(e)[:300])
+    say("Backup of your settings and of how you log in: %s", short(folder))
+    say("  How to get things back is in the README.txt in there; it works from the text console too.")
+    had = brought()
+    try:
+        set_up(False)
+    except (SystemExit, KeyboardInterrupt, EOFError):
+        if brought() == had and not os.path.exists(JOURNAL) and not BEGUN:       # nothing was changed, so there is nothing to go back from
+            shutil.rmtree(folder, ignore_errors=True)
+            if not os.listdir(BACKUPS):
+                os.rmdir(BACKUPS)
+        raise
+
+
+BEGUN = []
+
+
+def set_up(dry):
     provide(dry)
 
     existing = os.path.exists(os.path.join(NIRI, "config.kdl"))
@@ -772,6 +978,7 @@ def install():
             os.unlink(os.path.join(part, "modules/qt.kdl"))
 
         begun = True
+        BEGUN.append(True)
         write_journal(j)
         remember(j)
         tree(beside, BASE)
@@ -816,7 +1023,7 @@ def install():
     finally:
         shutil.rmtree(folder, ignore_errors=True)
 
-    say("\nDone. Log out and choose Niri when logging in.")
+    say("\nThe shell is installed.")
     say("  All shortcuts: Mod+F1, settings: Mod+I. Put your wallpapers in ~/Pictures/Wallpapers.")
     if not beside:
         say("  Shortcuts, startup programs and window rules of your own: ~/.config/niri/user.kdl. Updates never touch it.")
@@ -826,6 +1033,8 @@ def install():
     advice(others)
     if bins not in os.environ.get("PATH", "").split(":"):
         say("  For the milkyway command %s has to be on your PATH.", short(bins))
+    offer_greeter()
+    say("\nDone. Now restart the computer yourself when it suits you, then choose Niri when logging in. The installer doesn't restart it.")
 
 
 def spare():
@@ -921,9 +1130,6 @@ def update():
     if greeter_is_old():
         say("\nThe login screen has a new version too. It gets it with: milkyway greeter on")
     say("\nDone. The new version starts after \"milkyway restart\" or at the next login.")
-
-
-GREETER, GREETER_OFF = "/usr/local/share/milkyway-greeter", "/usr/local/bin/milkyway-greeter-off"
 
 
 def greeter_is_old():
@@ -1167,7 +1373,7 @@ def drop_niri(dry):
 
 
 def drop_packages(dry):
-    rest = sorted(installed([p for p in brought() if p != "niri"]))
+    rest = sorted(installed([p for p in brought() if p not in ("niri", "greetd", "greetd-agreety")]))
     if not rest:
         return
     say("\nThese packages were installed for the shell. Other programs may have come to use them since; what a package needs is never removed:")
@@ -1178,6 +1384,8 @@ def drop_packages(dry):
 
 def finish(dry, made=()):
     """Niri and the packages, then the folders that weren't there before and are empty by now"""
+    drop_greeter(dry)
+    drop_greetd(dry)
     drop_niri(dry)
     drop_packages(dry)
     if dry:
@@ -1213,14 +1421,17 @@ def remove():
     say("The themes, icons and caches the shell has made go too, its clipboard history among them.")
     settings = os.path.join(CONFIG, "milkyway-shell")
     if dry:
+        drop_greeter(True)
+        drop_greetd(True)
         drop_niri(True)
         drop_packages(True)
         say("\nThis was a dry run; nothing was changed.")
         return
     if os.path.exists(GREETER_OFF):
-        say("\nThe login screen of the shell isn't part of this. To get the earlier one back: sudo milkyway-greeter-off")
+        say("The login screen of the shell is deleted as well, and the one you had before comes back. This asks for your password.")
     if not ask("Go ahead?", True):
         stop("All right, nothing was changed.")
+    drop_greeter(False)
     everything = "--all" in sys.argv or ask("Delete the settings and the folder of the shell as well?")
     quit_shell(root)
     failed, saved, aside = undo(j)
@@ -1246,22 +1457,24 @@ def remove():
         say("  Still there, delete them if you like: %s", ", ".join(short(p) for p in (root, settings) if os.path.isdir(p)))
     say("  Default programs and startup programs you picked in Settings stay as well; they are settings of the desktop.")
     finish(False, {*j["folders"], *j.get("empty", [])})
-    say("\nDone. Log out and in again, so that everything starts the way it did before.")
+    if os.path.isdir(BACKUPS):
+        say("  The backup from the installation stays too: %s", short(BACKUPS))
+    say("\nDone. Restart the computer yourself when it suits you, so that everything starts the way it did before.")
 
 
 if __name__ == "__main__":
     if os.geteuid() == 0:
         stop("Don't run this as root; it asks for your password when it needs it.")
     command = sys.argv[1] if len(sys.argv) > 1 else ""
-    known = {"install": {"--dry-run", "--yes", "--beside", "--replace", "--no-themes", "--anyway"}, "update": {"--no-pull"},
-             "remove": {"--dry-run", "--yes", "--all", "--niri", "--packages"}, "check": set()}
+    known = {"install": {"--dry-run", "--yes", "--beside", "--replace", "--no-themes", "--anyway", "--greeter"}, "update": {"--no-pull"},
+             "remove": {"--dry-run", "--yes", "--all", "--niri", "--greetd", "--packages"}, "check": set(), "backup": set()}
     if command not in known or set(sys.argv[2:]) - known[command]:
         sys.exit(__doc__)
     if command in ("install", "check") and (reason := unfit()):
         print(reason)
         sys.exit(1)
     try:
-        code = {"install": install, "update": update, "remove": remove, "check": check}[command]()
+        code = {"install": install, "update": update, "remove": remove, "check": check, "backup": backup_now}[command]()
     except (KeyboardInterrupt, EOFError):
         stop("\nInterrupted.")
     sys.exit(1 if command == "check" and not code else 0)

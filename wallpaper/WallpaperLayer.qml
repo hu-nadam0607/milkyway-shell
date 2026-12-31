@@ -141,13 +141,15 @@ Scope {
         }
     }
 
+    // awww crashes when Niri goes away under it (its own bug, main.rs unwraps a broken pipe). "milkyway logout" stops it first; for every
+    // other way out the limit of 1 keeps the crash from leaving megabytes behind.
     // awww follows underneath without animation, so there's no empty background when the shell restarts
     FileView { id: wallFile; path: Quickshell.env("XDG_RUNTIME_DIR") + "/milkyway-wall"; printErrors: false }
     function settle() {
         wallFile.setText(wl.job.full);
         settleProc.running = false;
         settleProc.command = ["sh", "-c",
-            "pgrep -x awww-daemon >/dev/null || { setsid -f awww-daemon >/dev/null 2>&1; sleep 0.35; echo restack; }; awww img \"$1\" --transition-type none >/dev/null 2>&1", "_", wl.job.full];
+            "pgrep -x awww-daemon >/dev/null || { setsid -f prlimit --core=1:1 awww-daemon >/dev/null 2>&1; sleep 0.35; echo restack; }; awww img \"$1\" --transition-type none >/dev/null 2>&1", "_", wl.job.full];
         settleProc.running = true;
         wl.film = wl.job.video === true;
         if (wl.film && wl.filmWanted) wl.play();

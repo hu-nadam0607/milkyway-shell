@@ -64,9 +64,7 @@ PanelWindow {
             label: Tr.t("Log out"),
             icon: "󰍃",
             hoverColor: "#7FC8FF",
-            // Quitting always reports an error, as Niri is gone before it could answer. So ask first whether it is there: ending the
-            // session on top of it would kill niri-session before it has cleaned up, and the next desktop would refuse to start.
-            cmd: "if niri msg version >/dev/null 2>&1; then niri msg action quit --skip-confirmation; else loginctl terminate-session \"$XDG_SESSION_ID\"; fi"
+            cmd: "'" + Quickshell.shellPath("bin/milkyway") + "' logout"
         },
         {
             label: Tr.t("Restart"),

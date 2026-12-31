@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """For the login screen, which runs as a user of its own and can't look into anybody's home folder.
   sync       puts the wallpaper in use, the colours, the portrait and the look of the shell where it can read them
+  state      how things stand, for Settings, as JSON
   niri       the settings of the Niri it runs in: the screens and the keyboard of the user, and nothing else
   sessions   the desktops to choose from, as JSON: [{id, name, command, env}]
 The folder is $MILKYWAY_GREETER, or /var/lib/milkyway-greeter. Without it there is no login screen of ours, and nothing to do.
@@ -12,6 +13,7 @@ import pwd
 import re
 import shlex
 import shutil
+import subprocess
 import sys
 
 import kdl
@@ -79,7 +81,10 @@ def sync():
         os.chmod(f, 0o755)
     me = pwd.getpwuid(os.getuid())
     style, prefs = load(paths.STYLE), load(paths.PREFS)
-    wall = kdl.read(os.path.join(os.environ.get("XDG_RUNTIME_DIR", ""), "milkyway-wall")).strip()       # already in the size of the screen
+    try:
+        wall = kdl.read(os.path.join(os.environ.get("XDG_RUNTIME_DIR", ""), "milkyway-wall")).strip()       # already in the size of the screen
+    except OSError:
+        wall = ""
     for path in (wall, style.get("wallpaper"), kdl.read(paths.LAST_WALLPAPER).strip()):
         if path and os.path.isfile(path):
             copy(path, "wall")
@@ -93,6 +98,26 @@ def sync():
     put("config/milkyway-shell/style.json", json.dumps(style).encode())
     put("config/milkyway-shell/prefs.json", json.dumps({k: prefs[k] for k in LOOK if k in prefs}).encode())
     put("greeter.json", json.dumps({"user": me.pw_name, "layouts": layouts()}).encode())
+
+
+def state():
+    """next: what the computer starts with; back: what comes back when ours is switched off; why: what stands in the way"""
+    def name(unit):
+        unit = unit.removesuffix(".service")
+        return {"gdm": "GDM", "sddm": "SDDM", "lightdm": "LightDM", "lxdm": "LXDM", "plasmalogin": "Plasma Login"}.get(unit, unit)
+
+    def manager():
+        try:
+            return os.path.basename(os.readlink("/etc/systemd/system/display-manager.service"))
+        except OSError:
+            return ""
+    on = manager() == "greetd.service" and os.path.exists("/etc/systemd/system/greetd.service.d/milkyway.conf")
+    script = os.path.join(paths.ROOT, "scripts/greeter-setup.sh")
+    ready = subprocess.run([script, "ready", *sys.argv[2:3]], capture_output=True, text=True, check=False)
+    sys.path.insert(0, os.path.join(paths.ROOT, "scripts"))
+    import setup
+    print(json.dumps({"on": on, "greetd": os.path.exists("/usr/bin/greetd"), "next": name(manager()), "old": on and setup.greeter_is_old(),
+                      "back": name(kdl.read("/etc/greetd/milkyway/before").strip()) if on else "", "why": ready.stderr.strip() if ready.returncode else ""}))
 
 
 def niri():
@@ -142,4 +167,4 @@ def sessions():
 
 
 if __name__ == "__main__":
-    {"sync": sync, "niri": niri, "sessions": sessions}[sys.argv[1]]()
+    {"sync": sync, "state": state, "niri": niri, "sessions": sessions}[sys.argv[1]]()

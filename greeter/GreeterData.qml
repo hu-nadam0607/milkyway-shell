@@ -88,11 +88,11 @@ Item {
         onLoaded: {
             try {
                 const s = JSON.parse(text());
-                Theme.glassOpacity = s.opacity;
-                Theme.glassBlur = typeof s.blur === "number" ? s.blur / 100 : (s.blur ? 0.36 : 0);
+                if (s.opacity > 0) Theme.glassOpacity = s.opacity;
+                Theme.glassBlur = typeof s.blur === "number" ? s.blur / 100 : (s.blur === false ? 0 : 0.36);
                 Theme.glassWallpaper = s.wallpaper || "";
-                gd.accentRaw = s.accent;
-                gd.accent2Raw = s.accent2;
+                if (s.accent) gd.accentRaw = s.accent;
+                if (s.accent2) gd.accent2Raw = s.accent2;
             } catch (e) {}
         }
     }

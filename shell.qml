@@ -112,6 +112,7 @@ ShellRoot {
     // quickshell ipc -p shell.qml call milkyway <function>
     IpcHandler {
         target: "milkyway"
+        function greeterChanged(): void { greeterSync.look(); }
         function toggleLauncher(): void { root.toggleLauncher(); }
         function togglePower(): void { root.togglePower(); }
         function toggleNotifs(): void { root.toggleNotifPanel(); }
@@ -257,7 +258,7 @@ ShellRoot {
         }
     }
     ClipWatch {}
-    GreeterSync {}
+    GreeterSync { id: greeterSync }
     LazyLoader {
         id: clipCard
         ClipCard { bar: topBar; open: root.card === "clip"; onDone: root.card = ""; onGone: Qt.callLater(() => { if (root.card !== "clip") clipCard.active = false; }) }

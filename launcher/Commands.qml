@@ -24,7 +24,7 @@ Singleton {
         { name: "Shortcuts", desc: Tr.t("Every shortcut (Mod+F1)"), glyph: "󰌌", keys: "shortcuts keys gyorsbillentyuk gyorsbillentyűk billentyuk billentyűk help sugo súgó", cmd: ipc("toggleShortcuts") },
         { name: "Welcome", desc: Tr.t("Welcome screen with the main shortcuts"), glyph: "󰋗", keys: "welcome udvozlo üdvözlő kezdes kezdés", cmd: ipc("openWelcome") },
         { name: "Lock", desc: Tr.t("Lock the screen (Mod+L)"), glyph: "󰌾", keys: "lock zarolas zárolás", cmd: "setsid -f '" + Quickshell.shellDir + "/lock.sh'" },
-        { name: "Logout", desc: Tr.t("Log out"), glyph: "󰍃", keys: "logout kijelentkezes kijelentkezés", cmd: "niri msg action quit --skip-confirmation || loginctl terminate-session \"$XDG_SESSION_ID\"" },
+        { name: "Logout", desc: Tr.t("Log out"), glyph: "󰍃", keys: "logout kijelentkezes kijelentkezés", cmd: "'" + Quickshell.shellDir + "/bin/milkyway' logout" },
         { name: "Restart", desc: Tr.t("Restart the computer"), glyph: "󰜉", keys: "restart reboot ujrainditas újraindítás", cmd: "systemctl reboot" },
         { name: "Poweroff", desc: Tr.t("Shut down the computer"), glyph: "󰐥", keys: "poweroff shutdown leallitas leállítás kikapcsolas kikapcsolás", cmd: "systemctl poweroff" }
     ]

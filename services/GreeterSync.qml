@@ -9,7 +9,8 @@ Scope {
     id: gs
     readonly property string folder: "/var/lib/milkyway-greeter/"
     property bool on: false
-    FileView { path: gs.folder + "on"; printErrors: false; onLoaded: { gs.on = true; soon.restart(); } }
+    function look() { flag.reload(); }          // it was switched on or off meanwhile
+    FileView { id: flag; path: gs.folder + "on"; printErrors: false; onLoaded: { gs.on = true; soon.restart(); } onLoadFailed: gs.on = false }
     FileView { path: gs.on ? Paths.style : ""; printErrors: false; watchChanges: true; onFileChanged: { reload(); soon.restart(); } }
     FileView { path: gs.on ? Paths.prefs : ""; printErrors: false; watchChanges: true; onFileChanged: { reload(); soon.restart(); } }
     FileView { path: gs.on ? Quickshell.env("XDG_RUNTIME_DIR") + "/milkyway-wall" : ""; printErrors: false; watchChanges: true; onFileChanged: { reload(); soon.restart(); } }
