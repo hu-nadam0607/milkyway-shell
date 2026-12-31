@@ -21,11 +21,38 @@ Scope {
     function say(text) { sys.message = text || ""; clear.restart(); }
     Timer { id: clear; interval: 2800; onTriggered: sys.message = "" }
 
-    function store(what, data) { if (what === "wifi") sys.wifi = data; else if (what === "bt") sys.bt = data; else sys.audio = data; }
+    function store(what, data) { if (what === "wifi") sys.wifi = data; else if (what === "bt") sys.bt = data; else if (!sys.turning) sys.audio = data; }
     function refresh(what) {
         const p = what === "wifi" ? wifiProc : (what === "bt" ? btProc : (what === "audio" ? audioProc : null));
         if (p && !p.running) p.running = true;
     }
+
+    // --- Volume: a slider sends more than can be carried out. One goes after the other, and only the latest. ---
+    // What is on screen follows at once; what is read meanwhile is older than that and doesn't count.
+    property var volNext: null
+    readonly property bool turning: volNext !== null || volProc.running || volRest.running
+    function volume(kind, id, pct) {
+        const list = kind + "s", key = kind === "stream" ? "id" : "name";
+        sys.audio = Object.assign({}, sys.audio, { [list]: sys.audio[list].map(d => d[key] === id ? Object.assign({}, d, { volume: pct }) : d) });
+        sys.volNext = ["audio-set-" + kind + "-vol", id, String(pct)];
+        sys.turn();
+    }
+    function turn() {
+        if (volProc.running || sys.volNext === null) return;
+        volProc.command = ["python3", sys.script].concat(sys.volNext);
+        volProc.running = true;
+        sys.volNext = null;
+    }
+    Process {
+        id: volProc
+        stdout: StdioCollector { onStreamFinished: { try { const r = JSON.parse(this.text); if (!r.ok && r.error) sys.say(r.error); } catch (e) {} } }
+        onExited: { volRest.restart(); Qt.callLater(sys.turn); }
+    }
+    Timer { id: volRest; interval: 400; onTriggered: if (sys.volNext === null && !volProc.running) Qt.callLater(sys.refresh, "audio") }
+
+    // For a Repeater: which devices there are, as text. It only changes when one comes or goes, so a new volume
+    // doesn't build the rows anew, with the slider in the user's hand among them.
+    function keys(list, key) { return JSON.stringify((list || []).map(d => d[key])); }
     function scan() {
         if (scanProc.running) return;
         sys.scanning = true;
