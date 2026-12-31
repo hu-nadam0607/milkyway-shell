@@ -241,14 +241,13 @@ def rewrite(path, change, check=()):
     new = change(old)
     if new == old:
         return False
-    backup = path + ".sync.bak"
-    shutil.copy2(path, backup)
     with open(path, "w", encoding="utf-8") as f:
         f.write(new)
     if check and shutil.which(check[0]):
         res = subprocess.run(check, capture_output=True, text=True, check=False)
         if res.returncode:
-            shutil.copy2(backup, path)
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(old)
             print(f"{' '.join(check)} refused {path}, put back: {res.stderr.strip()}", file=sys.stderr)
             return False
     return True
