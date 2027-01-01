@@ -164,6 +164,8 @@ ShellRoot {
         function screenshotDraw(): void { root.screenTool("draw", 300); }
         function readText(): void { root.screenTool("text", 300); }
         function pickColor(): void { root.screenTool("pick", 300); }
+        function startTimer(minutes: int): void { Countdown.start(minutes); }
+        function stopTimer(): void { Countdown.stop(); }
         function recordFull(): void { root.record(false); }
         function recordRegion(): void { root.record(true); }
 
@@ -331,7 +333,13 @@ ShellRoot {
             onGone: Qt.callLater(() => { if (!screenSetup.asking) keepCard.active = false; })
         }
     }
-    UsbWatch { id: usbWatch; onEvent: (summary, body, icon) => root.notice("USB", summary, body, icon) }
+    UsbWatch { id: usbWatch; onEvent: (summary, body, icon) => { root.notice("USB", summary, body, icon); privacy.look(); } }
+    PrivacyWatch { id: privacy; casts: niri.casts; recording: recorder.active }
+    // It was asked for, so it shows under Do not disturb as well, only without the sound
+    Connections {
+        target: Countdown
+        function onFinished(secs, late) { notifs.post(Tr.t("Timer"), Tr.t("Time is up"), Countdown.span(secs) + (late ? "  •  " + Tr.t("ended while the computer was away") : ""), "󰔛", true, "", secs); }
+    }
     Screenshots {
         id: shots
         function tell(what, file) { notifs.post(Tr.t("Screenshot"), what, file.replace(Quickshell.env("HOME") + "/", "~/"), "󰄀", false, file); }
@@ -396,6 +404,7 @@ ShellRoot {
         hint: root.hint
         gameMode: gameMode.active
         recorder: recorder
+        privacy: privacy.uses
         greeterSync: greeterSync
         usb: usbWatch
         updates: updates

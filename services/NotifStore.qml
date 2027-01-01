@@ -50,11 +50,13 @@ Scope {
     // With the file of a picture it can be drawn on from there.
     property int _posted: 0
     signal drawRequested(string file)
-    function post(app, summary, body, icon, urgent, picture) {
+    // The end of the timer offers to go on. Only the last one matters, and it isn't kept after logging out.
+    function post(app, summary, body, icon, urgent, picture, timer) {
         const now = Date.now();
         const item = { key: now + "-shell" + (++st._posted), id: -1, gen: -1, keep: true, app: app, summary: summary, body: body, icon: icon, time: now };
         if (picture) item.picture = picture;
-        st.save(st.trim([item].concat(st.history)));
+        if (timer) { item.timer = timer; item.keep = false; }
+        st.save(st.trim([item].concat(timer ? st.history.filter(x => !x.timer) : st.history)));
         st.activeKey = item.key;
         st.arrived(item, Boolean(urgent), false);
     }
@@ -107,11 +109,13 @@ Scope {
     function buttons(key) {
         const own = st.history.find(x => x.key === key);
         if (own && own.picture) return [{ text: Tr.t("Draw"), picture: own.picture }];
+        if (own && own.timer) return [{ text: Tr.t("Again"), mins: own.timer / 60 }, { text: "+" + Tr.f("%1 min", 5), mins: 5 }];
         const n = st.live(key);
         return n ? n.actions.filter(a => a.identifier !== "default" && a.text.trim() !== "").slice(0, 6) : [];
     }
     function press(action) {
         if (action && action.picture) st.drawRequested(action.picture);
+        else if (action && action.mins) { Countdown.start(action.mins); st.save(st.history.filter(x => !x.timer)); }
         else if (action) action.invoke();
         st.withdrawn();
     }

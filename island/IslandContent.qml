@@ -98,6 +98,27 @@ Item {
             }
         }
 
+        Row {
+            id: spies
+            visible: ic.bar.privacy.length > 0
+            anchors.horizontalCenter: parent.horizontalCenter
+            spacing: 22
+            Repeater {
+                model: ic.bar.privacy
+                Row {
+                    id: use
+                    required property var modelData
+                    spacing: 8
+                    Text { text: Privacy.icons[use.modelData.kind]; color: Privacy.colours[use.modelData.kind]; font.family: Theme.fontMono; font.pixelSize: Theme.fsIcon; anchors.verticalCenter: parent.verticalCenter }
+                    Text {
+                        width: Math.min(implicitWidth, 600 / ic.bar.privacy.length - 36)
+                        text: Privacy.line(use.modelData); textFormat: Text.PlainText; elide: Text.ElideRight
+                        color: Theme.textPrimary; font.family: Theme.fontText; font.pixelSize: Theme.fsText; anchors.verticalCenter: parent.verticalCenter
+                    }
+                }
+            }
+        }
+
         DashboardPanel {
             id: dashPanel
             visible: ic.currentTab === 0

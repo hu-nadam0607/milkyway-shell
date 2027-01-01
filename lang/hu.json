@@ -811,5 +811,19 @@
  "The drawing could not be made.": "A rajz nem készült el.",
  "Pick a colour off the screen": "Szín felvétele a képernyőről",
  "Read the text of an area of the screen": "Szöveg kiolvasása a képernyő egy területéről",
- "Draw on a screenshot of an area": "Rajzolás egy terület képére"
+ "Draw on a screenshot of an area": "Rajzolás egy terület képére",
+ "Microphone": "Mikrofon",
+ "Camera": "Kamera",
+ "Screen": "Képernyő",
+ "Timer": "Időzítő",
+ "Start": "Indítás",
+ "Pause": "Szünet",
+ "Go on": "Folytatás",
+ "Again": "Újra",
+ "Time is up": "Letelt az idő",
+ "ended while the computer was away": "akkor telt le, amikor a gép nem volt ébren",
+ "Start the timer": "Időzítő indítása",
+ "Counts down on the island, e.g. > timer 15": "Visszaszámlálás a szigeten, pl. > időzítő 15",
+ "Who is listening or watching": "Ki figyel, ki néz",
+ "Dots while a program uses the microphone, the camera or the screen": "Pont jelzi, ha egy program a mikrofont, a kamerát vagy a képernyőt használja"
 }

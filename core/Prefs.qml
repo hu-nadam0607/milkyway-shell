@@ -16,7 +16,7 @@ Singleton {
         glass: { shadow: 100 },
         motion: { tempo: 100, bounce: 100, spinPace: 1, wsPulse: true, wpLive: true, wpMs: 1500 },
         bar: { barWs: true, barMedia: true, barBt: true, barWifi: true, barVolume: true, barBright: true, barBattery: true, trayCollapse: true, capLeft: true, capMedia: true, capTray: true, capSystem: true, capFill: true, capSunk: true },
-        island: { barTitle: true, viz: true, islandHover: true, islandTab: -1, osd: true, osdMs: 1600, hintKeys: true, hintAudio: true, hintModes: true },
+        island: { barTitle: true, viz: true, islandHover: true, islandTab: -1, osd: true, osdMs: 1600, hintKeys: true, hintAudio: true, hintModes: true, privacy: true },
         notif: { dnd: false, dndAuto: false, dndFrom: 1320, dndTo: 420, notifSecs: 5, notifSound: true, notifLoud: 60, lockContent: true },
         edges: { edgeLauncher: true, edgePower: true, edgeNotifs: true, edgeQuick: true, edgeWallpaper: true, notifTab: true, quickTab: true, wpTab: true, hoverWait: 0,
                  quickBt: true, quickWifi: true, quickGame: true, quickLive: true, quickShot: true, quickRec: true, quickPower: true },
@@ -114,6 +114,11 @@ Singleton {
             property bool hintKeys: true        // Caps Lock and Num Lock in the island
             property bool hintAudio: true       // a change of speaker or microphone
             property bool hintModes: true       // Night Shift and Do not disturb
+            property bool privacy: true         // dots for who uses the microphone, the camera or the screen
+            property int timerOwn: 15           // minutes offered beside the fixed ones
+            property int timerLen: 0            // the timer: seconds in all,
+            property real timerEnd: 0           // when it ends, in seconds since 1970; 0: not running,
+            property int timerLeft: 0           // and what is left of it while it is paused
             property bool lockContent: true
             property bool night: false
             property int nightK: 4500           // in kelvin

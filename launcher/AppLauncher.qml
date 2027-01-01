@@ -46,6 +46,8 @@ Column {
             const needle = raw.substring(1).trim().toLowerCase();
             const find = (list, w) => list.filter(c => w === "" || c.keys.split(" ").some(k => k.startsWith(w))).map(c => Object.assign({ isCommand: true }, c));
             const m = needle.match(/^(?:scheme|theme|tema|téma)(?:\s+(.*))?$/);
+            const t = needle.match(/^(?:timer|countdown|idozito|időzítő)(?:\s+(.*))?$/);
+            if (t) return Commands.timers((t[1] || "").trim()).map(c => Object.assign({ isCommand: true }, c));
             return m ? find(Commands.schemes, m[1] || "") : find(root.commands, needle);
         }
 
@@ -97,6 +99,8 @@ Column {
         if (!item) return;
         if (item.fill) { searchInput.text = item.fill; return; }      // goes on with a second step
         if (item.scheme) { Prefs.o.scheme = item.scheme; root.requestClose(); return; }
+        if (item.timer) { Countdown.start(item.timer); root.requestClose(); return; }
+        if (item.timerDo) { Countdown[item.timerDo](); root.requestClose(); return; }
         if (item.isWindow) { root.requestClose(); root.niri.focusWindow(item.id); return; }
         if (item.isSum) { Quickshell.execDetached(["wl-copy", "--", item.copy]); root.requestClose(); return; }
         if (item.isCommand) {

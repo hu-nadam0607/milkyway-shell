@@ -12,6 +12,7 @@ Scope {
     property var layouts: []             // keyboard layouts
     signal layoutSwitched(string name)
     property bool overview: false
+    property var casts: ({})             // who gets the picture of the screen: stream id -> cast
     signal configFailed()                // Niri could not read its configuration and keeps the old one
 
     property var _windows: ({})
@@ -40,6 +41,9 @@ Scope {
 
     readonly property var handlers: ({
         ConfigLoaded: e => { if (e.failed) ns.configFailed(); },
+        CastsChanged: e => { const m = {}; for (const c of e.casts) m[c.stream_id] = c; ns.casts = m; },
+        CastStartedOrChanged: e => ns.casts = Object.assign({}, ns.casts, { [e.cast.stream_id]: e.cast }),
+        CastStopped: e => { const m = Object.assign({}, ns.casts); delete m[e.stream_id]; ns.casts = m; },
         OverviewOpenedOrClosed: e => ns.overview = e.is_open,
         KeyboardLayoutsChanged: e => ns.layouts = e.keyboard_layouts.names,
         KeyboardLayoutSwitched: e => ns.layoutSwitched(ns.layouts[e.idx] || ""),

@@ -21,6 +21,8 @@ Column {
         }
     }
 
+    SetSwitch { bar: pg.bar; key: "privacy"; icon: "󰒃"; title: Tr.t("Who is listening or watching"); sub: Tr.t("Dots while a program uses the microphone, the camera or the screen") }
+
     SetHead { bar: pg.bar; text: Tr.t("When open") }
     SetSwitch { bar: pg.bar; key: "islandHover"; icon: "󰇀"; title: Tr.t("Open on hover"); sub: Tr.t("When off, it opens on click") }
     Item {

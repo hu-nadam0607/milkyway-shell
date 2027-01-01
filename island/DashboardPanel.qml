@@ -206,6 +206,8 @@ Column {
         }
     }
 
+    TimerCard { bar: dp.bar; width: parent.width }
+
     Card {
         width: parent.width; height: 40
         Row {

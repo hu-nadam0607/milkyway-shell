@@ -63,6 +63,26 @@ Item {
                     text: ip.bar.currentTime
                     color: Theme.c("#E6F4FF"); font.family: Theme.fontText; font.features: Theme.tnum; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold
                 }
+                Row {
+                    visible: Countdown.active
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 6
+                    OrbitDot { anchors.verticalCenter: parent.verticalCenter; bar: ip.bar; part: Countdown.part; still: Countdown.paused }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: Countdown.text; color: ip.bar.accentColor; opacity: Countdown.paused ? 0.6 : 1
+                        font.family: Theme.fontText; font.features: Theme.tnum; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold
+                    }
+                }
+                Row {
+                    visible: ip.bar.privacy.length > 0
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 4
+                    Repeater {
+                        model: ip.bar.privacy
+                        Rectangle { required property var modelData; width: 8; height: 8; radius: 4; color: Privacy.colours[modelData.kind] }
+                    }
+                }
             }
 
             Loader {
@@ -81,9 +101,11 @@ Item {
             Item {
                 id: title
                 property string text: ""
-                readonly property string wanted: Prefs.o.barTitle && !recording.active ? ip.bar.activeWindowTitle : ""
-                readonly property real fullW: wanted !== "" ? Math.min(300, Math.ceil(titleRow.implicitWidth) + 8) : 0
-                onWantedChanged: if (wanted !== "") text = wanted.length > 30 ? wanted.substring(0, 30) + "…" : wanted
+                // Where hovering doesn't open the island, which says it all, the capsule itself tells who it is
+                readonly property string spied: ma.containsMouse && !Prefs.o.islandHover ? ip.bar.privacy.map(Privacy.line).join("  •  ") : ""
+                readonly property string wanted: spied !== "" ? spied : Prefs.o.barTitle && !recording.active ? ip.bar.activeWindowTitle : ""
+                readonly property real fullW: wanted !== "" ? Math.min(spied ? 460 : 300, Math.ceil(titleRow.implicitWidth) + 8) : 0
+                onWantedChanged: if (wanted !== "") text = wanted.length > (spied ? 60 : 30) ? wanted.substring(0, spied ? 60 : 30) + "…" : wanted
                 Component.onCompleted: wantedChanged()
                 width: ip.island.wanted ? 0 : fullW
                 height: 20

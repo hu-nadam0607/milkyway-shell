@@ -175,6 +175,11 @@ Settings (Mod+I). Only game mode comes after this file.
   a new picture: **the one without the cover stays** in `~/Pictures/Screenshots` and in the clipboard history, so look at which one you send. Reading happens on your
   computer, in the language of the shell, of the system and in English. In the launcher they are `>draw`, `>text` and `>colour`; for a shortcut, bind
   `milkyway screenshotDraw`, `readText` or `pickColor` in `user.kdl`.
+- A timer on the island: a planet goes round once in the time that is set. Start it on the Dashboard or in the launcher (`>timer 15`, `>timer 1:30` for an
+  hour and a half); it can be paused and extended, and goes on through sleep and a restart of the shell. At the end there is a notification with the sound of the
+  shell, under Do not disturb without it.
+- Coloured dots beside the clock show that a program uses the microphone (orange), the camera (green) or the picture of the screen (blue); the open island says which
+  program. It only shows, it can't forbid anything, and it sees your own programs only, not those of other users or the system. Mod+I, Bar and Island switches it off.
 - The launcher finds open windows too, by title or program: Enter goes there. It also does sums (`12,5*(3+4)`, `200+10%`, `sqrt(2)`; angles in
   degrees), and Enter copies the result.
 - Tap Super on its own for the overview: all workspaces as cards. Niri's hot corner at the top left is off; `gestures { hot-corners { top-left; }; }`
