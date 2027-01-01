@@ -8,7 +8,8 @@ Item {
     property var bar
     property bool shown: false
     // Long lines, such as the path of a screenshot, get a wider island
-    implicitWidth: Math.max(420, Math.min(640, Math.ceil(Math.max(bodyT.implicitWidth, starT.implicitWidth + appT.implicitWidth + sumT.implicitWidth + 12)) + 88))
+    implicitWidth: Math.max(420, Math.min(640, Math.ceil(Math.max(bodyT.implicitWidth, starT.implicitWidth + appT.implicitWidth + sumT.implicitWidth + 12, buttons.need)) + 88))
+    implicitHeight: bar.notifActions.length > 0 ? 104 : 68
     opacity: shown ? 1 : 0
     visible: opacity > 0.01
     Behavior on opacity { NumberAnimation { duration: Theme.ms(150); easing.type: Easing.OutCubic } }
@@ -42,5 +43,13 @@ Item {
             font.family: Theme.fontText; id: bodyT; width: parent.width; visible: text !== ""; text: it.bar.notifBody; color: Theme.textSecondary
             textFormat: Text.PlainText; font.pixelSize: Theme.fsText; elide: Text.ElideRight; maximumLineCount: 1
         }
+    }
+    NotifButtons {
+        id: buttons
+        x: 66; y: 63
+        width: parent.width - 86
+        single: true
+        bar: it.bar; actions: it.bar.notifActions
+        onPressed: action => it.bar.pressNotifRequested(action)
     }
 }

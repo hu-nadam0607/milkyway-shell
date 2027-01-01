@@ -19,6 +19,8 @@ PanelWindow {
     signal removeRequested(string key)
     signal clearRequested()
     signal activateRequested(string key)
+    signal pressRequested(var action)
+    property var buttonsOf: key => []
 
     screen: win.bar.screen
     visible: win.open || win.p > 0

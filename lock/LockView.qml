@@ -13,6 +13,8 @@ Item {
     property bool leaving: false
     property real intro: 0           // 0..1 while the entrance plays
     property bool introDone: false
+    property bool instant: false     // there at once, without the entrance
+    Component.onCompleted: if (instant) { intro = 1; introDone = true; }
     readonly property real enter: enterM.value * (1 - Math.min(1, outro * 1.25))
     Morph { id: enterM; to: view.intro > 0.60 ? 1 : 0; response: 0.62; damping: 0.80 }
 

@@ -21,6 +21,12 @@ ShellRoot {
         printErrors: false
     }
 
+    FileView {
+        id: up
+        path: Quickshell.env("MILKYWAY_LOCK_UP") || ""
+        printErrors: false
+    }
+
     LockAuth {
         id: lockAuth
         // Right password: play the exit while the shell prepares its reveal underneath the lock
@@ -50,6 +56,7 @@ ShellRoot {
     WlSessionLock {
         id: lock
         locked: true
+        onSecureStateChanged: if (secure && up.path !== "") up.setText("up")
         WlSessionLockSurface {
             color: Theme.glass(1)
             LockView {
@@ -57,6 +64,7 @@ ShellRoot {
                 auth: lockAuth
                 outro: root.outroProg
                 leaving: root.leaving
+                instant: Quickshell.env("MILKYWAY_LOCK_NOW") === "1"
                 shot: Quickshell.screens.length === 1 ? (Quickshell.env("MILKYWAY_LOCK_SHOT") || "") : ""
             }
         }

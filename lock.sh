@@ -9,9 +9,12 @@ flock -n 9 || exit 0
 export MILKYWAY_LOCK_MARK="$RT/milkyway-lock-${WAYLAND_DISPLAY:-0}.ok"
 # Picture of the desktop for the entrance. Stays in our own directory in memory and is deleted once loaded.
 export MILKYWAY_LOCK_SHOT="$RT/milkyway-lock-${WAYLAND_DISPLAY:-0}.ppm"
-rm -f "$MILKYWAY_LOCK_MARK" "$MILKYWAY_LOCK_SHOT"
-trap 'rm -f "$MILKYWAY_LOCK_SHOT"' EXIT
-(umask 077; timeout 0.7 grim -t ppm "$MILKYWAY_LOCK_SHOT" 2>/dev/null) || rm -f "$MILKYWAY_LOCK_SHOT"
+# Comes into being once every screen is covered; going to sleep waits for it (scripts/sleep_lock.sh)
+export MILKYWAY_LOCK_UP="$RT/milkyway-lock-${WAYLAND_DISPLAY:-0}.up"
+rm -f "$MILKYWAY_LOCK_MARK" "$MILKYWAY_LOCK_SHOT" "$MILKYWAY_LOCK_UP"
+trap 'rm -f "$MILKYWAY_LOCK_SHOT" "$MILKYWAY_LOCK_UP"' EXIT
+# Before sleep there is no time for an entrance, and no picture of the desktop that would flash up on waking
+[ -n "$MILKYWAY_LOCK_NOW" ] || (umask 077; timeout 0.7 grim -t ppm "$MILKYWAY_LOCK_SHOT" 2>/dev/null) || rm -f "$MILKYWAY_LOCK_SHOT"
 unset QT_QPA_PLATFORMTHEME        # that one is for apps
 export MILKYWAY_SHELL="$DIR/shell.qml"
 quickshell -p "$DIR/lock.qml"

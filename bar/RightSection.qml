@@ -17,7 +17,13 @@ Row {
 
     MediaLabel { id: media; visible: rs.bar.mediaShown && Prefs.o.barMedia; bar: rs.bar; anchors.verticalCenter: parent.verticalCenter }
 
-    // Do not disturb; a click lifts it
+    // Keep awake and Do not disturb; a click lifts them
+    Glyph {
+        visible: Awake.on
+        text: Awake.icon; color: rs.bar.accent2Color
+        TapHandler { onTapped: Awake.on = false }
+        HoverHandler { cursorShape: Qt.PointingHandCursor }
+    }
     Glyph {
         visible: Prefs.o.dnd
         text: "󰂛"; color: rs.bar.accent2Color

@@ -26,7 +26,7 @@ The whole video, a minute and a half in 1080p with sound: [download it](https://
 | ![Login screen](assets/readme/login.jpg) | ![Lock screen](assets/readme/lock.jpg) |
 
 **What is in it:** an island with dashboard, media, performance and weather; launcher, notifications, clipboard history, emoji picker, wallpapers (moving ones
-too), quick switches, power menu, lock screen, idle handling, administrator password prompt (polkit), a list of all shortcuts, and settings for
+too), quick switches, power menu with sleep and keep awake, lock screen, idle handling, administrator password prompt (polkit), a list of all shortcuts, and settings for
 network, Bluetooth, sound, screens, keyboard, mouse, colours and default programs. It speaks English and Hungarian.
 
 ## Wallpapers
@@ -186,6 +186,12 @@ Settings (Mod+I). Only game mode comes after this file.
   and with it into the history, where it can be found by its name too.
 - Do not disturb goes on and off by itself if you like (Mod+I, Bar and Island, Notifications), or for an hour from the notification panel.
   Urgent ones still come through, and nothing is lost: all of them are in the list.
+- Notifications have the buttons their programs offer, such as Reply or Mark as read: on the island and in the panel, for as long as the program runs. With the
+  mouse moving over it, the one on the island waits.
+- The screen is locked before the computer goes to sleep, however it was sent there, and sleep waits until the lock screen is up (five seconds at most).
+  Mod+I, Display, Idle switches it off. Nothing of the system is changed for it.
+- Keep awake, the cup in the power menu: no dimming, locking or dark screen by itself until it is switched off, there or on its icon on the bar. Sleep still
+  works by hand. It is off again after the next login.
 - Brightness: a slider on the Monitor page of Settings and behind the icon beside the volume, and the brightness keys of the keyboard. An external
   monitor has to understand DDC/CI, which most do; it is often a switch in the monitor's own menu. It is told by `ddcutil`, which the installer
   brings along if such a monitor is connected, and then it asks the monitor and tells you the answer. With a monitor bought later, or after `milkyway update`:

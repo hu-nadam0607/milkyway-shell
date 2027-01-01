@@ -8,7 +8,8 @@ Column {
     readonly property var mins: v => v === 0 ? Tr.t("Never") : Tr.f("%1 min", v)
     spacing: 9
 
-    SetSwitch { bar: pg.bar; key: "idleOn"; icon: "󰒲"; title: Tr.t("When idle"); sub: Tr.t("When you leave the computer alone for a while"); on: val }
+    SetSwitch { bar: pg.bar; key: "idleOn"; icon: "󰒲"; title: Tr.t("When idle"); on: val
+                sub: Awake.on ? Tr.t("Waits, as Keep awake is on") : Tr.t("When you leave the computer alone for a while") }
 
     SetHead { bar: pg.bar; text: Tr.t("What happens, and when") }
     Column {
@@ -23,4 +24,7 @@ Column {
     SetHead { bar: pg.bar; text: Tr.t("When not to") }
     SetSwitch { bar: pg.bar; key: "idleMedia"; icon: "󰝚"; title: Tr.t("During films and music"); sub: Tr.t("While any player is playing") }
     SetSwitch { bar: pg.bar; key: "idleFull"; icon: "󰊗"; title: Tr.t("In full screen and game mode"); sub: Tr.t("Matters with a game controller, which doesn't count as input") }
+
+    SetHead { bar: pg.bar; text: Tr.t("Sleep") }
+    SetSwitch { bar: pg.bar; key: "sleepLock"; icon: "󰤄"; title: Tr.t("Lock before sleep"); sub: Tr.t("However it is sent to sleep: from the menu, by the lid or by a command") }
 }

@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import qs.components
 import qs.core
@@ -18,7 +19,7 @@ PanelWindow {
         top: powerWin.bar.barH - powerWin.bar.dropTopOffset
     }
     implicitWidth: 142
-    implicitHeight: 274
+    implicitHeight: 406
     visible: powerWin.bar.powerMenuOpen || powerWin.p > 0
     exclusiveZone: 0
     color: "transparent"
@@ -42,7 +43,7 @@ PanelWindow {
 
     readonly property real p: Math.max(0.0, powerWin.openProg)
     readonly property real targetW: joined ? 90 : 84
-    readonly property real targetH: joined ? 222 : 216
+    readonly property real targetH: 66 * actions.length + (joined ? 24 : 18)
     readonly property real dw: powerWin.bar.innerR + (powerWin.targetW - powerWin.bar.innerR) * powerWin.p
     readonly property real dh: powerWin.targetH * powerWin.p
     readonly property real srBot: powerWin.bar.innerR
@@ -59,7 +60,27 @@ PanelWindow {
     readonly property vector4d well: !joined || p <= 0 ? Qt.vector4d(0, 0, 0, 0)
         : Qt.vector4d(capsule.width / 2 - Math.max(1, dw + 8 - 2 * gap), capsule.width / 2, 14 + (targetH - 5) * p, 12 * Math.min(1, 2 * p))
 
+    // Some computers can't sleep, virtual ones above all
+    property bool sleeps: false
+    Process {
+        running: true
+        command: ["busctl", "call", "org.freedesktop.login1", "/org/freedesktop/login1", "org.freedesktop.login1.Manager", "CanSuspend"]
+        stdout: StdioCollector { onStreamFinished: powerWin.sleeps = text.includes('"yes"') || text.includes('"challenge"') }
+    }
+
     readonly property var actions: [
+        {
+            label: Tr.t("Keep awake"),
+            icon: Awake.icon,
+            hoverColor: "#FFB86B",
+            awake: true
+        },
+        {
+            label: Tr.t("Sleep"),
+            icon: "󰤄",
+            hoverColor: "#B79BFF",
+            cmd: "systemctl suspend"
+        },
         {
             label: Tr.t("Log out"),
             icon: "󰍃",
@@ -78,7 +99,7 @@ PanelWindow {
             hoverColor: "#FF5D6C",
             cmd: "systemctl poweroff"
         }
-    ]
+    ].filter(a => a.cmd !== "systemctl suspend" || powerWin.sleeps)
 
 
     onVisibleChanged: if (visible && powerWin.bar.powerMenuOpen) powerEscScope.forceActiveFocus()
@@ -150,17 +171,18 @@ PanelWindow {
                 delegate: Rectangle {
                     id: btnRect
                     required property var modelData
+                    readonly property bool lit: modelData.awake === true && Awake.on
 
                     width: 60
                     height: 60
                     radius: 16
                     color: btnMouse.containsMouse
                         ? powerWin.bar.alphaColor(Qt.color(btnRect.modelData.hoverColor), 0.22)
-                        : Theme.c("#14FFFFFF")
+                        : lit ? powerWin.bar.alphaColor(powerWin.bar.accentColor, 0.30) : Theme.c("#14FFFFFF")
                     border.width: 1
                     border.color: btnMouse.containsMouse
                         ? powerWin.bar.alphaColor(Qt.color(btnRect.modelData.hoverColor), 0.78)
-                        : Theme.c("#1EFFFFFF")
+                        : lit ? powerWin.bar.alphaColor(powerWin.bar.accentColor, 0.8) : Theme.c("#1EFFFFFF")
                     scale: btnMouse.pressed ? 0.96 : 1.0
 
                     Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
@@ -182,7 +204,8 @@ PanelWindow {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
-                            Quickshell.execDetached(["sh", "-c", btnRect.modelData.cmd]);
+                            if (btnRect.modelData.awake) Awake.toggle();
+                            else Quickshell.execDetached(["sh", "-c", btnRect.modelData.cmd]);
                             powerWin.bar.closePowerRequested();
                         }
                     }

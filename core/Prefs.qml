@@ -11,7 +11,7 @@ Singleton {
     readonly property var def: ({
         screen: { mainScreen: "" },
         night: { nightK: 4500, nightAuto: false, nightFrom: 1260, nightTo: 420 },
-        idle: { idleOn: false, idleDim: 5, idleLock: 10, idleOff: 15, idleMedia: true, idleFull: true },
+        idle: { idleOn: false, idleDim: 5, idleLock: 10, idleOff: 15, idleMedia: true, idleFull: true, sleepLock: true },
         style: { scheme: "auto", fontStep: 0, ownIcons: true, ownCursor: true },
         glass: { shadow: 100 },
         motion: { tempo: 100, bounce: 100, spinPace: 1, wsPulse: true, wpLive: true, wpMs: 1500 },
@@ -127,6 +127,7 @@ Singleton {
             property int idleOff: 15
             property bool idleMedia: true
             property bool idleFull: true
+            property bool sleepLock: true       // lock before the computer goes to sleep
             property bool recSound: true        // recordings of the screen have what is playing
             property bool recMic: false         // and what is said
             property bool clipOn: true          // remember what was copied

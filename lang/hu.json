@@ -785,5 +785,12 @@
  "Symbols": "Jelek",
  "Flags": "Zászlók",
  "Picked lately": "Legutóbbiak",
- "Enter: to the clipboard, then Ctrl+V.": "Enter: a vágólapra, utána Ctrl+V."
+ "Enter: to the clipboard, then Ctrl+V.": "Enter: a vágólapra, utána Ctrl+V.",
+ "Keep awake": "Ébren tartás",
+ "Sleep": "Alvás",
+ "Waits, as Keep awake is on": "Szünetel, mert az ébren tartás be van kapcsolva",
+ "Lock before sleep": "Zárolás alvás előtt",
+ "However it is sent to sleep: from the menu, by the lid or by a command": "Bárhogyan is altatod el: a menüből, a fedéllel vagy paranccsal",
+ "Put the computer to sleep": "A számítógép altatása",
+ "No dimming or locking by itself, until switched off": "Nem sötétül el és nem zárol magától, amíg ki nem kapcsolod"
 }

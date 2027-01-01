@@ -21,11 +21,14 @@ PanelWindow {
     readonly property bool showsTransfer: bar.bt.transfer !== null && !bar.islandBusy && !bar.covered && !bar.expanded && !bar.notifVisible && !showsVolume && !showsHint
     readonly property bool wanted: bar.expanded || showsNotif || showsVolume || showsHint || showsTransfer
     readonly property bool ticking: content.ticking
+    // The mouse moved over the notification: it waits. One that merely happens to be there doesn't count.
+    property bool reading: false
+    onShowsNotifChanged: reading = false
 
     readonly property real targetW: bar.expanded ? content.implicitWidth : showsNotif ? toast.implicitWidth
         : showsVolume ? Math.max(220, volume.implicitWidth + 44) : showsHint ? Math.max(220, hint.implicitWidth + 48)
         : showsTransfer ? transfer.implicitWidth + 44 : pillWidth
-    readonly property real targetH: bar.expanded ? content.implicitHeight : (showsNotif ? 68 : (showsVolume || showsHint || showsTransfer ? 42 : 0))
+    readonly property real targetH: bar.expanded ? content.implicitHeight : (showsNotif ? toast.implicitHeight : (showsVolume || showsHint || showsTransfer ? 42 : 0))
     readonly property real dropW: widthM.value
     readonly property real dropH: heightM.value
     // A hint of overshoot on the way out, a clean landing on the way back
@@ -99,7 +102,7 @@ PanelWindow {
         width: any ? drop.shape.dw : 0
         height: any ? Math.min(drop.dropH, drop.canvasH - drop.bar.dropTopOffset - 8) : 0
         clip: true
-        HoverHandler { id: hitHover }
+        HoverHandler { id: hitHover; onPointChanged: if (hovered && drop.showsNotif) drop.reading = true; onHoveredChanged: if (!hovered) drop.reading = false }
         MouseArea { anchors.fill: parent; onClicked: if (drop.showsNotif) drop.bar.dismissNotifRequested() }
 
         IslandToast { id: toast; anchors.fill: parent; bar: drop.bar; shown: drop.showsNotif }

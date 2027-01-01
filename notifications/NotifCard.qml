@@ -15,8 +15,10 @@ Item {
     required property string icon
     width: ListView.view.width
     height: card.height + 8
+    readonly property var buttons: win.buttonsOf(key)
+    readonly property bool hovered: ma.containsMouse || over.hovered
 
-    readonly property real slide: Math.max(0, Math.min(1, card.x / 150))
+    readonly property real slide: Math.max(0, Math.min(1, (card.x - 16) / 134))
     Text {
         // The bin that shows up from under the card
         x: 30; anchors.verticalCenter: card.verticalCenter
@@ -32,9 +34,9 @@ Item {
         width: row.width - 32
         height: Math.max(62, col.implicitHeight + 24)
         radius: 15
-        color: ma.containsMouse || ma.drag.active ? Theme.c("#20FFFFFF") : Theme.c("#12FFFFFF")
+        color: row.hovered || ma.drag.active ? Theme.c("#20FFFFFF") : Theme.c("#12FFFFFF")
         border.width: 1
-        border.color: ma.drag.active ? row.win.bar.alphaColor(row.win.bar.accentColor, 0.9) : (ma.containsMouse ? row.win.bar.alphaColor(row.win.bar.accentColor, 0.5) : Theme.c("#1AFFFFFF"))
+        border.color: ma.drag.active ? row.win.bar.alphaColor(row.win.bar.accentColor, 0.9) : (row.hovered ? row.win.bar.alphaColor(row.win.bar.accentColor, 0.5) : Theme.c("#1AFFFFFF"))
         opacity: 1 - 0.75 * Math.max(0, Math.min(1, (x - 16) / width))
         rotation: Math.max(0, x - 16) * 0.012
         transformOrigin: Item.BottomLeft
@@ -70,6 +72,13 @@ Item {
                 font.family: Theme.fontText; width: parent.width; visible: text !== ""; wrapMode: Text.Wrap; maximumLineCount: 4
                 elide: Text.ElideRight; text: row.body; textFormat: Text.PlainText; color: Theme.c("#C2D0E0"); font.pixelSize: Theme.fsText
             }
+            Item { width: 1; height: 5; visible: row.buttons.length > 0 }
+            NotifButtons {
+                width: parent.width
+                bar: row.win.bar; actions: row.buttons
+                onPressed: action => row.win.pressRequested(action)
+                HoverHandler { id: over }
+            }
         }
 
         NumberAnimation { id: back; target: card; property: "x"; to: 16; duration: Theme.ms(300); easing.type: Easing.OutBack; easing.overshoot: 1.1 }
@@ -89,6 +98,7 @@ Item {
 
     MouseArea {
         id: ma
+        z: -1                // under the card, whose buttons come first
         // Drag to the right with the left button; far enough or fast enough and it's gone
         x: 16; width: card.width; height: card.height
         hoverEnabled: true

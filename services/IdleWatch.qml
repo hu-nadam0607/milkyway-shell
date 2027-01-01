@@ -12,7 +12,7 @@ Scope {
     readonly property int unit: 60       // seconds in a minute of the settings
     readonly property bool playing: Mpris.players.values.some(p => p.isPlaying)
     readonly property bool fullscreen: ToplevelManager.activeToplevel !== null && ToplevelManager.activeToplevel.fullscreen
-    readonly property bool held: (Prefs.o.idleMedia && playing) || (Prefs.o.idleFull && (fullscreen || gameMode))
+    readonly property bool held: Awake.on || (Prefs.o.idleMedia && playing) || (Prefs.o.idleFull && (fullscreen || gameMode))
     // A monitor goes silent if it is enabled while the shell is still loading, or if its time changes while it runs.
     // So they start a moment after loading, and again a moment after the last change of the times.
     property bool ready: false

@@ -53,6 +53,7 @@ PanelWindow {
     property string notifSummary: ""
     property string notifBody: ""
     property string notifIcon: ""
+    property var notifActions: []
     property int notifCount: 0
     property bool hintVisible: false
     property bool islandBusy: false      // something else hangs where the island opens
@@ -78,6 +79,8 @@ PanelWindow {
     signal openSettingsTabRequested(string tab)
     signal expandRequested(bool open)
     signal dismissNotifRequested()
+    signal pressNotifRequested(var action)
+    readonly property alias notifRead: island.reading
     signal screenshotRequested(bool region)
     signal workspaceClicked(int idx)
     signal externalWallpaper(string path)
@@ -272,6 +275,8 @@ PanelWindow {
     PowerDrawer { id: powerDrawer; bar: bar.self }
     StatusPopup { id: statusPopup; bar: bar.self }
     SettingsPanel { bar: bar.self }
+
+    IdleInhibitor { window: bar; enabled: Awake.on }
 
     property alias bt: btAgent
     BtAgent {

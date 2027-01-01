@@ -72,6 +72,9 @@ Scope {
         const now = Date.now(), gen = Quickshell.processId;
         const item = { key: now + "-" + n.id, id: n.id, gen: gen, app: clean(n.appName) || Tr.t("System"), summary: clean(n.summary), body: clean(n.body), icon: st.iconOf(n), time: now };
         st.save(st.trim([item].concat(st.history.filter(x => !(x.id === n.id && x.gen === gen)))));
+        // What has fallen off the end of the list is let go of as well
+        const ids = new Set(st.history.filter(x => x.gen === gen).map(x => x.id));
+        for (const old of Array.from(server.trackedNotifications.values)) if (!ids.has(old.id)) old.expire();
         return item;
     }
     function live(key) {
@@ -95,6 +98,16 @@ Scope {
         if (!a) return false;
         a.invoke();
         return true;
+    }
+
+    // What else the sender offers to do. Nothing once it has gone, or has taken the message back.
+    function buttons(key) {
+        const n = st.live(key);
+        return n ? n.actions.filter(a => a.identifier !== "default" && a.text.trim() !== "").slice(0, 6) : [];
+    }
+    function press(action) {
+        if (action) action.invoke();
+        st.withdrawn();
     }
 
     NotificationServer {

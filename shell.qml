@@ -123,6 +123,7 @@ ShellRoot {
         function toggleLiveWallpaper(): void { Prefs.o.wpLive = !Prefs.o.wpLive; }
         function toggleDnd(): void { Prefs.o.dnd = !Prefs.o.dnd; }
         function toggleNightShift(): void { Night.toggle(); }
+        function toggleAwake(): void { Awake.toggle(); }
         function setPowerMode(m: string): void { Power.set(m); }
         function brighter(): void { Bright.step(5); }
         function darker(): void { Bright.step(-5); }
@@ -218,6 +219,7 @@ ShellRoot {
         target: Night
         function onSwitched(text, on) { if (Prefs.o.hintModes) root.showHint("night", "󰖔", "Night Shift", text, on); }
     }
+    Connections { target: Awake; function onOnChanged() { root.showHint("awake", Awake.icon, Tr.t("Keep awake"), Awake.on ? Tr.t("On") : Tr.t("Off"), Awake.on); } }
     Connections { target: Power; function onSwitched(mode) { root.showHint("power", Power.icon(mode), Tr.t("Power mode"), Power.name(mode), mode !== "balanced"); } }
     Connections { target: Bright; function onStepped(pct) { root.showHint("bright", Bright.icon(pct), Tr.t("Brightness"), pct + "%", true); } }
     readonly property bool gaming: gameMode.active
@@ -226,6 +228,7 @@ ShellRoot {
 
     // --- Services ---
     IdleWatch { gameMode: root.gaming }
+    SleepLock {}
     Component.onCompleted: { Night.wake(); Dnd.wake(); Bright.look(); Power.wake(); }      // their schedules and what was saved apply from the start
     // The overview has the screen to itself: what is open under it goes
     Binding { target: Theme; property: "overview"; value: niri.overview }
@@ -245,7 +248,7 @@ ShellRoot {
             if ((Prefs.o.dnd && !critical) || root.expanded || wpPicker.open || root.notifPanelOpen) return;
             root.volumeOsdVisible = false;
             root.notifVisible = true;
-            toastHide.restart();
+            if (!topBar.notifRead) toastHide.restart();
         }
     }
     Timer { id: toastHide; interval: Prefs.o.notifSecs * 1000; onTriggered: root.notifVisible = false }
@@ -348,6 +351,7 @@ ShellRoot {
         notifSummary: root.toast.summary
         notifBody: root.toast.body
         notifIcon: root.toast.icon
+        notifActions: notifs.buttons(notifs.activeKey)
         notifCount: notifs.history.length
         hintVisible: root.hintVisible
         islandBusy: root.settingsOpen || root.card !== "" || wpPicker.open || Theme.overview
@@ -381,6 +385,8 @@ ShellRoot {
             root.notifVisible = false;
             root.expanded = open;
         }
+        onPressNotifRequested: action => notifs.press(action)
+        onNotifReadChanged: if (notifRead) toastHide.stop(); else if (root.notifVisible) toastHide.restart()
         onDismissNotifRequested: { root.notifVisible = false; notifs.activate(notifs.activeKey); }   // it stays in the list
     }
 
@@ -391,6 +397,8 @@ ShellRoot {
         bar: topBar
         open: root.notifPanelOpen
         items: notifs.history
+        buttonsOf: key => notifs.buttons(key)
+        onPressRequested: action => notifs.press(action)
         hoverAllowed: !topBar.pinned && !(wpPicker.open && !wpPicker.byHover)
         onHoverOpenRequested: if (!root.notifPanelOpen) root.toggleNotifPanel()
         onCloseRequested: root.notifPanelOpen = false
