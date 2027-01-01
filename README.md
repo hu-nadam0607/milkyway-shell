@@ -180,6 +180,13 @@ Settings (Mod+I). Only game mode comes after this file.
   shell, under Do not disturb without it.
 - Coloured dots beside the clock show that a program uses the microphone (orange), the camera (green) or the picture of the screen (blue); the open island says which
   program. It only shows, it can't forbid anything, and it sees your own programs only, not those of other users or the system. Mod+I, Bar and Island switches it off.
+- The launcher puts first what you start often; what hasn't been used for a while sinks again. The right mouse button or Ctrl+P pins a program to the top. The
+  counts stay in `~/.local/state/milkyway-shell`; Mod+I, Programs, Launcher switches it off or forgets them.
+- Notifications of one program lie on a pile in the panel: a click opens it, and thrown to the right a closed pile goes as a whole.
+- A wallpaper for the light and one for the dark theme, and another one every half hour up to daily, from all of them or from one folder in `~/Pictures/Wallpapers`:
+  Mod+I, Appearance, Wallpaper. Both are off at first.
+- The Wi-Fi page of Settings shows the network in use as a QR code for phones (needs `qrencode`). The password is in it: it only appears when asked for, is
+  written nowhere, and goes away after 45 seconds.
 - The launcher finds open windows too, by title or program: Enter goes there. It also does sums (`12,5*(3+4)`, `200+10%`, `sqrt(2)`; angles in
   degrees), and Enter copies the result.
 - Tap Super on its own for the overview: all workspaces as cards. Niri's hot corner at the top left is off; `gestures { hot-corners { top-left; }; }`

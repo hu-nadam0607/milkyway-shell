@@ -69,8 +69,10 @@ Column {
             const name = (app.name || "").toLowerCase();
             return q === "" || name.startsWith(q) ? 0 : name.includes(" " + q) ? 1 : 2;
         };
-        result.sort((a, b) => rank(a) - rank(b) || (a.name || "").localeCompare(b.name || ""));
-        return root.sums(raw).concat(root.windows(q), result);
+        // Pinned ones lead, in the order they were given; among equals the one used more often
+        const keyed = result.map(app => ({ app: app, pin: Launches.pins.indexOf(app.id), rank: rank(app), points: Launches.points(app.id) }));
+        keyed.sort((a, b) => (b.pin >= 0) - (a.pin >= 0) || a.pin - b.pin || a.rank - b.rank || b.points - a.points || (a.app.name || "").localeCompare(b.app.name || ""));
+        return root.sums(raw).concat(root.windows(q), keyed.map(k => k.app));
     }
     function sums(raw) {
         const v = Calc.sum(raw);
@@ -89,6 +91,14 @@ Column {
         }).filter(w => w.hit > 0).sort((a, b) => a.focused - b.focused || b.hit - a.hit || a.name.localeCompare(b.name)).slice(0, 5);
     }
 
+    function isApp(item) { return Boolean(item && item.id && !item.isWindow && !item.isCommand && !item.isSum); }
+    function pin(item, follow) {
+        if (!root.isApp(item)) return;
+        Launches.pin(item.id);
+        root.filteredApps = root.search();
+        rows.stay();
+        if (follow) rows.move(root.filteredApps.indexOf(item) - rows.selected);       // pressed again, it is the same one
+    }
     function resetAndFocus() {
         root.searchQuery = "";
         root.refresh();
@@ -108,6 +118,7 @@ Column {
             Apps.run(["sh", "-c", item.cmd]);
             return;
         }
+        Launches.started(item.id);
         Apps.run(item.command, item.workingDirectory);
         root.requestClose();
     }
@@ -157,6 +168,7 @@ Column {
                 onTextChanged: root.searchQuery = text
 
                 Keys.onEscapePressed: root.requestClose()
+                Keys.onPressed: e => { if (e.key === Qt.Key_P && (e.modifiers & Qt.ControlModifier)) { e.accepted = true; root.pin(root.filteredApps[rows.selected], true); } }
                 Keys.onDownPressed: rows.move(1)
                 Keys.onUpPressed: rows.move(-1)
                 Keys.onReturnPressed: root.launchItem(root.filteredApps[rows.selected])

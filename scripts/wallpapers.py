@@ -3,7 +3,9 @@
   list              all wallpapers as JSON (right away, with whatever is cached)
   warm              fills in missing previews and colours, one JSON line each
   prep <path>       gets a wallpaper ready to be applied, one JSON line
-  random [path]     path of a random wallpaper other than the given one
+  random [path] [folder]
+                    path of a random wallpaper other than the given one
+  folders           names of the folders the wallpapers are sorted into
   sweep <path> <ms> updates style.json, then fades the colour of Niri's borders
   accent auto <ms> | accent <#c1> <#c2> <ms>
                     accent from the wallpaper, or a fixed pair
@@ -147,8 +149,15 @@ def cmd_prep(p):
     print(json.dumps({"path": p, "full": full, "video": is_video(p), "c1": c1, "c2": c2, "light": is_light(p, full)}))
 
 
-def cmd_random(skip):
-    pool = [p for p in files() if p != skip] or files()
+def cmd_folders():
+    print(json.dumps(sorted({os.path.basename(os.path.dirname(p)) for p in files() if os.path.dirname(p) != WP_DIR})))
+
+
+def cmd_random(skip="", folder=""):
+    every = files()
+    # A folder that is gone or empty leaves all of them
+    every = [p for p in every if folder and os.path.dirname(p) == os.path.join(WP_DIR, folder)] or every
+    pool = [p for p in every if p != skip]
     if pool:
         print(random.SystemRandom().choice(pool))
 
@@ -213,7 +222,9 @@ if __name__ == "__main__":
     elif a[0] == "prep":
         cmd_prep(a[1])
     elif a[0] == "random":
-        cmd_random(a[1] if len(a) > 1 else "")
+        cmd_random(*a[1:3])
+    elif a[0] == "folders":
+        cmd_folders()
     elif a[0] == "sweep":
         cmd_sweep(a[1], float(a[2]))
     elif a[0] == "accent":

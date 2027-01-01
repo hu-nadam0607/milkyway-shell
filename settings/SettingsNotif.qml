@@ -22,5 +22,6 @@ Column {
         onValChanged: if (live) sample.restart()
         Timer { id: sample; interval: 250; onTriggered: Chime.ring() }
     }
+    SetSwitch { bar: pg.bar; key: "notifGroup"; icon: "󰌨"; title: Tr.t("One pile per program"); sub: Tr.t("In the panel; a click opens it") }
     SetSwitch { bar: pg.bar; key: "lockContent"; icon: "󰌾"; title: Tr.t("Content on the lock screen"); sub: Tr.t("When off, only the app's name is shown") }
 }

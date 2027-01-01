@@ -186,6 +186,31 @@ def net_join(d):
     return wifi_connect(d["ssid"], d["pw"], bool(d.get("hidden")))
 
 
+def wifi_share(device):
+    """The network in use as the squares of a QR code. The password goes to qrencode through stdin and nowhere else."""
+    if not shutil.which("qrencode"):
+        return {"ok": False, "error": tr("It needs the package %1.").replace("%1", "qrencode")}
+    uuid = run(["nmcli", "-g", "GENERAL.CON-UUID", "device", "show", device])[1].strip()
+    fields = ["802-11-wireless.ssid", "802-11-wireless.hidden", "802-11-wireless-security.key-mgmt", "802-11-wireless-security.psk",
+              "802-11-wireless-security.wep-key0"]
+    rc, out, err = run(["nmcli", "-s", "-e", "no", "-g", ",".join(fields), "connection", "show", "uuid", uuid], timeout=60) if uuid else (1, "", "")
+    if rc != 0:
+        return {"ok": False, "error": err.strip() or tr("The code could not be made.")}
+    ssid, hidden, kind, psk, wep = (out.split("\n") + [""] * 5)[:5]
+    if kind in ("wpa-eap", "wpa-eap-suite-b-192", "ieee8021x"):
+        return {"ok": False, "error": tr("Everybody has a name and password of their own there, so there is no code for it.")}
+    secret = psk or wep
+    if kind and kind != "owe" and not secret:
+        return {"ok": False, "error": tr("The password isn't saved, so it can't be put in the code.")}
+
+    def safe(s):
+        return re.sub(r'([\\;,:"])', r"\\\1", s)
+    text = "WIFI:T:%s;S:%s;%s%s;" % ("nopass" if not secret else "WPA" if psk else "WEP", safe(ssid), "P:%s;" % safe(secret) if secret else "", "H:true;" if hidden == "yes" else "")
+    rc, out, err = run(["qrencode", "-t", "ASCII", "-m", "0", "-o", "-"], text=text)
+    rows = ["".join("1" if line[i] == "#" else "0" for i in range(0, len(line), 2)) for line in out.splitlines()]
+    return {"ok": True, "rows": rows} if rc == 0 and rows else {"ok": False, "error": tr("The code could not be made.")}
+
+
 def result(rc, out, err):
     return {"ok": rc == 0, "error": (err or out).strip()}
 
@@ -214,6 +239,8 @@ def handle(cmd, args):
         return None
     if cmd == "wifi-connect":
         return wifi_connect(args[0])
+    if cmd == "wifi-share":
+        return wifi_share(args[0])
     if cmd == "wifi-disconnect":
         return disconnect(args[0])
     if cmd == "wifi-forget":

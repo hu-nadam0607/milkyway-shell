@@ -18,9 +18,9 @@ PanelWindow {
         { icon: "󰖩", title: Tr.t("Connections"), pages: ["wifi", "bt"] },
         { icon: "󰍹", title: Tr.t("Display"), pages: ["screen", "night", "idle"] },
         { icon: "󰕾", title: Tr.t("Sound and input"), pages: ["audio", "keys", "mouse"] },
-        { icon: "󰏘", title: Tr.t("Appearance"), pages: ["style", "glass", "motion"] },
+        { icon: "󰏘", title: Tr.t("Appearance"), pages: ["style", "wall", "glass", "motion"] },
         { icon: "󱂩", title: Tr.t("Bar and Island"), pages: ["bar", "island", "notif", "edges"] },
-        { icon: "󰀻", title: Tr.t("Programs"), pages: ["apps", "auto", "clip", "updates"] },
+        { icon: "󰀻", title: Tr.t("Programs"), pages: ["launcher", "apps", "auto", "clip", "updates"] },
         { icon: "󰒓", title: Tr.t("System"), pages: ["general", "date", "power", "login", "about"] }
     ]
     // To add a page: a line here, its name in a section above, its file next to this one, and its defaults in core/Prefs.qml
@@ -34,12 +34,14 @@ PanelWindow {
         keys: { file: "SettingsKeys.qml", title: Tr.t("Keyboard"), desc: Tr.t("Layout, Num Lock, repeat") },
         mouse: { file: "SettingsMouse.qml", title: Tr.t("Mouse"), desc: Tr.t("Pointer, scrolling, switching windows") },
         style: { file: "SettingsStyle.qml", title: Tr.t("Theme and colours"), desc: Tr.t("Light or dark, accent colour, text size") },
+        wall: { file: "SettingsWall.qml", title: Tr.t("Wallpaper"), desc: Tr.t("One for each theme, or another one after a while") },
         glass: { file: "SettingsGlass.qml", title: Tr.t("Glass"), desc: Tr.t("Transparency, blur, shadow") },
         motion: { file: "SettingsMotion.qml", title: Tr.t("Animations"), desc: Tr.t("Pace, bounce, wallpaper") },
         bar: { file: "SettingsBar.qml", title: Tr.t("Bar"), desc: Tr.t("What is shown, and what sits in a capsule") },
         island: { file: "SettingsIsland.qml", title: "Island", desc: Tr.t("What it shows closed and open, short hints") },
         notif: { file: "SettingsNotif.qml", title: Tr.t("Notifications"), desc: Tr.t("Do not disturb, timing, lock screen") },
         edges: { file: "SettingsEdges.qml", title: Tr.t("Edges and switches"), desc: Tr.t("What opens from the edges, and the quick switches") },
+        launcher: { file: "SettingsLauncher.qml", title: Tr.t("Launcher"), desc: Tr.t("Order of the programs, pinned ones") },
         apps: { file: "SettingsApps.qml", title: Tr.t("Opening files"), desc: Tr.t("Which program opens files and links") },
         auto: { file: "SettingsAuto.qml", title: Tr.t("Autostart"), desc: Tr.t("What starts at login") },
         clip: { file: "SettingsClip.qml", title: Tr.t("Clipboard"), desc: Tr.t("History, opens with Mod+C") },

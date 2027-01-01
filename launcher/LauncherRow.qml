@@ -9,6 +9,7 @@ Rectangle {
     property var launcher
     property var list
     readonly property var item: row.launcher.filteredApps[row.index] || null
+    readonly property bool pinned: row.launcher.isApp(row.item) && Launches.pinned(row.item.id)
     visible: row.item !== null
     height: row.item?.isCommand ? 44 : 36
     radius: 10
@@ -78,9 +79,9 @@ Rectangle {
         visible: text !== ""
         anchors.right: parent.right; anchors.rightMargin: 12
         anchors.verticalCenter: parent.verticalCenter
-        font.family: Theme.fontText
-        text: row.item?.tag || ""
-        color: row.item?.isWindow ? row.launcher.accent : Theme.textMuted
+        font.family: row.pinned ? Theme.fontMono : Theme.fontText
+        text: row.pinned ? "󰐃" : row.item?.tag || ""
+        color: row.item?.isWindow || row.pinned ? row.launcher.accent : Theme.textMuted
         font.pixelSize: Theme.fsText
     }
 
@@ -89,6 +90,7 @@ Rectangle {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onPositionChanged: e => { const p = mapToItem(row.list, e.x, e.y); row.list.pointAt(row.index, p.x, p.y); }
-        onClicked: row.launcher.launchItem(row.item)
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: e => { if (e.button === Qt.RightButton) row.launcher.pin(row.item); else row.launcher.launchItem(row.item); }
     }
 }

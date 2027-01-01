@@ -154,5 +154,6 @@
  "\nDone. Restart the computer yourself when it suits you, so that everything starts the way it did before.": "\nKész. Indítsd újra a gépet, amikor neked megfelel, hogy minden úgy induljon, mint korábban.",
  "  Should ours fail three times, the text console is there. To go back to that: sudo milkyway-greeter-off": "  Ha a miénk háromszor nem indulna el, ott a szöveges bejelentkezés. Így térhetsz vissza arra: sudo milkyway-greeter-off",
  "reading text off the screen": "szöveg kiolvasása a képernyőről",
- "reading Hungarian text off the screen": "magyar szöveg kiolvasása a képernyőről"
+ "reading Hungarian text off the screen": "magyar szöveg kiolvasása a képernyőről",
+ "Wi-Fi as a code for phones": "Wi-Fi QR-kód telefonokhoz"
 }

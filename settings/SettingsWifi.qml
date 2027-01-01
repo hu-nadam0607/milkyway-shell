@@ -24,9 +24,11 @@ Column {
         icon: Theme.wifiIcon(pg.d.activeSignal || 0)
         title: pg.d.activeSsid || ""
         sub: [Tr.t("Connected"), pg.d.activeIp, pg.d.activeDevice, pg.d.activeSecurity, pg.d.activeSignal ? pg.d.activeSignal + "%" : ""].filter(x => x).join("  •  ")
+        PillButton { visible: Boolean(pg.d.activeDevice); bar: pg.bar; lit: code.shown; text: Tr.t("QR code"); onClicked: code.toggle() }
         PillButton { bar: pg.bar; text: Tr.t("Forget"); onClicked: pg.win.sys.run(["wifi-forget", pg.d.activeSsid], Tr.t("Forgotten: ") + pg.d.activeSsid) }
         PillButton { bar: pg.bar; text: Tr.t("Disconnect"); onClicked: pg.win.sys.run(["wifi-disconnect", pg.d.activeDevice || pg.d.activeSsid], Tr.t("Disconnected")) }
     }
+    WifiCode { id: code; width: parent.width; bar: pg.bar; device: pg.d.activeDevice || ""; ssid: pg.d.activeSsid || "" }
     Text { font.family: Theme.fontText; visible: !pg.d.enabled; text: pg.d.ok ? Tr.t("Wi-Fi is off.") : Tr.t("Loading…"); color: Theme.c("#8E9AAF"); font.pixelSize: Theme.fsText }
     SetHead { visible: Boolean(pg.d.enabled); bar: pg.bar; text: Tr.t("Available networks") }
     Repeater {

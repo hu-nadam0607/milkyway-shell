@@ -92,6 +92,12 @@ Scope {
         if (st.activeKey === key) st.withdrawn();
         if (n) n.dismiss();
     }
+    function removeGroup(app) {
+        const gone = st.history.filter(x => x.app === app), live = gone.map(x => st.live(x.key));
+        st.save(st.history.filter(x => x.app !== app));
+        if (gone.some(x => x.key === st.activeKey)) st.withdrawn();
+        for (const n of live) if (n) n.dismiss();
+    }
     function clear() {
         st.save([]);
         st.withdrawn();

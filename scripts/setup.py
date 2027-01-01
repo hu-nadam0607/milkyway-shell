@@ -222,6 +222,7 @@ NICE = [
     ("tesseract", "tesseract", False, "reading text off the screen"),
     ("tesseract-data-eng", tessdata("eng"), False, "reading text off the screen"),
     ("tesseract-data-hun", lambda: not HU or tessdata("hun")(), False, "reading Hungarian text off the screen"),
+    ("qrencode", "qrencode", False, "Wi-Fi as a code for phones"),
     ("mpvpaper", "mpvpaper", True, "live wallpapers"),
     ("sawari-git", "sawari", True, "visualiser"),
     ("papirus-icon-theme", lambda: os.path.isdir("/usr/share/icons/Papirus"), False, "pictures of the programs"),

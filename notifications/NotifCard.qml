@@ -2,7 +2,8 @@ import QtQuick
 import qs.components
 import qs.core
 
-// One notification. Drag it to the right, or flick it, to throw it away; a click opens what it was about.
+// One notification, or the top one of a pile. Drag it to the right, or flick it, to throw it away, a closed pile as a whole;
+// a click opens what it was about, or the pile.
 Item {
     id: row
     property var win
@@ -13,19 +14,40 @@ Item {
     required property string body
     required property double time
     required property string icon
+    required property int pile               // how many there are, on the top one
+    required property bool spread            // the pile lies open
+    readonly property bool stacked: pile > 1 && !spread
     width: ListView.view.width
-    height: card.height + 8
+    height: card.height + 8 + (stacked ? 8 : 0)
     readonly property var buttons: win.buttonsOf(key)
-    readonly property bool hovered: ma.containsMouse || over.hovered
+    readonly property bool hovered: ma.containsMouse || over.hovered || overPile.hovered
 
     readonly property real slide: Math.max(0, Math.min(1, (card.x - 16) / 134))
     Text {
         // The bin that shows up from under the card
         x: 30; anchors.verticalCenter: card.verticalCenter
-        text: "󰩹"; font.family: Theme.fontMono; font.pixelSize: Theme.fsIconL
+        text: row.stacked ? "󰩹 " + row.pile : "󰩹"; font.family: Theme.fontMono; font.pixelSize: Theme.fsIconL
         color: row.slide > 0.62 ? Theme.c("#FF6B7A") : Theme.c("#8FA2B8")
         opacity: row.slide
         scale: 0.7 + 0.4 * row.slide
+    }
+
+    // The edges of those below it. The cards are glass, so only what sticks out may be drawn
+    Item {
+        y: card.height
+        width: row.width; height: 10
+        clip: true
+        visible: row.stacked
+        Repeater {
+            model: row.stacked ? Math.min(2, row.pile - 1) : 0
+            Rectangle {
+                required property int index
+                x: 16 + 9 * (index + 1); y: -26
+                width: row.width - 2 * x; height: 26 + 4 * (index + 1); radius: 13
+                color: index === 0 ? Theme.c("#0CFFFFFF") : "transparent"; border.width: 1; border.color: Theme.c("#26FFFFFF")
+                opacity: 1 - row.slide
+            }
+        }
     }
 
     Rectangle {
@@ -72,12 +94,20 @@ Item {
                 font.family: Theme.fontText; width: parent.width; visible: text !== ""; wrapMode: Text.Wrap; maximumLineCount: 4
                 elide: Text.ElideRight; text: row.body; textFormat: Text.PlainText; color: Theme.c("#C2D0E0"); font.pixelSize: Theme.fsText
             }
-            Item { width: 1; height: 5; visible: row.buttons.length > 0 }
+            Item { width: 1; height: 5; visible: row.buttons.length > 0 || row.pile > 1 }
             NotifButtons {
                 width: parent.width
                 bar: row.win.bar; actions: row.buttons
                 onPressed: action => row.win.pressRequested(action)
                 HoverHandler { id: over }
+            }
+            Row {
+                visible: row.pile > 1
+                topPadding: row.buttons.length > 0 ? 5 : 0
+                spacing: 7
+                HoverHandler { id: overPile }
+                PillButton { bar: row.win.bar; text: row.spread ? Tr.t("Show less") : Tr.f("%1 more", row.pile - 1); onClicked: row.win.spread(row.app, !row.spread) }
+                PillButton { visible: row.spread; bar: row.win.bar; text: Tr.f("Clear these %1", row.pile); onClicked: row.win.removeGroupRequested(row.app) }
             }
         }
 
@@ -86,7 +116,7 @@ Item {
             id: fly
             property bool drop: true
             target: card; property: "x"; to: row.width + 60; duration: Theme.ms(210); easing.type: Easing.InQuad
-            onFinished: if (drop) row.win.removeRequested(row.key)
+            onFinished: if (drop) { if (row.stacked) row.win.removeGroupRequested(row.app); else row.win.removeRequested(row.key); }
         }
         Timer {
             id: flyDelay
@@ -128,6 +158,6 @@ Item {
             else if (dx > 0) back.start();
         }
         onCanceled: back.start()
-        onClicked: if (!moved) row.win.activateRequested(row.key)
+        onClicked: if (!moved) { if (row.stacked) row.win.spread(row.app, true); else row.win.activateRequested(row.key); }
     }
 }

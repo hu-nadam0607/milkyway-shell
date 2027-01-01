@@ -13,11 +13,13 @@ Singleton {
         night: { nightK: 4500, nightAuto: false, nightFrom: 1260, nightTo: 420 },
         idle: { idleOn: false, idleDim: 5, idleLock: 10, idleOff: 15, idleMedia: true, idleFull: true, sleepLock: true },
         style: { scheme: "auto", fontStep: 0, ownIcons: true, ownCursor: true },
+        wall: { wpPair: false, wpEvery: 0, wpFolder: "" },
+        launcher: { learn: true },
         glass: { shadow: 100 },
         motion: { tempo: 100, bounce: 100, spinPace: 1, wsPulse: true, wpLive: true, wpMs: 1500 },
         bar: { barWs: true, barMedia: true, barBt: true, barWifi: true, barVolume: true, barBright: true, barBattery: true, trayCollapse: true, capLeft: true, capMedia: true, capTray: true, capSystem: true, capFill: true, capSunk: true },
         island: { barTitle: true, viz: true, islandHover: true, islandTab: -1, osd: true, osdMs: 1600, hintKeys: true, hintAudio: true, hintModes: true, privacy: true },
-        notif: { dnd: false, dndAuto: false, dndFrom: 1320, dndTo: 420, notifSecs: 5, notifSound: true, notifLoud: 60, lockContent: true },
+        notif: { dnd: false, dndAuto: false, dndFrom: 1320, dndTo: 420, notifSecs: 5, notifSound: true, notifLoud: 60, notifGroup: true, lockContent: true },
         edges: { edgeLauncher: true, edgePower: true, edgeNotifs: true, edgeQuick: true, edgeWallpaper: true, notifTab: true, quickTab: true, wpTab: true, hoverWait: 0,
                  quickBt: true, quickWifi: true, quickGame: true, quickLive: true, quickShot: true, quickRec: true, quickPower: true },
         power: { battLow: true },
@@ -98,6 +100,14 @@ Singleton {
             property int bounce: 100
             property int spinPace: 1
             property bool wsPulse: true
+            property bool wpPair: false         // a wallpaper of its own for each theme: wpDay and wpNight
+            property string wpDay: ""
+            property string wpNight: ""
+            property int wpEvery: 0             // minutes until another one comes, 0: never
+            property string wpFolder: ""        // from this folder in Pictures/Wallpapers only
+            property int wpSince: 0             // when it last changed, in seconds since 1970
+            property bool learn: true           // the launcher puts first what is used often
+            property string pins: ""            // and these above it, one id of a program per line
             property bool wpLive: true          // a live wallpaper moves
             property int wpMs: 1500
             property bool dnd: false
@@ -109,6 +119,7 @@ Singleton {
             property int notifSecs: 5
             property bool notifSound: true
             property int notifLoud: 60
+            property bool notifGroup: true      // those of one program lie on top of each other
             property bool osd: true
             property int osdMs: 1600
             property bool hintKeys: true        // Caps Lock and Num Lock in the island

@@ -46,10 +46,10 @@ Scope {
         if (wl.current === "") { wl.target = path; if (!wl.busy) wl.prepare(); }
         else wl.apply(path, wl.nextOrigin.x, wl.nextOrigin.y);
     }
-    function random(ox, oy) {
+    function random(ox, oy, folder) {
         if (randomProc.running) return;
         wl.nextOrigin = Qt.point(ox, oy);
-        randomProc.command = ["python3", wl.helper, "random", wl.target];
+        randomProc.command = ["python3", wl.helper, "random", wl.target, folder || ""];
         randomProc.running = true;
     }
 

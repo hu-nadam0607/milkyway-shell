@@ -369,6 +369,7 @@ ShellRoot {
         bar: topBar
         onAccentsChanged: (a, b) => { topBar.accentRaw = a; topBar.accent2Raw = b; }
     }
+    WallpaperPlan { layer: wpLayer; wait: wpPicker.open || topBar.covered }
     WallpaperPicker {
         id: wpPicker
         bar: topBar
@@ -405,6 +406,7 @@ ShellRoot {
         gameMode: gameMode.active
         recorder: recorder
         privacy: privacy.uses
+        wallpaper: wpLayer
         greeterSync: greeterSync
         usb: usbWatch
         updates: updates
@@ -450,6 +452,7 @@ ShellRoot {
         onHoverOpenRequested: if (!root.notifPanelOpen) root.toggleNotifPanel()
         onCloseRequested: root.notifPanelOpen = false
         onRemoveRequested: key => notifs.remove(key)
+        onRemoveGroupRequested: app => notifs.removeGroup(app)
         onClearRequested: notifs.clear()
         onActivateRequested: key => { if (notifs.activate(key)) root.notifPanelOpen = false; }
     }

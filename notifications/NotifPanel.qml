@@ -17,6 +17,7 @@ PanelWindow {
     signal hoverOpenRequested()
     signal closeRequested()
     signal removeRequested(string key)
+    signal removeGroupRequested(string app)
     signal clearRequested()
     signal activateRequested(string key)
     signal pressRequested(var action)
@@ -87,13 +88,35 @@ PanelWindow {
     onItemsChanged: sync()
     Component.onCompleted: sync()
     function sync() {
-        const keys = new Set(win.items.map(n => n.key));
+        const wanted = win.piles(), keys = new Set(wanted.map(w => w.n.key));
         for (let i = lm.count - 1; i >= 0; i--) if (!keys.has(lm.get(i).key)) lm.remove(i);
-        for (let i = 0; i < win.items.length; i++) {
-            const n = win.items[i];
-            if (i < lm.count && lm.get(i).key === n.key) continue;
-            lm.insert(i, { key: n.key, app: n.app, summary: n.summary, body: n.body, time: n.time, icon: n.icon || "" });
+        for (let i = 0; i < wanted.length; i++) {
+            const n = wanted[i].n;
+            let at = i;
+            while (at < lm.count && lm.get(at).key !== n.key) at++;
+            if (at >= lm.count) lm.insert(i, { key: n.key, app: n.app, summary: n.summary, body: n.body, time: n.time, icon: n.icon || "", pile: wanted[i].pile, spread: wanted[i].spread });
+            else {
+                if (at !== i) lm.move(at, i, 1);            // its pile has got something new and goes to the top
+                if (lm.get(i).pile !== wanted[i].pile) lm.setProperty(i, "pile", wanted[i].pile);
+                if (lm.get(i).spread !== wanted[i].spread) lm.setProperty(i, "spread", wanted[i].spread);
+            }
         }
+    }
+    // Those of one program lie on a pile with the newest on top, which knows how many there are (pile); opened, they are all there.
+    property var spreadApps: ({})
+    function spread(app, on) { win.spreadApps = Object.assign({}, win.spreadApps, { [app]: on }); win.sync(); }
+    readonly property bool grouped: Prefs.o.notifGroup
+    onGroupedChanged: sync()
+    function piles() {
+        if (!win.grouped) return win.items.map(n => ({ n: n, pile: 1, spread: false }));
+        const by = new Map();
+        for (const n of win.items) { if (!by.has(n.app)) by.set(n.app, []); by.get(n.app).push(n); }
+        const out = [];
+        by.forEach((list, app) => {
+            const open = list.length > 1 && Boolean(win.spreadApps[app]);
+            (open ? list : list.slice(0, 1)).forEach((n, i) => out.push({ n: n, pile: i === 0 ? list.length : 1, spread: open }));
+        });
+        return out;
     }
 
     property bool clearing: false
@@ -106,7 +129,7 @@ PanelWindow {
     }
     Timer { id: clearTimer; interval: 620; onTriggered: { win.clearRequested(); win.clearing = false; } }
 
-    onOpenChanged: if (!open) { win.byHover = false; leaveTimer.stop(); } else { list.positionViewAtBeginning(); keys.forceActiveFocus(); }
+    onOpenChanged: if (!open) { win.byHover = false; leaveTimer.stop(); } else { win.spreadApps = {}; win.sync(); list.positionViewAtBeginning(); keys.forceActiveFocus(); }
 
     MorphSurface {
         anchors.fill: parent
@@ -160,7 +183,7 @@ PanelWindow {
                     width: Math.max(24, cnt.implicitWidth + 14); height: 21; radius: 10.5
                     anchors.verticalCenter: parent.verticalCenter
                     color: win.bar.alphaColor(win.bar.accentColor, 0.38)
-                    Text { font.family: Theme.fontText; id: cnt; anchors.centerIn: parent; text: lm.count; color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
+                    Text { font.family: Theme.fontText; id: cnt; anchors.centerIn: parent; text: win.items.length; color: Theme.c("#FFFFFF"); font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
                 }
             }
 
@@ -185,6 +208,7 @@ PanelWindow {
                 boundsBehavior: Flickable.StopAtBounds
                 model: lm
                 cacheBuffer: 400
+                move: Transition { NumberAnimation { properties: "y"; duration: Theme.ms(280); easing.type: Easing.OutCubic } }
                 displaced: Transition { NumberAnimation { properties: "y"; duration: Theme.ms(280); easing.type: Easing.OutCubic } }
                 add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.ms(260) } NumberAnimation { property: "x"; from: 70; to: 0; duration: Theme.ms(320); easing.type: Easing.OutCubic } }
 
