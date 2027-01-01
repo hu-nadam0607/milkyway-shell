@@ -19,6 +19,7 @@ Column {
         SetSlider { bar: pg.bar; key: "idleDim"; icon: "󰃞"; title: Tr.t("Dim"); sub: Tr.t("Lights up again at the first movement"); max: 60; fmt: pg.mins }
         SetSlider { bar: pg.bar; key: "idleLock"; icon: "󰌾"; title: Tr.t("Lock"); sub: Tr.t("Your password is needed afterwards"); max: 60; fmt: pg.mins }
         SetSlider { bar: pg.bar; key: "idleOff"; icon: "󰶐"; title: Tr.t("Turn the screen off"); sub: Tr.t("A key or the mouse turns it on again"); max: 60; fmt: pg.mins }
+        SetSlider { visible: Battery.there; bar: pg.bar; key: "idleSleep"; icon: "󰒲"; title: Tr.t("Sleep on battery"); sub: Tr.t("Never while the charger is connected"); max: 120; step: 5; fmt: pg.mins }
     }
 
     SetHead { bar: pg.bar; text: Tr.t("When not to") }

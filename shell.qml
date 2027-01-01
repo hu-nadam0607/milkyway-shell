@@ -244,6 +244,7 @@ ShellRoot {
     Connections { target: Bright; function onStepped(pct) { root.showHint("bright", Bright.icon(pct), Tr.t("Brightness"), pct + "%", true); } }
     readonly property bool gaming: gameMode.active
     Binding { target: Theme; property: "lean"; value: root.gaming }
+    Binding { target: Theme; property: "calm"; value: Prefs.o.saverCalm && Power.mode === "power-saver" }
     GameMode { id: gameMode; onSwitched: on => root.showHint("game", "󰊗", Tr.t("Game mode"), on ? Tr.t("On") : Tr.t("Off"), on) }
 
     // --- Services ---

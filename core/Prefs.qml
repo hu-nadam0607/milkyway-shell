@@ -11,7 +11,7 @@ Singleton {
     readonly property var def: ({
         screen: { mainScreen: "" },
         night: { nightK: 4500, nightAuto: false, nightFrom: 1260, nightTo: 420 },
-        idle: { idleOn: false, idleDim: 5, idleLock: 10, idleOff: 15, idleMedia: true, idleFull: true, sleepLock: true },
+        idle: { idleOn: false, idleDim: 5, idleLock: 10, idleOff: 15, idleSleep: 0, idleMedia: true, idleFull: true, sleepLock: true },
         style: { scheme: "auto", fontStep: 0, ownIcons: true, ownCursor: true },
         wall: { wpPair: false, wpEvery: 0, wpFolder: "" },
         launcher: { learn: true },
@@ -22,7 +22,7 @@ Singleton {
         notif: { dnd: false, dndAuto: false, dndFrom: 1320, dndTo: 420, notifSecs: 5, notifSound: true, notifLoud: 60, notifGroup: true, lockContent: true },
         edges: { edgeLauncher: true, edgePower: true, edgeNotifs: true, edgeQuick: true, edgeWallpaper: true, notifTab: true, quickTab: true, wpTab: true, hoverWait: 0,
                  quickBt: true, quickWifi: true, quickGame: true, quickLive: true, quickShot: true, quickRec: true, quickPower: true },
-        power: { battLow: true },
+        power: { battLow: true, saverAt: 0, saverCalm: false },
         record: { recSound: true, recMic: false },
         clip: { clipOn: true, clipMax: 100 },
         updates: { updOn: true, updHours: 3, updSkip: "" },
@@ -78,6 +78,9 @@ Singleton {
             property bool quickRec: true
             property bool quickPower: true      // the power modes above them
             property bool battLow: true         // warn at 20, 10 and 5 percent
+            property int saverAt: 0             // percent from which the power saver comes by itself, 0: never
+            property string saverWas: ""        // the mode before that, until the charger comes
+            property bool saverCalm: false      // fewer pictures a second in the power saver
             property bool barWs: true
             property bool barTitle: true
             property bool barMedia: true
@@ -141,6 +144,7 @@ Singleton {
             property int idleDim: 5             // minutes, 0: never
             property int idleLock: 10
             property int idleOff: 15
+            property int idleSleep: 0           // only on battery
             property bool idleMedia: true
             property bool idleFull: true
             property bool sleepLock: true       // lock before the computer goes to sleep

@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Window
+import qs.core
 
 // One clock for the scrolling title and the visualiser: every second frame at 75 Hz.
 // Running them off separate animations would redraw the bar twice as often.
@@ -22,7 +23,7 @@ Item {
     Timer {
         id: timer
         property real last: 0
-        interval: tk.covered ? 250 : 26
+        interval: tk.covered ? 250 : Theme.calm ? 53 : 26
         repeat: true
         onRunningChanged: { last = Date.now(); tk.covered = false; tk._ticks = 0; tk._frames = 0; }
         onTriggered: {

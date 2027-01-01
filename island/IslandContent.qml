@@ -27,7 +27,7 @@ Item {
         onRunningChanged: { n = 0; acc = 0; }
         onTriggered: {
             acc += Math.min(0.05, frameTime);
-            if (++n < ic.panel.pace * Prefs.o.spinPace) return;
+            if (++n < ic.panel.pace * Prefs.o.spinPace * (Theme.calm ? 2 : 1)) return;
             const dt = acc;
             n = 0; acc = 0;
             if (ic.bar.playing) ic.bar.tick(dt);

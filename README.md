@@ -164,6 +164,8 @@ Settings (Mod+I). Only game mode comes after this file.
 - Which quick switches are there is up to you: Mod+I, Bar and Island, Edges and switches. The panel opens from the bottom edge, beside the right corner.
 - Power modes: saver, balanced and performance, above the quick switches and in Settings (System, Energy). They are those of `power-profiles-daemon`, or of
   `tuned` with `tuned-ppd`; a computer that has only two of them shows two. With TLP or auto-cpufreq they are missing, as those do the same job by themselves.
+  On a laptop the saver can come by itself from a charge of your choice, until the charger is back; and while it is on, the movements of the shell can take half
+  as many pictures a second. Both are off until you want them.
   For a shortcut, bind `milkyway setPowerMode power-saver` (or `balanced`, `performance`) in `user.kdl`.
 - A laptop has its battery on the bar, left of Bluetooth: charge, whether it is charging, and the time left or until it is full. It warns at 20, 10 and
   5 percent. The lock and login screens show it too. So far this was only tried with a simulated battery: [testers wanted](https://github.com/hu-nadam0607/milkyway-shell/issues/3).
@@ -207,6 +209,7 @@ Settings (Mod+I). Only game mode comes after this file.
   mouse moving over it, the one on the island waits.
 - The screen is locked before the computer goes to sleep, however it was sent there, and sleep waits until the lock screen is up (five seconds at most).
   Mod+I, Display, Idle switches it off. Nothing of the system is changed for it.
+- With idle handling on, a laptop can also go to sleep by itself after a while on battery (Mod+I, Display, Idle).
 - Keep awake, the cup in the power menu: no dimming, locking or dark screen by itself until it is switched off, there or on its icon on the bar. Sleep still
   works by hand. It is off again after the next login.
 - Brightness: a slider on the Monitor page of Settings and behind the icon beside the volume, and the brightness keys of the keyboard. An external

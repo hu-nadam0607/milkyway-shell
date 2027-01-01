@@ -17,7 +17,7 @@ Scope {
     property bool videoStarted: false
     property bool videoLive: false   // mpvpaper is running and our own layer is hidden
     property bool film: false        // the wallpaper is a live one, whether it moves or not
-    readonly property bool filmWanted: Prefs.o.wpLive && !Theme.lean
+    readonly property bool filmWanted: Prefs.o.wpLive && !Theme.lean && !Theme.calm
     onFilmWantedChanged: if (!wl.busy) wl.followFilm()
     function followFilm() { if (!wl.filmWanted) wl.stopFilm(); else if (wl.film && !wl.videoStarted) wl.play(); }
     property real lastRequest: 0

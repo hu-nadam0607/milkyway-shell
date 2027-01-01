@@ -6,6 +6,7 @@ QtObject {
     id: theme
     // --- Game mode: nothing moves, nothing shines through. The settings themselves stay as they are ---
     property bool lean: false
+    property bool calm: false         // the power saver is on and may slow the movements down
     function ms(t) { return lean ? 0 : t; }          // the length of every animation
 
     // How long the pointer has to stay before something opens: not felt, yet passing across opens nothing. Prefs.o.hoverWait comes on top.

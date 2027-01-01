@@ -863,5 +863,12 @@
  "Point the camera of a phone at it to connect. The password is in it, so mind who can see the screen.": "Irányítsd rá a telefon kameráját, és csatlakozik. A jelszó is benne van, ezért figyelj, ki látja a képernyőt.",
  "Goes away in %1 s": "%1 mp múlva eltűnik",
  "Everybody has a name and password of their own there, so there is no code for it.": "Ott mindenkinek saját neve és jelszava van, ezért nincs hozzá kód.",
- "The password isn't saved, so it can't be put in the code.": "A jelszó nincs elmentve, ezért nem kerülhet a kódba."
+ "The password isn't saved, so it can't be put in the code.": "A jelszó nincs elmentve, ezért nem kerülhet a kódba.",
+ "Sleep on battery": "Alvás akkumulátoron",
+ "Never while the charger is connected": "Amíg a töltő csatlakozik, soha",
+ "Power saver by itself": "Takarékos mód magától",
+ "From here down; the charger switches back": "Ettől lefelé; töltőn visszavált",
+ "Calmer movement in the power saver": "Nyugodtabb mozgás takarékos módban",
+ "Half as many pictures a second, and a live wallpaper stands still": "Fele annyi képkocka, és az élő háttér megáll",
+ "Off while a mouse is connected": "Kikapcsol, ha egér csatlakozik"
 }

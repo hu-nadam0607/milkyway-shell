@@ -23,9 +23,11 @@ Column {
     SetHead { visible: pg.pad; bar: pg.bar; text: "Touchpad" }
     readonly property bool pad: Boolean(setup.o.touchpad)
     SetSlider { visible: pg.pad; bar: pg.bar; store: setup; key: "padSpeed"; min: -100; max: 100; step: 5; fmt: pg.signed; icon: "󰍽"; title: Tr.t("Pointer speed"); sub: Tr.t("0 is the default") }
+    SetSlider { visible: pg.pad; bar: pg.bar; store: setup; key: "padScroll"; min: 25; max: 400; step: 25; fmt: pg.times; icon: "󰹹"; title: Tr.t("Scrolling speed") }
     SetSwitch { visible: pg.pad; bar: pg.bar; store: setup; key: "tap"; icon: "󰩂"; title: Tr.t("Tap to click") }
     SetSwitch { visible: pg.pad; bar: pg.bar; store: setup; key: "padNatural"; icon: "󰹹"; title: Tr.t("Natural scrolling"); sub: Tr.t("The content moves with your fingers, like on a phone") }
     SetSwitch { visible: pg.pad; bar: pg.bar; store: setup; key: "padTyping"; icon: "󰌌"; title: Tr.t("Pause while typing"); sub: Tr.t("Your palm won't move the pointer") }
+    SetSwitch { visible: pg.pad; bar: pg.bar; store: setup; key: "padOff"; icon: "󰍾"; title: Tr.t("Off while a mouse is connected") }
 
     SetHead { bar: pg.bar; text: Tr.t("Mouse and windows") }
     SetSwitch { bar: pg.bar; store: setup; key: "follow"; icon: "󰖲"; title: Tr.t("The window under the pointer is active"); sub: Tr.t("Switches without a click") }

@@ -26,10 +26,11 @@ KEYS = {
     "speed": (MOUSE, "accel-speed", 0), "flat": (MOUSE, "accel-profile", False), "natural": (MOUSE, "natural-scroll", False),
     "left": (MOUSE, "left-handed", False), "scroll": (MOUSE, "scroll-factor", 100),
     "tap": (PAD, "tap", False), "padNatural": (PAD, "natural-scroll", False), "padTyping": (PAD, "dwt", False), "padSpeed": (PAD, "accel-speed", 0),
+    "padScroll": (PAD, "scroll-factor", 100), "padOff": (PAD, "disabled-on-external-mouse", False),
     "follow": (INPUT, "focus-follows-mouse", False), "warp": (INPUT, "warp-mouse-to-focus", False),
 }
 
-PERCENT = {"speed", "padSpeed", "scroll"}          # Niri has them as fractions
+PERCENT = {"speed", "padSpeed", "scroll", "padScroll"}          # Niri has them as fractions
 
 
 def layouts():
