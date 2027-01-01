@@ -307,6 +307,15 @@ opens web pages, files and the like, and any other program works as well. How ea
 
 Nothing personal is stored in this folder. Settings live in `~/.config/milkyway-shell`, state in `~/.local/state/milkyway-shell`.
 
+## Inspiration and origin
+
+Other shells showed what a desktop can be, and some of the ideas here were met there first. Thank you to
+[Caelestia](https://github.com/caelestia-dots/shell), [Noctalia](https://github.com/noctalia-dev/noctalia) and [ML4W](https://github.com/mylinuxforwork/dotfiles).
+If you know Caelestia, the frame around the screen with panels growing out of it will look familiar. If milkyway-shell isn't for you, have a look at them.
+
+The code is written with the help of AI: Claude, by Anthropic. What gets built, how it should look and behave, and what is good enough is decided by
+hu-nadam0607, who uses it every day.
+
 ## Licence
 
 [GPL-3.0-or-later](LICENSE), © 2026 hu-nadam0607. It comes without any warranty.
