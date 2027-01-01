@@ -1,3 +1,6 @@
+//@ pragma Env QSG_RHI_DISABLE_DISK_CACHE=1
+// Above: Qt would save its pipelines each time a window goes and wait for the disk meanwhile. After sleep that kept the lock screen away
+// for seconds, until a hard disk had spun up. The graphics driver has a cache of its own, so starting takes no longer.
 import QtQuick
 import Quickshell
 import Quickshell.Io
