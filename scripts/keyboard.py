@@ -4,6 +4,7 @@
   set <json>    changes some of them, {"numlock": true, "speed": 20}
 """
 import gettext
+import glob
 import json
 import os
 import re
@@ -50,11 +51,15 @@ def layouts():
 
 
 def has_touchpad():
-    try:
-        with open("/proc/bus/input/devices", encoding="utf-8", errors="replace") as f:
-            return re.search(r'N: Name=".*(touchpad|trackpad)', f.read(), re.I) is not None
-    except OSError:
-        return False
+    """udev knows it of every device; the name doesn't always tell ("bcm5974" in a MacBook)"""
+    for path in glob.iglob("/run/udev/data/c13:*"):
+        try:
+            with open(path, encoding="utf-8", errors="replace") as f:
+                if "\nE:ID_INPUT_TOUCHPAD=1\n" in f.read():
+                    return True
+        except OSError:
+            pass
+    return False
 
 
 def state():

@@ -43,13 +43,16 @@ DropCard {
         const words = Emoji.fold(field.text).split(/\s+/).filter(w => w !== "");
         let hits = win.group < 0 ? win.all : win.all.filter(e => e.g === win.group);
         if (words.length > 0) {
-            // Beginnings of words first, then what has it somewhere inside
+            // What is called that first, then beginnings of words, then what has it somewhere inside
             const starts = [], inside = [];
             for (const e of hits) {
                 if (words.every(w => e.w.includes(" " + w))) starts.push(e);
                 else if (words.every(w => e.w.includes(w))) inside.push(e);
             }
-            hits = starts.concat(inside);
+            // "rocket" is the rocket before it is the astronaut
+            const typed = words.join(" "), rank = e => { const n = Emoji.fold(e.n); return n === typed ? 0 : n.startsWith(typed) ? 1 : 2; };
+            const order = new Map(starts.map(e => [e, rank(e)]));
+            hits = starts.sort((a, b) => order.get(a) - order.get(b)).concat(inside);
         }
         const out = words.length === 0 && win.group < 0 && win.last.length > 0 ? [win.last] : [];
         for (let i = 0; i < hits.length; i += win.across) out.push(hits.slice(i, i + win.across));

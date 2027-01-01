@@ -266,10 +266,31 @@ ShellRoot {
         onArrived: (item, critical, quiet) => {
             root.toast = item;
             if (!quiet) Chime.play();
+            root.missed = critical && !root.islandFree && !root.notifPanelOpen ? item : null;
             if ((Prefs.o.dnd && !critical) || root.expanded || wpPicker.open || root.notifPanelOpen || root.card === "draw") return;
             root.volumeOsdVisible = false;
             root.notifVisible = true;
             if (!topBar.notifRead) toastHide.restart();
+        }
+    }
+    // Something urgent that came while a panel covered the island shows up once there is room for it
+    property var missed: null
+    readonly property bool islandFree: !root.expanded && !root.settingsOpen && root.card === "" && !wpPicker.open && !root.notifPanelOpen && !Theme.overview
+    onIslandFreeChanged: if (islandFree && missed !== null) missedT.restart()
+    onNotifPanelOpenChanged: if (notifPanelOpen) missed = null        // seen in the list
+    Timer {
+        id: missedT
+        interval: 500
+        onTriggered: {
+            const item = root.missed;
+            if (!root.islandFree || item === null) return;
+            root.missed = null;
+            if (!notifs.history.some(x => x.key === item.key)) return;     // taken back meanwhile
+            root.toast = item;
+            notifs.activeKey = item.key;
+            root.volumeOsdVisible = false;
+            root.notifVisible = true;
+            toastHide.restart();
         }
     }
     Timer { id: toastHide; interval: Prefs.o.notifSecs * 1000; onTriggered: root.notifVisible = false }

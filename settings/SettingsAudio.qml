@@ -7,6 +7,11 @@ Column {
     required property var win
     readonly property var bar: win.bar
     spacing: 9
+    SetRow {
+        readonly property var found: pg.win.sys.audio
+        visible: found.ok === true && found.sinks.length + found.sources.length === 0
+        bar: pg.bar; icon: "󰖁"; title: Tr.t("Sound"); sub: Tr.t("No output device available.")
+    }
     Repeater {
         model: [[Tr.t("Outputs"), "sinks", "sink", "󰕾", "󰖁"], [Tr.t("Inputs"), "sources", "source", "󰍬", "󰍭"], [Tr.t("Active applications"), "streams", "stream", "󰎆", "󰖁"]]
         Column {

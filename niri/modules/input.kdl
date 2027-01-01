@@ -8,4 +8,8 @@ input {
     mouse {
         // accel-profile "flat"
     }
+    touchpad {
+        tap
+        natural-scroll
+    }
 }

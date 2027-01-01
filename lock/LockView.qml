@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import Quickshell
 import qs.components
 import qs.core
@@ -25,7 +26,23 @@ Item {
     readonly property var notifs: info.notifs
     readonly property date now: info.now
     readonly property string user: Quickshell.env("USER") || ""
-    LockData { id: info }
+    LockData { id: info; resting: view.resting }
+
+    // With the screens off Niri asks for a frame a second at most. Then the clock below only looks now and then whether they are on again.
+    property bool resting: false
+    property int ticks: 0
+    property int frames: 0
+    Connections { target: view.Window.window; function onFrameSwapped() { view.frames++; } }
+    function watch() {
+        if (resting) {
+            ticks = frames > 0 ? ticks + 1 : 0;
+            frames = 0;
+            if (ticks >= 3) { resting = false; ticks = 0; }
+        } else if (++ticks >= 75) {           // three seconds
+            resting = frames <= 5;
+            ticks = frames = 0;
+        }
+    }
 
     readonly property real pad: 12
     readonly property real gap: 12
@@ -74,8 +91,9 @@ Item {
     property real t: 40
     property var hands: [0, 0, 0]
     Timer {
-        interval: 40; repeat: true; triggeredOnStart: true; running: view.introDone && !view.leaving || view.intro === 0
+        interval: view.resting ? 250 : 40; repeat: true; triggeredOnStart: true; running: view.introDone && !view.leaving || view.intro === 0
         onTriggered: {
+            view.watch();
             const d = new Date(), s = d.getSeconds() + d.getMilliseconds() / 1000, m = d.getMinutes() + s / 60;
             view.hands = [s / 60, m / 60, (d.getHours() % 12 + m / 60) / 12];
             view.t = (view.t + 0.04) % 7200;

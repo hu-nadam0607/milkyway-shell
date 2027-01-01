@@ -14,6 +14,7 @@ Item {
     readonly property color accent: Theme.readable(accentRaw)
     readonly property color accent2: Theme.readable(accent2Raw)
     property date now: new Date()
+    property bool resting: false         // the screens are off: nobody needs to know about the network
     property var notifs: []
     property var net: ({ known: false, online: true, title: "", detail: "" })
     readonly property var player: Mpris.players.values.find(p => p.isPlaying) || Mpris.players.values[0] || null
@@ -99,5 +100,5 @@ Item {
             }
         }
     }
-    Timer { interval: 10000; repeat: true; running: true; triggeredOnStart: true; onTriggered: if (!netProc.running) netProc.running = true }
+    Timer { interval: 10000; repeat: true; running: !view.resting; triggeredOnStart: true; onTriggered: if (!netProc.running) netProc.running = true }
 }
