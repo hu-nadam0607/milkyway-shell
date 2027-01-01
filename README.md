@@ -170,6 +170,11 @@ Settings (Mod+I). Only game mode comes after this file.
 - Recording the screen: the last of the quick switches, on the bottom edge beside the right corner (with `gpu-screen-recorder` installed). Choose the whole screen or an area, with or
   without sound and microphone. The videos go to `Milkyway-shell_ScreenRecords` in your Videos folder. For a shortcut, bind `milkyway recordFull` or
   `milkyway recordRegion` in `user.kdl`; the same again stops it.
+- Beside the screenshots on that panel: drawing on one (arrow, box, highlight, and a solid cover for what nobody should read), the text of an area, and
+  the colour of a point; the last two go to the clipboard. Any screenshot can be drawn on later too, with the button on its notification. Saving makes
+  a new picture: **the one without the cover stays** in `~/Pictures/Screenshots` and in the clipboard history, so look at which one you send. Reading happens on your
+  computer, in the language of the shell, of the system and in English. In the launcher they are `>draw`, `>text` and `>colour`; for a shortcut, bind
+  `milkyway screenshotDraw`, `readText` or `pickColor` in `user.kdl`.
 - The launcher finds open windows too, by title or program: Enter goes there. It also does sums (`12,5*(3+4)`, `200+10%`, `sqrt(2)`; angles in
   degrees), and Enter copies the result.
 - Tap Super on its own for the overview: all workspaces as cards. Niri's hot corner at the top left is off; `gestures { hot-corners { top-left; }; }`
@@ -239,6 +244,7 @@ Then `milkyway restart`; for the colours of Qt programs log out and in once. `mi
 | Package | What it gives |
 |---|---|
 | `gpu-screen-recorder` | recording the screen |
+| `tesseract` with `tesseract-data-eng`, `tesseract-data-hun` | reading the text of an area of the screen; for other languages the package named after it |
 | `hyprlock` | stand-in should the lock screen fail |
 | `papirus-icon-theme`, `librsvg`, `python-cairo` | pictures of the programs, icons and the mouse cursor of the shell |
 | `adw-gtk-theme` | GTK programs in the colours of the shell |

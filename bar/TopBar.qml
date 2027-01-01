@@ -82,6 +82,7 @@ PanelWindow {
     signal pressNotifRequested(var action)
     readonly property alias notifRead: island.reading
     signal screenshotRequested(bool region)
+    signal screenToolRequested(string what)     // "draw", "text" or "pick"
     signal workspaceClicked(int idx)
     signal externalWallpaper(string path)
 

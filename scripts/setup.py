@@ -168,6 +168,10 @@ def quickshell():
     return m is not None and (int(m[1]), int(m[2])) >= (0, 3)
 
 
+def tessdata(name):
+    return lambda: os.path.exists(f"/usr/share/tessdata/{name}.traineddata")
+
+
 def plugin(kind, name):
     return lambda: bool(glob.glob(f"/usr/lib/qt6/plugins/{kind}/*{name}*"))
 
@@ -215,6 +219,9 @@ NICE = [
     ("qtengine", plugin("platformthemes", "engine"), True, "colours of Qt programs"),
     ("darkly-bin", plugin("styles", "arkly"), True, "colours of Qt programs"),
     ("gpu-screen-recorder", "gpu-screen-recorder", False, "recording the screen"),
+    ("tesseract", "tesseract", False, "reading text off the screen"),
+    ("tesseract-data-eng", tessdata("eng"), False, "reading text off the screen"),
+    ("tesseract-data-hun", lambda: not HU or tessdata("hun")(), False, "reading Hungarian text off the screen"),
     ("mpvpaper", "mpvpaper", True, "live wallpapers"),
     ("sawari-git", "sawari", True, "visualiser"),
     ("papirus-icon-theme", lambda: os.path.isdir("/usr/share/icons/Papirus"), False, "pictures of the programs"),

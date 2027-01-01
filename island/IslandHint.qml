@@ -12,7 +12,15 @@ Row {
     visible: opacity > 0.01
     Behavior on opacity { NumberAnimation { duration: Theme.ms(140); easing.type: Easing.OutCubic } }
 
+    Rectangle {
+        visible: Boolean(ih.hint.swatch)
+        anchors.verticalCenter: parent.verticalCenter
+        width: 22; height: 22; radius: 11
+        color: ih.hint.swatch || "transparent"
+        border.width: 1; border.color: Theme.c("#66FFFFFF")
+    }
     Text {
+        visible: !ih.hint.swatch
         anchors.verticalCenter: parent.verticalCenter
         text: ih.hint.icon
         font.family: Theme.fontMono; font.pixelSize: Theme.fsIconL

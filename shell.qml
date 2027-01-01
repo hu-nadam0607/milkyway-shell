@@ -7,6 +7,7 @@ import qs.auth
 import qs.bar
 import qs.clipboard
 import qs.core
+import qs.draw
 import qs.emoji
 import qs.help
 import qs.lock
@@ -54,7 +55,7 @@ ShellRoot {
         root.launcherOpen = !root.launcherOpen;
         if (root.launcherOpen) topBar.focusLauncher();
     }
-    // Cards that only exist while they are open: "clip", "keys" or "emoji"
+    // Cards that only exist while they are open: "clip", "keys", "emoji" or "draw"
     property string card: ""
     function toggleCard(which) {
         root.closeOthers("card");
@@ -64,6 +65,13 @@ ShellRoot {
         if (root.card === "clip") clipCard.activeAsync = true;
         if (root.card === "keys") keysCard.activeAsync = true;
         if (root.card === "emoji") emojiCard.activeAsync = true;
+    }
+    property string drawFile: ""
+    function draw(file) {
+        if (root.card === "draw") return;            // one at a time
+        root.drawFile = file;
+        root.toggleCard("draw");
+        drawCard.activeAsync = true;
     }
     function togglePower() { root.closeOthers("power"); root.powerMenuOpen = !root.powerMenuOpen; }
     function toggleSettings() { root.closeOthers("settings"); root.settingsOpen = !root.settingsOpen; }
@@ -93,11 +101,18 @@ ShellRoot {
         root.expanded = true;
         topBar.showWeather(fx);
     }
-    function takeScreenshot(region, wait) {
+    function screenTool(what, wait) {
+        if (what === "draw") { root.takeScreenshot(true, wait, true); return; }
+        wpPicker.closePicker();
+        root.closeOthers("");
+        root.expanded = false;
+        if (what === "text") tools.text(wait); else tools.pick(wait);
+    }
+    function takeScreenshot(region, wait, draw) {
         wpPicker.closePicker();
         root.launcherOpen = false;
         root.expanded = false;
-        shots.take(region, wait);
+        shots.take(region, wait, draw);
     }
 
     // The same again stops it
@@ -146,6 +161,9 @@ ShellRoot {
 
         function screenshotFull(): void { root.takeScreenshot(false, 0); }
         function screenshotRegion(): void { root.takeScreenshot(true, 0); }
+        function screenshotDraw(): void { root.screenTool("draw", 300); }
+        function readText(): void { root.screenTool("text", 300); }
+        function pickColor(): void { root.screenTool("pick", 300); }
         function recordFull(): void { root.record(false); }
         function recordRegion(): void { root.record(true); }
 
@@ -185,10 +203,10 @@ ShellRoot {
     property var hint: ({ icon: "", title: "", text: "", on: false })
     property bool hintVisible: false
     property var hintQueue: []
-    function showHint(kind, icon, title, text, on) {
+    function showHint(kind, icon, title, text, on, swatch) {
         if (root.expanded || wpPicker.open) return;
         // News of the same kind replaces what is still waiting, or on screen
-        const h = { kind: kind, icon: icon, title: title, text: text, on: on };
+        const h = { kind: kind, icon: icon, title: title, text: text, on: on, swatch: swatch || "" };
         if (root.hintVisible && root.hint.kind !== kind) { root.hintQueue = root.hintQueue.filter(x => x.kind !== kind).concat([h]); return; }
         root.hint = h;
         root.volumeOsdVisible = false;
@@ -242,10 +260,11 @@ ShellRoot {
     NotifStore {
         id: notifs
         onWithdrawn: root.notifVisible = false
+        onDrawRequested: file => root.draw(file)
         onArrived: (item, critical, quiet) => {
             root.toast = item;
             if (!quiet) Chime.play();
-            if ((Prefs.o.dnd && !critical) || root.expanded || wpPicker.open || root.notifPanelOpen) return;
+            if ((Prefs.o.dnd && !critical) || root.expanded || wpPicker.open || root.notifPanelOpen || root.card === "draw") return;
             root.volumeOsdVisible = false;
             root.notifVisible = true;
             if (!topBar.notifRead) toastHide.restart();
@@ -295,6 +314,16 @@ ShellRoot {
         EmojiCard { bar: topBar; open: root.card === "emoji"; onDone: root.card = ""; onGone: Qt.callLater(() => { if (root.card !== "emoji") emojiCard.active = false; }) }
     }
     LazyLoader {
+        id: drawCard
+        DrawCard {
+            bar: topBar; file: root.drawFile; open: root.card === "draw"
+            onDone: root.card = ""
+            onGone: Qt.callLater(() => { if (root.card !== "draw") drawCard.active = false; })
+            onSaved: file => shots.tell(Tr.t("Drawn on"), file)
+            onFailed: notifs.post(Tr.t("Screenshot"), Tr.t("Failed"), Tr.t("The drawing could not be made."), "󰄀")
+        }
+    }
+    LazyLoader {
         id: keepCard
         ScreenKeep {
             bar: topBar
@@ -305,9 +334,17 @@ ShellRoot {
     UsbWatch { id: usbWatch; onEvent: (summary, body, icon) => root.notice("USB", summary, body, icon) }
     Screenshots {
         id: shots
-        onTaken: (file, region) => notifs.post(Tr.t("Screenshot"), region ? Tr.t("Region") : "PrintScreen",
-                                               file.replace(Quickshell.env("HOME") + "/", "~/"), "󰄀")
+        function tell(what, file) { notifs.post(Tr.t("Screenshot"), what, file.replace(Quickshell.env("HOME") + "/", "~/"), "󰄀", false, file); }
+        onTaken: (file, region, draw) => { if (draw) root.draw(file); tell(region ? Tr.t("Region") : "PrintScreen", file); }
         onFailed: notifs.post(Tr.t("Screenshot"), Tr.t("Failed"), Tr.t("The picture could not be saved."), "")
+    }
+
+    ScreenTools {
+        id: tools
+        onPicked: colour => root.showHint("pick", "󰈊", colour, Tr.t("On the clipboard"), true, colour)
+        onRead: (text, lines) => root.showHint("read", "󱄽", lines > 1 ? Tr.f("%1 lines on the clipboard", lines) : Tr.t("On the clipboard"), text, true)
+        onNothing: root.showHint("read", "󱄽", Tr.t("Read text"), Tr.t("No text found"), false)
+        onMissing: name => notifs.post(Tr.t("Read text"), name === "tesseract" ? Tr.t("Failed") : Tr.t("The language data is missing"), Tr.f("It needs the package %1.", name), "󱄽")
     }
 
     Recorder {
@@ -369,6 +406,7 @@ ShellRoot {
         onActivePopupChanged: if (activePopup !== "") { root.notifPanelOpen = false; root.quickOpen = false; }
         onToggleLauncherRequested: root.toggleLauncher()
         onScreenshotRequested: region => root.takeScreenshot(region, 450)
+        onScreenToolRequested: what => root.screenTool(what, 450)
         onCloseLauncherRequested: root.launcherOpen = false
         onTogglePowerRequested: root.togglePower()
         onClosePowerRequested: root.powerMenuOpen = false

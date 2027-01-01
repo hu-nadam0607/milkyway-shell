@@ -47,10 +47,13 @@ Scope {
 
     // A message of the shell itself. There's no sender behind it that could take it back.
     // Its icon is a character of the icon font; everybody else's is the address of a picture.
+    // With the file of a picture it can be drawn on from there.
     property int _posted: 0
-    function post(app, summary, body, icon, urgent) {
+    signal drawRequested(string file)
+    function post(app, summary, body, icon, urgent, picture) {
         const now = Date.now();
         const item = { key: now + "-shell" + (++st._posted), id: -1, gen: -1, keep: true, app: app, summary: summary, body: body, icon: icon, time: now };
+        if (picture) item.picture = picture;
         st.save(st.trim([item].concat(st.history)));
         st.activeKey = item.key;
         st.arrived(item, Boolean(urgent), false);
@@ -102,11 +105,14 @@ Scope {
 
     // What else the sender offers to do. Nothing once it has gone, or has taken the message back.
     function buttons(key) {
+        const own = st.history.find(x => x.key === key);
+        if (own && own.picture) return [{ text: Tr.t("Draw"), picture: own.picture }];
         const n = st.live(key);
         return n ? n.actions.filter(a => a.identifier !== "default" && a.text.trim() !== "").slice(0, 6) : [];
     }
     function press(action) {
-        if (action) action.invoke();
+        if (action && action.picture) st.drawRequested(action.picture);
+        else if (action) action.invoke();
         st.withdrawn();
     }
 

@@ -10,7 +10,7 @@ import qs.frame
 // Quick switches, growing out of the bottom edge into the right corner: Bluetooth, Wi-Fi, game mode, the live wallpaper, screenshots
 // and recording the screen.
 // Above them, in one trough, the power modes. Icons only, up to three beside each other in two rows; Settings decides which of them are there.
-// The last two turn the page: back, whole screen, area; for a recording also with sound and with microphone. While it records, its button stops it.
+// The last two turn the page: back, whole screen, area, and for a screenshot an area to draw on, the text of an area and the colour of a point; for a recording also with sound and with microphone. While it records, its button stops it.
 PanelWindow {
     id: win
 
@@ -28,7 +28,10 @@ PanelWindow {
     readonly property var actions: win.page === "shot" ? [
         { key: "back", icon: "󰁍", on: false, able: true },
         { key: "shotFull", icon: "󰍹", on: false, able: true },
-        { key: "shotRegion", icon: "󰆞", on: false, able: true }
+        { key: "shotRegion", icon: "󰆞", on: false, able: true },
+        { key: "draw", icon: "󰏫", on: false, able: true },
+        { key: "text", icon: "󱄽", on: false, able: true },
+        { key: "pick", icon: "󰈊", on: false, able: true }
     ] : win.page === "rec" ? [
         { key: "back", icon: "󰁍", on: false, able: true },
         { key: "recFull", icon: "󰍹", on: false, able: !win.recorder.busy },
@@ -59,6 +62,7 @@ PanelWindow {
         else if (key === "recSound") Prefs.o.recSound = !Prefs.o.recSound;
         else if (key === "recMic") Prefs.o.recMic = !Prefs.o.recMic;
         else if (key === "shotFull" || key === "shotRegion") { win.closeRequested(); win.bar.screenshotRequested(key === "shotRegion"); }
+        else if (key === "draw" || key === "text" || key === "pick") { win.closeRequested(); win.bar.screenToolRequested(key); }
         else if (key === "recFull" || key === "recRegion") { win.closeRequested(); win.recorder.start(key === "recRegion", 450); }
         else win.game.toggle();
     }

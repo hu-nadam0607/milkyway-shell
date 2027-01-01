@@ -152,5 +152,7 @@
  "The login screen of the shell is deleted as well, and the one you had before comes back. This asks for your password.": "A shell bejelentkező képernyője is törlődik, és visszajön a korábbi. Ehhez kérni fogja a jelszavadat.",
  "  The backup from the installation stays too: %s": "  A telepítéskori biztonsági mentés is megmarad: %s",
  "\nDone. Restart the computer yourself when it suits you, so that everything starts the way it did before.": "\nKész. Indítsd újra a gépet, amikor neked megfelel, hogy minden úgy induljon, mint korábban.",
- "  Should ours fail three times, the text console is there. To go back to that: sudo milkyway-greeter-off": "  Ha a miénk háromszor nem indulna el, ott a szöveges bejelentkezés. Így térhetsz vissza arra: sudo milkyway-greeter-off"
+ "  Should ours fail three times, the text console is there. To go back to that: sudo milkyway-greeter-off": "  Ha a miénk háromszor nem indulna el, ott a szöveges bejelentkezés. Így térhetsz vissza arra: sudo milkyway-greeter-off",
+ "reading text off the screen": "szöveg kiolvasása a képernyőről",
+ "reading Hungarian text off the screen": "magyar szöveg kiolvasása a képernyőről"
 }
