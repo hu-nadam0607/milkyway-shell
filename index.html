@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" data-wall="galaxy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>milkyway-shell, a desktop shell for Niri</title>
+<meta name="description" content="A Quickshell desktop shell for Niri on Arch Linux: one frame that panels grow out of, in the colours of your wallpaper.">
+<meta property="og:title" content="milkyway-shell">
+<meta property="og:description" content="A Quickshell desktop shell for Niri on Arch Linux, in the colours of your wallpaper.">
+<meta property="og:image" content="https://hu-nadam0607.github.io/milkyway-shell/img/og.jpg">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#05060c">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="inter.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>
+// Before anything is drawn: the wallpaper and language of last time
+try { const w = localStorage.getItem("wall"); if (/^(galaxy|lake|rings|dunes|clouds|mist)$/.test(w)) document.documentElement.dataset.wall = w; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main" data-hu="Ugrás a tartalomhoz">Skip to the content</a>
+
+<header class="bar">
+  <nav class="pill" aria-label="Sections" data-hu-aria-label="Szakaszok">
+    <a class="mark" href="#top" aria-label="milkyway-shell"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#galaxy"/></svg></a>
+    <a href="#parts" data-hu="Részek">Parts</a>
+    <a href="#install" data-hu="Telepítés">Install</a>
+    <a href="#state" data-hu="Állapot">Status</a>
+  </nav>
+  <div class="isle">
+    <button id="isle" class="pill" aria-expanded="false" aria-controls="drop"><span class="star" aria-hidden="true">✦</span> <time id="clock">0.9.0</time></button>
+    <div id="drop" class="drop" inert>
+      <p class="big" id="bigclock"></p>
+      <p id="day"></p>
+      <p class="note" data-hu="Ez a sziget. A shellben naptár, zene, teljesítmény és időjárás van benne.">This is the island. In the shell it holds the calendar, music, performance and weather.</p>
+    </div>
+  </div>
+  <div class="pill right">
+    <button id="lang" aria-label="Magyarul">HU</button>
+    <a href="https://github.com/hu-nadam0607/milkyway-shell">GitHub</a>
+  </div>
+</header>
+<div class="frame" aria-hidden="true"></div>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="sky" id="sky" aria-hidden="true"></div>
+  <div class="intro">
+    <h1>milkyway-shell</h1>
+    <p class="lead" data-hu="Asztali felület a Nirihez, Arch Linuxon. Egyetlen keret, amelyből a panelek kinőnek, a háttérképed színeiben.">A desktop shell for Niri on Arch Linux. One frame that the panels grow out of, in the colours of your wallpaper.</p>
+    <p class="go"><a class="btn main" href="#install" data-hu="Telepítés">Install it</a> <a class="btn" href="#film" data-hu="Videó megnézése">Watch the video</a></p>
+  </div>
+  <div class="picker">
+    <p id="pick" data-hu="Válassz háttérképet. Az oldal átveszi a színeit, ahogy a shell is.">Pick a wallpaper. The page takes on its colours, just like the shell does.</p>
+    <div class="strip" role="group" aria-labelledby="pick" id="strip"></div>
+  </div>
+</section>
+
+<section class="band" id="film">
+  <h2 data-hu="Másfél perc működés közben">A minute and a half of it at work</h2>
+  <video controls preload="none" poster="img/desktop.webp" width="1920" height="1080"><source src="demo.mp4" type="video/mp4"></video>
+  <p class="note" data-hu="Hanggal, 10 MB. Csak akkor töltődik le, ha elindítod. A név és az adatok benne kitaláltak.">With sound, 10 MB. It is only loaded when you press play. The name and data in it are made up.</p>
+</section>
+
+<section class="band" id="parts">
+  <h2 data-hu="Mi nő ki a keretből">What grows out of the frame</h2>
+  <div class="parts">
+    <div class="tabs" role="tablist" id="tabs" aria-label="Parts" data-hu-aria-label="Részek"></div>
+    <figure id="view" role="tabpanel" aria-labelledby="tab0">
+      <img id="shot" src="img/dashboard.webp" width="1600" height="900" alt="">
+      <figcaption id="cap"></figcaption>
+    </figure>
+  </div>
+  <dl class="also">
+    <div><dt data-hu="Képernyőkép">Screenshots</dt><dd data-hu="Rajzolhatsz rá, szöveget és színt olvashatsz ki belőle, vagy felveheted a képernyőt.">Draw on them, read text and colours from them, or record the screen.</dd></div>
+    <div><dt data-hu="Vágólap és emojik">Clipboard and emoji</dt><dd data-hu="Kereshető előzmények és emojiválasztó, magyar és angol nevekkel.">A history you can search, and a picker that knows English and Hungarian names.</dd></div>
+    <div><dt data-hu="Energia">Power</dt><dd data-hu="Energiamódok, fényerő, akkumulátor, tétlenség, ébren tartás.">Power modes, brightness, battery, idle handling and keep awake.</dd></div>
+    <div><dt data-hu="Más programok színei">Colours of other programs</dt><dd data-hu="A GTK-, Qt- és terminálprogramok is átveszik a háttérkép színét, ha kéred.">GTK, Qt and terminal programs follow the wallpaper too, if you want them to.</dd></div>
+  </dl>
+</section>
+
+<section class="band" id="install">
+  <h2 data-hu="Telepítés">Installing</h2>
+  <p class="wide" data-hu="Arch Linux vagy rá épülő rendszer kell hozzá, például EndeavourOS, CachyOS vagy Manjaro. A mostani asztalod megmarad: a Niri mellé települ, és belépéskor választasz.">You need Arch Linux or a system based on it, such as EndeavourOS, CachyOS or Manjaro. The desktop you have stays: Niri is installed next to it, and you choose when logging in.</p>
+  <ol class="steps">
+    <li><h3 data-hu="Letöltés">Download it</h3>
+      <div class="cmd"><pre><code>git clone https://github.com/hu-nadam0607/milkyway-shell ~/.config/quickshell/milkyway-shell</code></pre><button class="copy">Copy</button></div></li>
+    <li><h3 data-hu="Nézd meg, mit tenne">See what it would do</h3>
+      <div class="cmd"><pre><code>~/.config/quickshell/milkyway-shell/install.sh --dry-run</code></pre><button class="copy">Copy</button></div>
+      <p data-hu="Ez semmit nem változtat meg.">This changes nothing.</p></li>
+    <li><h3 data-hu="Futtasd a telepítőt">Run the installer</h3>
+      <div class="cmd"><pre><code>~/.config/quickshell/milkyway-shell/install.sh</code></pre><button class="copy">Copy</button></div>
+      <p data-hu="Magyarul és angolul is tud. Előbb biztonsági mentést készít, felsorolja, mit fog tenni, és megkérdez.">It speaks English and Hungarian. It makes a backup first, lists what it is going to do, and asks.</p></li>
+    <li><h3 data-hu="Indítsd újra a gépet">Restart the computer</h3>
+      <p data-hu="A belépésnél válaszd a Nirit.">Choose Niri when you log in.</p></li>
+  </ol>
+  <p class="wide"><span data-hu="Mégsem tetszik? Ez eltávolítja, és visszaállítja, amit lecserélt:">Not for you? This takes it off again and puts back what it replaced:</span> <code>milkyway remove</code></p>
+  <p class="wide"><a id="guide" href="https://github.com/hu-nadam0607/milkyway-shell/blob/main/docs/INSTALL.md" data-hu="Részletes útmutató, hibaelhárítással">The full guide, with what to do when something goes wrong</a></p>
+</section>
+
+<section class="band" id="state">
+  <div class="two">
+    <div>
+      <h2 data-hu="0.9.0, béta">0.9.0, a beta</h2>
+      <p data-hu="Minden fő része kész, és napi használatban van, de eddig szinte csak azon az egy gépen, amelyen készül. Számíts apróbb hibákra.">All the main parts are there and in daily use, but so far almost only on the one computer it is made on. Expect rough edges.</p>
+      <p><a href="https://github.com/hu-nadam0607/milkyway-shell/blob/main/CHANGELOG.md" data-hu="Mi változott">What has changed</a></p>
+    </div>
+    <div>
+      <h2 data-hu="Kipróbálnád?">Would you try it?</h2>
+      <p data-hu="Leginkább NVIDIA-kártyáról, laptopról, több monitorról és friss telepítésről várunk visszajelzést. Azt is jó tudni, ha minden rendben ment.">We would most like to hear about NVIDIA cards, laptops, several screens and fresh installations. It also helps to know that everything went well.</p>
+      <p><a href="https://github.com/hu-nadam0607/milkyway-shell/issues/new/choose" data-hu="Visszajelzés küldése">Send feedback</a></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <p data-hu="A kód Claude, az Anthropic mesterséges intelligenciája segítségével készült, ahogy a háttérképek és ez az oldal is. Hogy mi épüljön meg, hogyan nézzen ki, és mi elég jó, azt hu-nadam0607 dönti el, aki nap mint nap használja.">The code is written with the help of Claude, an AI by Anthropic, and so are the wallpapers and this page. What gets built, how it should look, and what is good enough is decided by hu-nadam0607, who uses it every day.</p>
+  <p><span data-hu="Köszönet az ötletekért:">Thank you for the inspiration:</span> <a href="https://github.com/caelestia-dots/shell">Caelestia</a>, <a href="https://github.com/noctalia-dev/noctalia">Noctalia</a>, <a href="https://github.com/mylinuxforwork/dotfiles">ML4W</a>.</p>
+  <p><a href="https://github.com/hu-nadam0607/milkyway-shell/blob/main/LICENSE">GPL-3.0-or-later</a>. <span data-hu="Ez az oldal nem használ sütit, és nem követ.">This page sets no cookies and doesn't track you.</span></p>
+</footer>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="galaxy" viewBox="0 0 48 48"><g transform="rotate(-24 24 24) translate(24 24) scale(1 .56)" fill="none" stroke-linecap="round">
+    <path d="M0 0C6-9 19-6 20 4S8 22-4 19" stroke="var(--a2)" stroke-width="4"/><path d="M0 0C-6 9-19 6-20-4S-8-22 4-19" stroke="var(--a1)" stroke-width="4"/><circle r="5.5" fill="var(--ink)"/></g></symbol>
+</defs></svg>
+<script src="page.js"></script>
+</body>
+</html>
