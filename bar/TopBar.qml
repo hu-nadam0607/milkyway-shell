@@ -217,7 +217,9 @@ PanelWindow {
     }
 
     readonly property bool btConnected: Bluetooth.devices.values.some(d => d.connected)
-    readonly property string currentTime: (Prefs.o.clockDate ? (Prefs.o.clockLong ? When.compact(clock.date) : When.brief(clock.date)) + "  " : "") + When.time(clock.date)
+    readonly property string currentTime: timeAt(0)
+    // With the date as set, with the short one, or without
+    function timeAt(d) { return (Prefs.o.clockDate && d < 2 ? (Prefs.o.clockLong && d === 0 ? When.compact(clock.date) : When.brief(clock.date)) + "  " : "") + When.time(clock.date); }
     SystemClock { id: clock; precision: SystemClock.Minutes }
 
     // --- Workspace switch: a short glow under the bar ---
@@ -253,9 +255,12 @@ PanelWindow {
         width: parent.width
         height: bar.barH
         LeftSection { id: leftSection; bar: bar.self; launcherMoving: launcherDrawer.moving }
-        IslandPill { id: pill; bar: bar.self; island: island; anchors.horizontalCenter: parent.horizontalCenter }
+        IslandPill { id: pill; bar: bar.self; island: island; anchors.horizontalCenter: parent.horizontalCenter; anchors.horizontalCenterOffset: fit.shift }
         RightSection { id: rightSection; bar: bar.self; anchors.right: parent.right }
     }
+
+    readonly property alias fit: fit
+    BarFit { id: fit; bar: bar.self; left: leftSection; pill: pill; right: rightSection }
 
     // --- Everything else that belongs to the bar but lives in its own window ---
     readonly property var self: bar            // for children whose own property is also called "bar"

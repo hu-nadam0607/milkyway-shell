@@ -10,7 +10,8 @@ Item {
     property real maxWidth: 250
     property real speed: 30           // pixels per second
     property real offset: 0
-    implicitWidth: Math.min(maxWidth, strip.width)
+    readonly property real fullWidth: Math.min(maxWidth, strip.width)
+    implicitWidth: fullWidth
     implicitHeight: 22
     onTextChanged: offset = 0
 

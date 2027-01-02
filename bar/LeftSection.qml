@@ -8,9 +8,11 @@ Item {
     property var bar
     property bool launcherMoving: false
     readonly property alias logoHovered: logoHover.hovered
+    readonly property real end: capsule.x + capsule.width
     height: bar.barH
 
     Capsule {
+        id: capsule
         x: 16 - inset
         anchors.verticalCenter: parent.verticalCenter
         bar: ls.bar

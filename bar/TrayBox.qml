@@ -18,7 +18,8 @@ Item {
     readonly property real p: Math.max(0, m.value)
     readonly property real pad: (bar.barH - height) / 2      // listen over the full height of the bar
     visible: count > 0
-    readonly property real stretched: p * (icons.implicitWidth + 4)
+    readonly property real full: icons.implicitWidth + 4
+    readonly property real stretched: p * full
     width: 28 + stretched
     height: 28
 

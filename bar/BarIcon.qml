@@ -10,9 +10,11 @@ Item {
     property string icon: ""
     property string label: ""
     property bool lit: false
+    property real labelled: 1        // 0: there is no room for the label
+    readonly property real labelW: label === "" ? 0 : row.implicitWidth + 14 - 28
     property color tint: bar.accentColor
     readonly property bool open: bar.activePopup === kind
-    width: label === "" ? 28 : row.implicitWidth + 14
+    width: 28 + labelW * labelled
     height: 28
 
     Rectangle {
@@ -28,6 +30,7 @@ Item {
         id: row
         height: parent.height
         anchors.horizontalCenter: parent.horizontalCenter
+        anchors.horizontalCenterOffset: (1 - bi.labelled) * (words.implicitWidth + spacing) / 2
         spacing: 5
         Glyph {
             text: bi.icon
@@ -35,6 +38,8 @@ Item {
             Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
         }
         Text {
+            id: words
+            opacity: bi.labelled
             font.family: Theme.fontText
             visible: text !== ""
             anchors.verticalCenter: parent.verticalCenter

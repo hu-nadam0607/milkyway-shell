@@ -8,7 +8,15 @@ Item {
     property var bar
     property var island
     readonly property bool hovered: zoneHover.hovered
-    readonly property real closedW: Math.max(108, core.implicitWidth + recording.width + title.fullW + 32)
+    readonly property real closedW: Math.max(108, core.implicitWidth + recording.width + bar.fit.title + 32)
+
+    // --- For BarFit: how wide it is without the title, and the title itself ---
+    readonly property real titleW: title.fullW
+    readonly property real titleGrow: title.grow
+    readonly property real bareNow: core.implicitWidth + recording.width + 32
+    function bareAt(d) { return Math.max(108, core.implicitWidth - timeBox.width + Math.ceil(metrics.advanceWidth(bar.timeAt(d))) + recording.width + 32); }
+    FontMetrics { id: metrics; font: time.font }
+
     readonly property var vizLevels: viz.shown
     function step(dt) { viz.step(dt); }
 
@@ -58,10 +66,18 @@ Item {
                         Behavior on opacity { NumberAnimation { duration: Theme.ms(200) } }
                     }
                 }
-                Text {
+                Item {
+                    id: timeBox
+                    width: time.implicitWidth; height: time.implicitHeight
+                    clip: width < time.implicitWidth
                     anchors.verticalCenter: parent.verticalCenter
-                    text: ip.bar.currentTime
-                    color: Theme.c("#E6F4FF"); font.family: Theme.fontText; font.features: Theme.tnum; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold
+                    Behavior on width { enabled: Prefs.o.clockDate; NumberAnimation { duration: Theme.ms(300); easing.type: Easing.InOutQuad } }
+                    Text {
+                        id: time
+                        anchors.right: parent.right
+                        text: ip.bar.timeAt(ip.bar.fit.date)
+                        color: Theme.c("#E6F4FF"); font.family: Theme.fontText; font.features: Theme.tnum; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold
+                    }
                 }
                 Row {
                     visible: Countdown.active
@@ -104,21 +120,26 @@ Item {
                 // Where hovering doesn't open the island, which says it all, the capsule itself tells who it is
                 readonly property string spied: ma.containsMouse && !Prefs.o.islandHover ? ip.bar.privacy.map(Privacy.line).join("  •  ") : ""
                 readonly property string wanted: spied !== "" ? spied : Prefs.o.barTitle && !recording.active ? ip.bar.activeWindowTitle : ""
-                readonly property real fullW: wanted !== "" ? Math.min(spied ? 460 : 300, Math.ceil(titleRow.implicitWidth) + 8) : 0
+                readonly property real fullW: wanted !== "" ? Math.min(spied ? 460 : 300, Math.ceil(dot.implicitWidth + titleRow.spacing + words.implicitWidth) + 8) : 0
                 onWantedChanged: if (wanted !== "") text = wanted.length > (spied ? 60 : 30) ? wanted.substring(0, spied ? 60 : 30) + "…" : wanted
                 Component.onCompleted: wantedChanged()
-                width: ip.island.wanted ? 0 : fullW
+                // What there is room for. The text is cut to that; closing, it folds away as it is.
+                property real last: 0
+                readonly property real fitting: ip.bar.fit.title
+                onFittingChanged: if (fitting > 0) last = fitting
+                property real grow: ip.island.wanted ? 0 : fitting
+                width: ip.bar.fit.titleNow
                 height: 20
                 anchors.verticalCenter: parent.verticalCenter
                 clip: true
-                opacity: Math.max(0, Math.min(1, width / Math.max(1, fullW) * 1.25 - 0.25))
-                Behavior on width { NumberAnimation { duration: Theme.ms(420 * Prefs.timeK); easing.type: Easing.InOutQuad } }
+                opacity: Math.max(0, Math.min(1, width / Math.max(1, last) * 1.25 - 0.25))
+                Behavior on grow { NumberAnimation { duration: Theme.ms(420 * Prefs.timeK); easing.type: Easing.InOutQuad } }
                 Row {
                     id: titleRow
                     x: 8; spacing: 8
                     anchors.verticalCenter: parent.verticalCenter
-                    Text { font.family: Theme.fontText; text: "•"; color: Theme.textMuted; font.pixelSize: Theme.fsText }
-                    Text { font.family: Theme.fontText; textFormat: Text.PlainText; text: title.text; color: Theme.textPrimary; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
+                    Text { id: dot; font.family: Theme.fontText; text: "•"; color: Theme.textMuted; font.pixelSize: Theme.fsText }
+                    Text { id: words; font.family: Theme.fontText; textFormat: Text.PlainText; text: title.text; width: Math.min(implicitWidth, Math.max(0, title.last - 8 - titleRow.spacing - dot.implicitWidth)); elide: Text.ElideRight; color: Theme.textPrimary; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold }
                 }
             }
         }

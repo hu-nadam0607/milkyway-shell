@@ -198,6 +198,8 @@ Settings (Mod+I). Only game mode comes after this file.
   in your `user.kdl` brings it back.
 - With several screens each gets wallpaper, frame and a bar with its own workspaces; the panels open on the main one, chosen in Settings.
   Tested with simulated screens only.
+- The bar fits itself to the screen: where it gets narrow the window title, the song, the date and the percentages give way. On a 4K screen everything is
+  small at 100%; set the scale to 150% on the Monitor page of Settings.
 - The Monitor page of Settings writes `modules/outputs.kdl` in the Niri configuration of the shell, and only the lines that were changed.
 - The Keyboard and Mouse pages do the same with `modules/input.kdl`. Default programs go to `~/.config/mimeapps.list`, startup programs to
   `~/.config/autostart`; entries of the system are switched off by one of your own on top, never changed.

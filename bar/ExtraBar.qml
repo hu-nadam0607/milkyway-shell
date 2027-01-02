@@ -81,6 +81,7 @@ PanelWindow {
     BarBackground { id: background; anchors.fill: parent; bar: xb.self }
 
     Capsule {
+        id: spaces
         x: 16 - inset
         anchors.verticalCenter: parent.verticalCenter
         visible: Prefs.o.barWs
@@ -106,6 +107,9 @@ PanelWindow {
                 font.family: Theme.fontText; font.pixelSize: Theme.fsText; font.weight: Font.DemiBold; textFormat: Text.PlainText
                 visible: text !== ""
                 text: { const t = Prefs.o.barTitle ? (xb.niri.titles[xb.output] || "") : ""; return t.length > 30 ? t.substring(0, 30) + "…" : t; }
+                // On a narrow screen it ends before the workspaces
+                width: Math.min(implicitWidth, Math.max(0, xb.width - 2 * (spaces.visible ? spaces.x + spaces.width + 12 : 20) - 32 - x))
+                elide: Text.ElideRight
                 color: Theme.textPrimary
             }
         }
