@@ -64,6 +64,8 @@ def clean(text, words):
 def system():
     release = dict(re.findall(r'(?m)^(\w+)="?([^"\n]*)', open("/etc/os-release", encoding="utf-8").read())) if os.path.exists("/etc/os-release") else {}
     gpus = [m[1] for m in re.finditer(r"(?m)^\S+ (?:VGA|3D|Display)[^:]*: (.*)$", out("lspci"))]
+    path = os.path.join(paths.ROOT, "VERSION")
+    version = open(path, encoding="utf-8").read().strip() if os.path.exists(path) else "unknown version"
     head, changed = "", []
     if os.path.exists(os.path.join(paths.ROOT, ".git")):
         head = out("git", "-C", paths.ROOT, "log", "-1", "--format=%h of %cs")
@@ -71,7 +73,7 @@ def system():
     how = "next to a configuration of the user's own" if paths.BESIDE else "whole configuration"
     how += ", by the installer" if os.path.exists(os.path.join(HOME, ".local/state/milkyway-shell/setup/journal.json")) else ", by hand"
     mem = re.search(r"MemTotal:\s+(\d+)", open("/proc/meminfo", encoding="utf-8").read())
-    return [("milkyway-shell", (head or "unknown version") + (f", {len(changed)} files changed" if changed else "")), ("Installed", how),
+    return [("milkyway-shell", version + (f", {head}" if head else "") + (f", {len(changed)} files changed" if changed else "")), ("Installed", how),
             ("System", release.get("PRETTY_NAME", platform.system())), ("Kernel", platform.release()), ("Niri", out("niri", "--version").replace("niri ", "")),
             ("Quickshell", out("quickshell", "--version").splitlines()[0] if out("quickshell", "--version") else "missing"),
             ("Qt", next((m[1] for p in glob.glob("/usr/lib*/libQt6Core.so.6.*") if (m := re.search(r"\.so\.(6\.\d+\.\d+)$", p))), "?")),

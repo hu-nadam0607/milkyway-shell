@@ -8,6 +8,7 @@ hits=$(grep -rInE "/home/[a-z]|$(id -un)" . --exclude-dir=.git --exclude-dir=__p
 [ -z "$hits" ] || fail "paths or names of this machine" "$hits"
 for f in prefs.json style.json last_wallpaper; do [ ! -e "$f" ] || fail "$f belongs in ~/.config/milkyway-shell"; done
 
+[ "$(cat VERSION)" = "$(sed -n 's/^## \([^ ]*\).*/\1/p' CHANGELOG.md | head -1)" ] || fail "VERSION and the newest entry in CHANGELOG.md differ"
 hits=$(python3 - 2>&1 <<'P'
 import ast, glob, json, re
 for f in glob.glob("**/*.py", recursive=True) + ["fastfetch/milkyway-fetch"]:

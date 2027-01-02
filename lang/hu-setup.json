@@ -60,6 +60,7 @@
  "  These are running and may clash with the shell if they start by themselves: %s": "  Ezek most futnak, és ütközhetnek a shellel, ha maguktól indulnak: %s",
  "  For the milkyway command %s has to be on your PATH.": "  A milkyway parancshoz a %s mappának benne kell lennie a PATH változóban, különben a terminál nem találja.",
  "You changed files of the shell itself; commit or stash that first.": "A shell mappájában saját módosításaid vannak; előbb mentsd el őket (git commit vagy git stash).",
+ "Version: %s": "Verzió: %s",
  "The new version could not be fetched. Nothing was changed.": "Nem sikerült letölteni az új változatot. Nem nyúltam semmihez.",
  "The Niri configuration wasn't merged this time: with a manual setup there is no telling which version you started from. From the next update on it will be.": "A Niri beállításait most nem fésültem össze a mieinkkel, mert kézi telepítésnél nem tudom, melyik változatból indultál. A következő frissítéstől igen.",
  "There is a mistake in your present Niri configuration; correct it, then update again. Nothing was overwritten.\n%s": "Hiba van a jelenlegi Niri-beállításaidban; javítsd ki, aztán frissíts újra. Nem írtam felül semmit.\n%s",

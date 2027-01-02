@@ -41,12 +41,13 @@ def rss():
 
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+version = st.read(root + "/VERSION").strip()
 last = max(os.path.getmtime(f) for f in glob.glob(root + "/*.qml"))
 cpu, threads = st.cpu_static()
 ram = st.ram_static()
 gpu = st.GPU["name"] if st.GPU else tr("Unknown")
 rows = [(0xF08C7, tr("Operating system"), st.get_os()), (0xF033D, "Kernel", "Linux " + os.uname().release),
-        (0xF056E, tr("Window manager"), niri()), (0xF0018, "Desktop-shell", "milkyway-shell"),
+        (0xF056E, tr("Window manager"), niri()), (0xF0018, "Desktop-shell", f"milkyway-shell {version}".strip()),
         (0xF0328, "Quickshell", quickshell()), (0xF0169, "Qt", qt()),
         (0xF0EE0, tr("Processor"), cpu), (0xF08AE, tr("Graphics card"), gpu),
         (0xF035B, " • ".join(x for x in (tr("Memory"), ram[1]) if x), ram[0] or tr("Unknown")), (0xF029A, tr("The shell's memory now"), rss())]

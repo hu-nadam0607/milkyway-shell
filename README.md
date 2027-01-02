@@ -84,6 +84,7 @@ kept from starting until it is removed. `--replace` puts your configuration asid
 | `milkyway greeter` | shows the login screen in a window, see below |
 | `milkyway check` | lists missing packages |
 | `milkyway backup` | another backup, to `~/milkyway-backup` |
+| `milkyway version` | which version this is; [what is new in it](CHANGELOG.md) |
 | `milkyway report` | writes down what helps to find a bug |
 | `milkyway remove` | takes the shell off again, see below |
 
@@ -304,6 +305,7 @@ opens web pages, files and the like, and any other program works as well. How ea
 | `wallpapers/`, `assets/readme/` | six AI-generated wallpapers to start with; pictures and video for this page |
 | `bin/milkyway` | starts the shell and calls its functions |
 | `dev/check.sh` | checks to run before a commit |
+| `VERSION`, `CHANGELOG.md` | the version, in this one place, and what changed in it |
 
 Nothing personal is stored in this folder. Settings live in `~/.config/milkyway-shell`, state in `~/.local/state/milkyway-shell`.
 

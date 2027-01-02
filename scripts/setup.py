@@ -1136,13 +1136,25 @@ def merge(mine, base, new):
     return res.stdout if res.returncode == 0 else None
 
 
+def version():
+    try:
+        with open(os.path.join(ROOT, "VERSION"), encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
 def update():
     if "--no-pull" not in sys.argv and os.path.isdir(os.path.join(ROOT, ".git")):
         if out("git", "-C", ROOT, "status", "--porcelain"):
             stop("You changed files of the shell itself; commit or stash that first.")
+        was = version()
         if subprocess.run(["git", "-C", ROOT, "pull", "--ff-only"], check=False).returncode:
             stop("The new version could not be fetched. Nothing was changed.")
+        os.environ["MILKYWAY_WAS"] = was
         os.execv(sys.executable, [sys.executable, os.path.join(ROOT, "scripts/setup.py"), "update", "--no-pull"])
+    was, now = os.environ.get("MILKYWAY_WAS"), version()
+    say("Version: %s", f"{was} → {now}" if was and was != now else now)
     beside = os.path.isdir(OURS)
     here = OURS if beside else NIRI
     as_it_came = untouched(here)
