@@ -2,6 +2,8 @@
 
 **Milkyway morphing shell, built on Niri.**
 
+**Website: [hu-nadam0607.github.io/milkyway-shell](https://hu-nadam0607.github.io/milkyway-shell/)**, with the video to watch, in English and Hungarian (magyarul is).
+
 > **BETA.** It works and is in daily use, but on one computer so far (Arch Linux, an AMD card, a single screen). Expect rough edges, and please
 > [report them](#when-something-is-wrong). It can be removed at any time, and everything it replaced comes back.
 
